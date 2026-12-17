@@ -2,7 +2,7 @@
 
 Windows x64 on 16 December 2026. All application traffic in verification uses local fixtures. Unexecuted checks remain explicitly unverified.
 
-**Final local status** · The phase log is chronological. Later checks supersede earlier interim results. The [release notes](docs/releases/v0.3.0.md) and [open checks](AUDIT-0.3.0.md#open-release-checks) describe the remaining scope before public distribution.
+**Final local status** · The phase log is chronological. Later checks supersede earlier interim results. The [release notes](../releases/v0.3.0.md) and [open checks](AUDIT-0.3.0.md#open-release-checks) describe the remaining scope before public distribution.
 
 [Final verification summary](#final-verification-summary) · [Remaining checks](#remaining-checks)
 
@@ -83,19 +83,19 @@ Post-audit verification passed 114/114 tests, all 20 expected catalog outcomes a
 | `pnpm verify`        | Schema, Prettier, ESLint, TypeScript, production build and all 114 Vitest tests in 22 files passed. Vitest took 187.44 s.                                                                                                                                                                   |
 | Catalog              | 10/10 buggy runs reproduced exactly the expected failed checks. 10/10 corrected runs passed. The separate `pnpm exec playwright test` passed 10/10 in 33.9 s.                                                                                                                               |
 | Production dashboard | Vite built in 716 ms during verification. JS 442.60 kB (137.84 gzip), CSS 45.07 kB (11.38 gzip). Nonfatal Lucide client directive warnings. The final npm build took 825 ms with the same dashboard asset hashes.                                                                           |
-| Project matrix       | Each of the three [tested runner versions](docs/guides/compatibility.md) passed Chromium baseline and all six profiles. WebKit passed three cases. Firefox page creation failed outside the adapter as well.                                                                                |
+| Project matrix       | Each of the three [tested runner versions](../guides/compatibility.md) passed Chromium baseline and all six profiles. WebKit passed three cases. Firefox page creation failed outside the adapter as well.                                                                                  |
 | Migration            | Preserved 52 legacy playground runs and both historical project outcomes on backup copies. See phase 12. No live database was needed for the archive.                                                                                                                                       |
 | Accessibility        | Keyboard navigation, mobile layout and OS color changes exercised. Nine screens in two themes yielded zero flagged violations in 18 axe scans. Seven viewport widths from 320 to 1920 px showed no document overflow.                                                                       |
 | Distribution         | Fresh npm install with a local cache, no global CLI, 77 dependencies in a directory with spaces and Unicode. Version 0.3.0 and doctor passed. Strict Field Notes passed 4/4 baseline (3,114 ms) and 6/6 offline (4,776 ms). 100 internal links resolved across 23 installed Markdown files. |
 | Package parity       | All 67 files outside Markdown matched the previous tested install, including the manifest. That install also served the dashboard, saved and reloaded history, generated a report and ran an exported Playwright spec outside the repository (1/1 in 5.9 s).                                |
-| Presentation         | [Recorded comparison](docs/guides/demo-v03.md) at 1440 × 1000, 1,769 frames, played to the end in Chromium. Verified an offline HTML comparison and print PDF. The video shows the shared browser dashboard. The native desktop screenshot is separate.                                     |
-| Local CI             | Source and npm commands produced JSON and Markdown. Strict policy returned 0 for the independent sample. The [manual workflow](.github/workflows/reliability.yml) has not run on a hosted runner.                                                                                           |
+| Presentation         | [Recorded comparison](../guides/demo-v03.md) at 1440 × 1000, 1,769 frames, played to the end in Chromium. Verified an offline HTML comparison and print PDF. The video shows the shared browser dashboard. The native desktop screenshot is separate.                                       |
+| Local CI             | Source and npm commands produced JSON and Markdown. Strict policy returned 0 for the independent sample. The [manual workflow](../../.github/workflows/reliability.yml) has not run on a hosted runner.                                                                                     |
 
 ### Desktop and archive integrity
 
 The Electron build produced an unsigned NSIS installer. The packaged service passed shutdown during missing-browser setup, execution and HTML generation, restart with the original run, interruption during a run and recovery. The native portable preview opened, displayed the picker via the Projects workflow and released its window, process and listener on close. A fresh per-user install from the final Windows x64 installer created Start menu and desktop shortcuts. The executable in the installed location opened a connected dashboard and ran the buggy Interrupted Save fixture. The expected editor mismatch appeared at 2,451 ms in a 26-event trace. This is successful detection of the intentional defect.
 
-The native export dialog presented the correct run-based HTML filename. Automation could not confirm the file write. The final portable ZIP was recreated with 7-Zip after an integrity failure in an earlier ZIP. All 4,126 files in the extracted replacement matched the installer payload. The Windows binaries retain the guides from before the final documentation-only packaging correction. Use the current [Windows guide](docs/guides/desktop.md).
+The native export dialog presented the correct run-based HTML filename. Automation could not confirm the file write. The final portable ZIP was recreated with 7-Zip after an integrity failure in an earlier ZIP. All 4,126 files in the extracted replacement matched the installer payload. The Windows binaries retain the guides from before the final documentation-only packaging correction. Use the current [Windows guide](../guides/desktop.md).
 
 Verify artifacts against the adjacent `SHA256SUMS-0.3.0.txt`. Archive checks and the final clean extraction results travel alongside the downloads so that the source ZIP need not contain its own digest.
 
@@ -116,7 +116,7 @@ Trend rendering measured 103 ms. Trace opening and report generation were slower
 
 ## Remaining checks
 
-- **Ready for local evaluation** on Windows x64 within the matrix above. Preserve backups and use only reviewed, single-origin projects without redirects. Node fixtures execute with the user's privileges. See [security boundaries](SECURITY.md).
+- **Ready for local evaluation** on Windows x64 within the matrix above. Preserve backups and use only reviewed, single-origin projects without redirects. Node fixtures execute with the user's privileges. See [security boundaries](../../SECURITY.md).
 - **Partially verified** Windows desktop lifecycle. Verify the final native file write, persisted bounds and preferences across installed restarts, upgrade, ordinary uninstall and history retention on a disposable account. The signing certificate is unavailable. No signed binaries were produced.
 - **Blocked here** Firefox 162 page creation. No browser or OS isolation was weakened. Mac and Linux builds require appropriate hosts. No artifacts for them were produced.
 - **Unverified** hosted Actions, public registry installation, a cache-empty download on a fresh OS, interrupted internet downloads, physical disk exhaustion, read-only media, screen readers, physical mobile devices and native first paint. Package setup used isolated directories and existing local caches.

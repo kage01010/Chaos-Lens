@@ -62,7 +62,7 @@ Keep project rows separate from existing fixture rows, with a registration revis
 
 ## 15. Shutdown ordering
 
-The fixture service must outlive browser observation. Cancellation of a delayed response previously resumed its success path. Stop interrupted replies explicitly and close the browser before the listener so shutdown cannot add an artificial request failure. See the [audit](AUDIT.md).
+The fixture service must outlive browser observation. Cancellation of a delayed response previously resumed its success path. Stop interrupted replies explicitly and close the browser before the listener so shutdown cannot add an artificial request failure. See the [audit](../audits/AUDIT.md).
 
 ## 0.3.0 · one product and one execution model
 

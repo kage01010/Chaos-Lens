@@ -120,7 +120,7 @@ Console and network callbacks arrive through different channels. Timestamp proxi
 
 The dashboard polls `GET /api/runs` for summaries, progress and the active batch ID. Cancellation requires that batch ID. The [client session](apps/dashboard/src/session.ts) discards stale snapshots. A separate CLI process can use the same local store. SQLite uses WAL and a busy timeout. Each history read validates all stored result bodies, omits PNG data and lists unreadable IDs separately. Large histories increase polling cost. Use bounded retention.
 
-Playground snapshots include synthetic field values. The final PNG occupies a separate column. Automatic retention runs after a result or retention change. It leaves report files, exported tests and reduction traces on disk. The dashboard binds to loopback for a single trusted user. [Security and data handling](SECURITY.md) · [Design decisions](DECISIONS.md) · [Contribution guide](CONTRIBUTING.md)
+Playground snapshots include synthetic field values. The final PNG occupies a separate column. Automatic retention runs after a result or retention change. It leaves report files, exported tests and reduction traces on disk. The dashboard binds to loopback for a single trusted user. [Security and data handling](SECURITY.md) · [Design decisions](docs/engineering/DECISIONS.md) · [Contribution guide](CONTRIBUTING.md)
 
 ## 0.3.0 boundaries
 

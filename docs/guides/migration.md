@@ -8,4 +8,4 @@
 
 ## Recovery
 
-A missing store initializes on first open. A newer schema is refused. If a migration fails, preserve the full working copy. Close other writers, verify access and free space and retry with another copy. Unreadable records are excluded with an indication in history. Avoid deleting, truncating or reopening the only damaged copy with a different program. Restore a known-good backup for ordinary use. Desktop stores data independently under the user's app data folder. [Known verification limits](../../VERIFICATION-0.3.0.md)
+A missing store initializes on first open. A newer schema is refused. If a migration fails, preserve the full working copy. Close other writers, verify access and free space and retry with another copy. Unreadable records are excluded with an indication in history. Avoid deleting, truncating or reopening the only damaged copy with a different program. Restore a known-good backup for ordinary use. Desktop stores data independently under the user's app data folder. [Known verification limits](../audits/VERIFICATION-0.3.0.md)

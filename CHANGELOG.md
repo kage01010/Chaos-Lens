@@ -2,7 +2,7 @@
 
 ## v0.3.0 · Unpublished candidate
 
-[Release notes](docs/releases/v0.3.0.md) · [Upgrade](docs/guides/migration.md) · [Audit](AUDIT-0.3.0.md)
+[Release notes](docs/releases/v0.3.0.md) · [Upgrade](docs/guides/migration.md) · [Audit](docs/audits/AUDIT-0.3.0.md)
 
 Added onboarding, compatibility gates, custom profiles, historical analysis, offline report layouts, theme preferences, compiled npm packaging, CI summaries and a Windows desktop preview. Fixed cold-click timing, stale writes, cancellation and result attribution. The data store now uses schema 4.
 
@@ -28,4 +28,4 @@ First local source release candidate. [Release notes and limitations](docs/relea
 ### Verification
 
 - The release check validates the schema, source, build, browser workflows and expected failures for both implementations. Run `pnpm verify` after [setup](docs/guides/setup.md).
-- The [audit](AUDIT.md) documents fixes to observation deadlines, cancellation, request tracking, fixture recovery, stored data validation and export verification. [Progress](PROGRESS.md) records tested platforms and remaining checks.
+- The [audit](docs/audits/AUDIT.md) documents fixes to observation deadlines, cancellation, request tracking, fixture recovery, stored data validation and export verification.

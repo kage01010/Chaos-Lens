@@ -2,7 +2,7 @@
 
 ## 0.3.0 · local release candidate
 
-The combined onboarding, compatibility, profiles, history, reporting, npm, CI, theme and desktop work is tracked in the [upgrade checklist](UPGRADE-0.3.0.md). See the [audit](AUDIT-0.3.0.md) and [verification log](VERIFICATION-0.3.0.md) for evidence. Earlier plans remain in [PLAN.md](PLAN.md).
+See the [audit](docs/audits/AUDIT-0.3.0.md) and [verification log](docs/audits/VERIFICATION-0.3.0.md) for evidence.
 
 ## Before public release
 

@@ -58,7 +58,7 @@ pnpm chaos-lens run --project editor --suite save --compare --profile offline
 | WebKit   | Baseline, offline and viewport with Playwright Test 1.66.0              |
 | Firefox  | Experimental. The first blank page crashed before navigation.           |
 
-Use Playwright Test 1.66.0 for the current integration. Versions 1.65.2 and 1.64.1 require their matching Chromium. The adapter supports one tab, a standard page fixture and a single configuration. [Compatibility and limits](COMPATIBILITY.md)
+Use Playwright Test 1.66.0 for the current integration. Versions 1.65.2 and 1.64.1 require their matching Chromium. The adapter supports one tab, a standard page fixture and a single configuration. [Compatibility and limits](docs/guides/compatibility-matrix.md)
 
 Hosted verification is pending. Linux and macOS remain unverified. The [unsigned Windows desktop preview](docs/guides/desktop.md) still needs native launch and installer lifecycle tests.
 
@@ -79,4 +79,4 @@ The offline flag restricts npm lookup. Playwright can still download a missing b
 
 Run `pnpm verify` after setup. It checks schema, formatting, lint, types, build, tests and both regression controls. [Manual GitHub Actions](docs/guides/ci.md) require a separate dispatch.
 
-[Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md#report-a-vulnerability) · [CLI reference](docs/guides/cli.md) · [Release notes](docs/releases/v0.3.1-rc.2.md) · [Release checklist](RELEASE-READINESS.md) · [Apache-2.0](LICENSE)
+[Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md#report-a-vulnerability) · [CLI reference](docs/guides/cli.md) · [Release notes](docs/releases/v0.3.1-rc.2.md) · [Release checklist](docs/audits/RELEASE-READINESS.md) · [Apache-2.0](LICENSE)

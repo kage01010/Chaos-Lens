@@ -32,4 +32,4 @@ The first working-tree verification completed in 294.53 seconds. Ten buggy contr
 
 ## Reproduction
 
-In a clean checkout use pnpm setup:local, pnpm verify and pnpm exec playwright test. Then run pnpm chaos-lens ci --sample --profile offline --policy strict, followed by pnpm pack:local and the [independent package steps](README.md#local-npm-archive). Use [the browser probe](COMPATIBILITY.md) for secondary engines. The Windows build and smoke commands are in the [desktop guide](docs/guides/desktop.md). Package-manager deprecations, Node type stripping and Vite directive warnings were observed. They did not prevent builds.
+In a clean checkout use pnpm setup:local, pnpm verify and pnpm exec playwright test. Then run pnpm chaos-lens ci --sample --profile offline --policy strict, followed by pnpm pack:local and the [independent package steps](../../README.md#local-npm-archive). Use [the browser probe](../guides/compatibility-matrix.md) for secondary engines. The Windows build and smoke commands are in the [desktop guide](../guides/desktop.md). Package-manager deprecations, Node type stripping and Vite directive warnings were observed. They did not prevent builds.

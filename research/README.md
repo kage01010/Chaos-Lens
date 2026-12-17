@@ -14,4 +14,4 @@ These notes use a [recorded data set](measurements.json) of 30 local runs. Each 
 
 The [follow-up timing experiment](timing.md) adds 12 separate measurements at two CPU settings on one Windows host.
 
-Each cell in the matrix represents one execution. A passing corrected run shows that this workflow passed on that host. The timings are observations from a controlled demonstration. They do not estimate reliability in the field. See [PROGRESS.md](../PROGRESS.md) for separate repeat and export checks.
+Each cell in the matrix represents one execution. A passing corrected run shows that this workflow passed on that host. The timings are observations from a controlled demonstration. They do not estimate reliability in the field.

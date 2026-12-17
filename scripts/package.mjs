@@ -49,7 +49,6 @@ for (const f of [
   'docs/guides',
   'README.md',
   'SECURITY.md',
-  'COMPATIBILITY.md',
   'scripts/browser-probe.mjs',
   'samples/field-notes/README.md',
   'LICENSE',

@@ -2,7 +2,7 @@
 
 ## Decision
 
-Keep this candidate separate from the stable line. Scope source evaluation to trusted single-origin tests and verified browser combinations. Do not promote desktop builds based on service execution. See [release gates](RELEASE-READINESS.md), [compatibility](COMPATIBILITY.md) and [method](STABILIZATION.md). The companion verification evidence contains the final run counts and artifact results.
+Keep this candidate separate from the stable line. Scope source evaluation to trusted single-origin tests and verified browser combinations. Do not promote desktop builds based on service execution. See [release gates](RELEASE-READINESS.md), [compatibility](../guides/compatibility-matrix.md) and [method](STABILIZATION.md). The companion verification evidence contains the final run counts and artifact results.
 
 ## Findings against rc.1
 

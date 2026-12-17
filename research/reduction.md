@@ -4,7 +4,7 @@ Deleting the type action in Interrupted Save can yield an empty field for the wr
 
 The reducer in packages/engine/minimize.ts pins the open step, fixture and assertions. It deletes contiguous partitions of the remaining actions and conditions. It rejects invalid scenarios. A candidate must fail at exactly the same assertion indices in buggy mode, pass an undisrupted buggy control and pass the disrupted corrected implementation.
 
-In a separate trial on recorded run f5646067 the tool attempted six subsets and removed zero units. The corrected retry needs the observation window. Removing the text step invalidates a healthy control and removing the disruption eliminates the defect. Three further buggy executions in the [build log](../PROGRESS.md) all lost the text.
+In a separate trial on recorded run f5646067 the tool attempted six subsets and removed zero units. The corrected retry needs the observation window. Removing the text step invalidates a healthy control and removing the disruption eliminates the defect. Three further buggy executions all lost the text.
 
 An unchanged result is useful evidence about this deletion order and oracle. It is not a mathematical proof of global minimality. The deletion search does not explore every combination, and its probe budget is finite.
 
