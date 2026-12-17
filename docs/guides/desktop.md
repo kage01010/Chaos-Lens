@@ -38,7 +38,7 @@ try {
 }
 ```
 
-The installer and unpacked directory are in `desktop/dist/build`. The command above places the ZIP in the repository root. Smoke tests cover the service lifecycle separately from native controls. Before public desktop release, sign the final binaries with the publisher's certificate, verify trust and test the installer, upgrade, data retention, export and uninstall on a clean account. [Architecture](../../ARCHITECTURE.md) · [NSIS options](https://www.electron.build/nsis.html)
+The installer and unpacked directory are in `desktop/dist/build`. The command above places the ZIP in the repository root. Smoke tests cover the service lifecycle separately from native controls. Before public desktop release, sign the final binaries with the publisher's certificate, verify trust and test the installer, upgrade, data retention, export and uninstall on a clean account. [Architecture](../../ARCHITECTURE.md) · [NSIS options](https://www.electron.build/nsis/)
 
 ## Future Windows signing
 

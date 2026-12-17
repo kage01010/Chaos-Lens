@@ -1,6 +1,6 @@
 # Contributing to Chaos Lens
 
-Start with a specific user-visible failure or a small documentation improvement. Read the [code of conduct](CODE_OF_CONDUCT.md). Use [private reporting](SECURITY.md) for security concerns. For a normal issue, include the scenario, implementation, seed, runtime versions, expected result and the observation that surprised you.
+Start with a specific user-visible failure or a small documentation improvement. Read the [code of conduct](CODE_OF_CONDUCT.md). If a defect could expose data or cross a trust boundary, follow [the security policy](SECURITY.md#report-a-vulnerability) before opening an issue or pull request. For a normal issue, include the scenario, implementation, seed, runtime versions, expected result and the observation that surprised you.
 
 ## Set up a working tree
 
@@ -25,7 +25,7 @@ The focused Vitest cases exercise a normal control and both implementations unde
 
 Keep the [independent sample](samples/field-notes/README.md) usable with its own native runner. Run `pnpm test tests/projects.test.ts tests/registered.test.ts tests/project-cli.test.ts tests/project-dashboard.test.ts` after the production build. Use disposable stores and loopback services, including for staging tests. Never contact a real staging host from tests. Exercise cancellation during a running browser, the no-assertion case, unhappy setup paths and failed baselines. Check that secret sentinels and URLs are absent from stored records and all reports. Look for leftover processes and temporary output.
 
-For migration changes, create an unversioned fixture database, preserve the screenshot and reopen it. For interface changes check keyboard operation, 320 px and desktop layouts, and offline report viewing. Capture only synthetic data. Record platform limits and reproducible commands in [progress](PROGRESS.md).
+For migration changes, create an unversioned fixture database, preserve the screenshot and reopen it. For interface changes check keyboard operation, 320 px and desktop layouts, and offline report viewing. Capture only synthetic data. Record platform limits and reproducible commands in the pull request.
 
 ### Add or update a preset
 
@@ -46,7 +46,7 @@ If the scenario shape changes, run `pnpm schema` and review `schema.json` togeth
 pnpm verify
 ```
 
-This checks the committed schema without rewriting it, then runs Prettier, ESLint, TypeScript, the dashboard build, Vitest and the two-mode Playwright verifier. To apply formatting use `pnpm format` and review the diff. To run every spec including local downloads use `pnpm exec playwright test`. The [CI workflow](.github/workflows/ci.yml) defines Windows, Linux and macOS jobs.
+This checks the committed schema without rewriting it, then runs Prettier, ESLint, TypeScript, the dashboard build, Vitest and the two-mode Playwright verifier. To apply formatting use `pnpm format` and review the diff. To run every spec including local downloads use `pnpm exec playwright test`. The [CI workflow](.github/workflows/ci.yml) defines manual Windows, Linux and macOS jobs. A push or pull request does not start them. Include local results and any skipped checks in the pull request.
 
 Before submitting, review the [pull request checklist](.github/pull_request_template.md). Include the observed results, tested platforms and remaining risks. Keep dependency updates intentional and include the lockfile for dependency changes. Exclude SQLite files, generated settings, browser profiles, raw exports and temporary recordings. Inspect screenshots and reports for local paths and private values.
 
@@ -56,4 +56,4 @@ Contributions are accepted under [Apache-2.0](LICENSE). Preserve applicable noti
 
 Run `pnpm setup:local`, `pnpm verify` and `pnpm exec playwright test`. The expected-failure verifier checks the actual assertion labels. Do not change a control to accept an unrelated crash. For a runner change, repeat the [verified matrix](docs/guides/compatibility.md) in isolated reviewed projects. For persistence changes use copies of schema 0 and 2 stores and exercise rollback, future versions and interruption.
 
-Check first launch, keyboard focus, cancellation and restart. Review both palettes at 320, 390, 768, 1024, 1280, 1440 and 1920 px. Use `pnpm demo` for the local recording. Keep private paths out of captures. For distribution changes test `pnpm pack:local` in an empty folder and follow the [desktop build and smoke steps](docs/guides/desktop.md). Never include local databases, credentials or browser profiles in source archives. Record tests and gaps in [verification](VERIFICATION-0.3.0.md).
+Check first launch, keyboard focus, cancellation and restart. Review both palettes at 320, 390, 768, 1024, 1280, 1440 and 1920 px. Use `pnpm demo` for the local recording. Keep private paths out of captures. For distribution changes test `pnpm pack:local` in an empty folder and follow the [desktop build and smoke steps](docs/guides/desktop.md). Never include local databases, credentials or browser profiles in source archives. Use the [current release checklist](RELEASE-READINESS.md). Keep prior verification reports as historical records.

@@ -1,6 +1,11 @@
 name: Propose a scenario
 description: Describe a reproducible failure on a synthetic local fixture.
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a local fixture with synthetic data. Omit private URLs, logs and credentials.
+        Report suspected vulnerabilities through the [security policy](https://github.com/kage01010/Chaos-Lens/blob/main/SECURITY.md#report-a-vulnerability).
   - type: textarea
     id: hypothesis
     attributes:

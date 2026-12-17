@@ -1,3 +1,5 @@
+<!-- For a possible vulnerability, follow SECURITY.md before submitting any code or reproduction. -->
+
 ## Problem and approach
 
 Explain the user-visible failure and the smallest change that fixes it.

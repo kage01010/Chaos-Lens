@@ -3,17 +3,19 @@ description: Report a problem in a controlled fixture or Chaos Lens itself.
 body:
   - type: markdown
     attributes:
-      value: Remove sensitive information. Report security issues privately.
+      value: |
+        **Security concern?** Follow the [security policy](https://github.com/kage01010/Chaos-Lens/blob/main/SECURITY.md#report-a-vulnerability) before posting.
+        Use synthetic data. Remove tokens, account names and local paths. Omit databases, browser profiles and raw traces.
   - type: input
     id: runtime
     attributes:
-      label: OS, Node, pnpm, Playwright and browser versions
+      label: Chaos Lens version or commit, OS, Node, pnpm, Playwright and browser versions
     validations:
       required: true
   - type: textarea
     id: case
     attributes:
-      label: Preset, seed, implementation and exact steps
+      label: Minimal steps, including the profile or preset and seed if applicable
     validations:
       required: true
   - type: textarea
