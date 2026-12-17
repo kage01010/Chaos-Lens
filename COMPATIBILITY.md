@@ -39,6 +39,10 @@ A fresh official Firefox revision 1586 matched all 62 cached distribution files.
 
 The same stage failed with a second temporary root and a second binary location. Profiles and temporary files were creatable. Other engines worked. The machine had spare memory and disk. No missing library was reported. These observations narrow the issue to child launch before content and leave host policy, runtime compatibility and a browser defect open. The [Playwright browser guide](https://playwright.dev/docs/browsers) describes matching distributions. [Mozilla bug 2100269](https://bugzilla.mozilla.org/show_bug.cgi?id=2100269) discusses a similar launch symptom during updates. No update race was established here. No version change, alternate executable or sandbox workaround is justified.
 
+## Repository verification
+
+On 17 December 2026 the local Windows probes again passed for Chromium and WebKit. Both integrated comparisons recorded 5 baseline and 7 disrupted checks, HTTP 204, reconnection, matching stored timelines, three report formats and browser closure. Firefox launched, created a context and crashed at the first empty page. The independent probe returned failure. The integrated Firefox check was skipped on this pass. No hosted result is available.
+
 ## Platform scope
 
 | Platform    | Node source and CLI            | Native desktop                       | Hosted CI  |

@@ -2,6 +2,8 @@
 
 **Break it before your users do.**
 
+[![Manual verification on main](https://github.com/kage01010/choes-lens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kage01010/choes-lens/actions/workflows/ci.yml)
+
 Run a Playwright test under normal conditions, repeat it with a network outage or a slower device, and compare the results on an interactive timeline. See which assertions changed, whether the save reached the server and how long recovery took.
 
 [Watch the 73-second demo](docs/images/v03/chaos-lens-03.webm) · [Get started](#get-started) · [Compatibility](COMPATIBILITY.md) · [Candidate notes](docs/releases/v0.3.1-rc.2.md) · [Verification](FINAL-AUDIT.md)
@@ -10,7 +12,7 @@ Run a Playwright test under normal conditions, repeat it with a network outage o
 
 ![Field Notes comparison showing the baseline and the temporary outage on two timelines](docs/images/v03/timeline.png)
 
-The recording uses the independent Field Notes sample. The test checked that the offline draft stayed queued with its text intact, observed a successful save response and verified the saved value after reload. Both runs passed for this fixture.
+The recording uses the independent Field Notes sample. It stores drafts in the tab and the local server acknowledges requests without retaining their contents. The test checked that the offline draft stayed queued with its text intact, observed a successful save response and verified the saved value after reload. Both runs passed for this fixture.
 
 ## Get started
 
