@@ -1,0 +1,17 @@
+name: Sleeping Browser
+description: Keep a draft through a page freeze and a simulated tab reload.
+fixture: document-editor
+seed: 42
+tags: [document-editor, background]
+workflow:
+  - action: open
+  - { action: type, target: editor, value: 'Sleep notes' }
+  - { action: wait, duration: 1100 }
+  - { action: click, target: save-button }
+  - { action: wait, duration: 350 }
+conditions:
+  - { type: background, at: 160, duration: 300 }
+  - { type: reload, at: 720 }
+assertions:
+  - { type: text-preserved, target: editor, expected: 'Sleep notes' }
+  - { type: text, target: status, expected: 'Saved' }

@@ -1,0 +1,92 @@
+import { headlessShell } from '../packages/engine/inspect.ts'
+import { test, expect } from 'vitest'
+import { DatabaseSync } from 'node:sqlite'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { store } from '../packages/storage/index.ts'
+import { projectManager } from '../packages/engine/projects.ts'
+import { notes } from './project-helper.ts'
+import { executeProject } from '../packages/engine/registered.ts'
+import { builtin } from '../packages/shared/custom.ts'
+
+function lab() {
+  const root = mkdtempSync(join(tmpdir(), 'lens-data-'))
+  const db = store(root)
+  const raw = new DatabaseSync(db.location)
+  return {
+    db,
+    raw,
+    close() {
+      raw.close()
+      db.close()
+      rmSync(root, { recursive: true, force: true })
+    },
+  }
+}
+test('damaged registration leaves valid rows visible and cannot be overwritten', () => {
+  const { db, raw, close } = lab()
+  try {
+    const m = projectManager(db)
+    m.add(notes())
+    m.add({ ...notes(), id: 'broken' })
+    raw.exec("UPDATE projects SET body='{' WHERE id='broken'")
+    expect(m.list()).toMatchObject({
+      projects: [{ id: 'notes' }],
+      active: null,
+      unreadableProjects: 1,
+    })
+    expect(() => m.add({ ...notes(), id: 'broken' })).toThrow()
+    expect(() => db.projects.get('broken')).toThrow()
+  } finally {
+    close()
+  }
+})
+test('a damaged custom profile does not hide valid profiles', () => {
+  const { db, raw, close } = lab()
+  try {
+    const good = db.profiles.save(builtin('cpu'))
+    raw.exec("INSERT INTO profiles(id,body) VALUES('broken','{')")
+    expect(db.profiles.list()).toEqual([good])
+    expect(db.profiles.inventory().unreadable).toBe(1)
+    expect(() => db.profiles.save({ ...builtin('offline'), id: 'broken' })).toThrow()
+  } finally {
+    close()
+  }
+})
+test.each(['firefox', 'webkit'] as const)(
+  '%s rejects CPU before any network or browser activity',
+  async (name) => {
+    const { db, close } = lab()
+    try {
+      projectManager(db).add({ ...notes(), browser: { name, width: 900, height: 700 } })
+      const [r] = await executeProject(
+        db,
+        { project: 'notes', mode: 'disrupted', profile: 'cpu' },
+        new AbortController().signal,
+      )
+      expect(r.outcome).toBe('UNSUPPORTED')
+      expect(r.message).toContain('requires Chromium')
+      expect(r.browser).toBe('')
+      expect(r.events.map((e) => e.label)).toEqual(['PREPARING', 'FAILED'])
+    } finally {
+      close()
+    }
+  },
+)
+
+test.each(['win64', 'linux64', 'mac-arm64', 'mac-x64'])(
+  'resolves shell-only install for %s',
+  (platform) => {
+    const base = join('custom path', 'chromium-123', 'browser cache')
+    const full = join(base, 'chromium-1259', 'chrome-' + platform, 'browser')
+    expect(headlessShell(full)).toBe(
+      join(
+        base,
+        'chromium_headless_shell-1259',
+        'chrome-headless-shell-' + platform,
+        'chrome-headless-shell' + (platform === 'win64' ? '.exe' : ''),
+      ),
+    )
+  },
+)

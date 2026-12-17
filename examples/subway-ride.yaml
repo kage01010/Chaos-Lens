@@ -1,0 +1,17 @@
+name: Subway Ride
+description: Survive repeated outages and save after reconnecting.
+fixture: document-editor
+seed: 42
+tags: [document-editor, offline]
+workflow:
+  - action: open
+  - { action: type, target: editor, value: 'Subway notes' }
+  - { action: click, target: save-button }
+  - { action: wait, duration: 1550 }
+conditions:
+  - { type: offline, before: save-button, duration: 250 }
+  - { type: offline, at: 450, duration: 260 }
+  - { type: offline, at: 860, duration: 200 }
+assertions:
+  - { type: text-preserved, target: editor, expected: 'Subway notes' }
+  - { type: text, target: status, expected: 'Saved' }

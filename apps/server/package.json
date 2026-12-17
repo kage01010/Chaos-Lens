@@ -1,0 +1,10 @@
+{
+  "name": "@chaos-lens/server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fastify": "5.12.9",
+    "@fastify/static": "11.0.0",
+    "zod": "4.6.7"
+  }
+}

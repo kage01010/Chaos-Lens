@@ -1,0 +1,17 @@
+name: Session Timeout
+description: Keep a project name when a synthetic session expires and allow a second attempt.
+fixture: form
+seed: 42
+tags: [form, session-expired]
+workflow:
+  - action: open
+  - { action: type, target: name, value: 'Orion' }
+  - { action: click, target: next }
+  - { action: wait, duration: 600 }
+  - { action: click, target: next }
+  - { action: wait, duration: 300 }
+conditions:
+  - { type: session-expired, before: next, duration: 320 }
+assertions:
+  - { type: text-preserved, target: name, expected: 'Orion' }
+  - { type: text, target: step, expected: 'Step 2 of 2' }

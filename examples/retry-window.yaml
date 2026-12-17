@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../schema.json
+name: Recovery after a brief service outage
+description: Both task outputs should reflect completion within two seconds of the click.
+fixture: tasks
+seed: 42
+workflow:
+  - action: open
+  - { action: click, target: process }
+conditions:
+  - { type: unavailable, duration: 350, before: process }
+assertions:
+  - { type: text, target: status, expected: Completed, within: 2000 }
+  - { type: text, target: result, expected: Ready, within: 2000 }

@@ -1,0 +1,14 @@
+name: Interrupted Upload
+description: Resume a chunked transfer and show acknowledged progress.
+fixture: upload
+seed: 42
+tags: [upload, offline]
+workflow:
+  - action: open
+  - { action: click, target: start }
+  - { action: wait, duration: 2200 }
+conditions:
+  - { type: offline, at: 310, duration: 450 }
+assertions:
+  - { type: text, target: progress, expected: '100%' }
+  - { type: text, target: status, expected: 'Uploaded' }

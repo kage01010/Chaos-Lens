@@ -1,0 +1,15 @@
+name: Elevator
+description: Keep changes while the device is completely offline.
+fixture: document-editor
+seed: 42
+tags: [document-editor, offline]
+workflow:
+  - action: open
+  - { action: type, target: editor, value: 'Floor seven' }
+  - { action: click, target: save-button }
+  - { action: wait, duration: 1200 }
+conditions:
+  - { type: offline, before: save-button, duration: 800 }
+assertions:
+  - { type: text-preserved, target: editor, expected: 'Floor seven' }
+  - { type: text, target: status, expected: 'Saved' }

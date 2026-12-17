@@ -1,0 +1,42 @@
+{
+  "name": "chaos-lens",
+  "version": "0.3.1-rc.2",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "chaos-lens": "node packages/cli/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "pnpm schema --check && pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && node --test desktop/lifecycle.mjs && pnpm verify:regressions",
+    "verify:regressions": "node scripts/verify-regressions.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "build": "pnpm --filter @chaos-lens/dashboard exec vite build",
+    "start": "node packages/cli/main.ts dashboard",
+    "schema": "node packages/scenarios/schema.ts",
+    "setup:local": "pnpm install --frozen-lockfile && pnpm exec playwright install chromium --only-shell && pnpm build && pnpm chaos-lens doctor",
+    "dev": "pnpm build && node --watch packages/cli/main.ts dashboard",
+    "pack:local": "pnpm build && node scripts/package.mjs && pnpm --dir dist/package pack --pack-destination ..",
+    "desktop:setup": "npm ci --prefix desktop --ignore-scripts && npm ci --prefix desktop/runtime --ignore-scripts && node desktop/node_modules/electron/install.js",
+    "desktop:build": "pnpm build && node scripts/package.mjs && node desktop/build.mjs",
+    "desktop:smoke": "node desktop/smoke.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "playwright": "1.66.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

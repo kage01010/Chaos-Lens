@@ -1,0 +1,16 @@
+name: Stale Search Results
+description: Render only the newest query when the first response arrives last.
+fixture: search
+seed: 42
+tags: [search, reorder]
+workflow:
+  - action: open
+  - { action: type, target: query, value: 'oak' }
+  - { action: wait, duration: 90 }
+  - { action: type, target: query, value: 'ocean' }
+  - { action: wait, duration: 930 }
+conditions:
+  - { type: reorder, before: query, duration: 850, ms: 620 }
+assertions:
+  - { type: text, target: results, expected: 'OCEAN' }
+  - { type: text, target: status, expected: 'Ready' }

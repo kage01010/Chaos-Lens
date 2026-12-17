@@ -1,0 +1,15 @@
+name: Propose a scenario
+description: Describe a reproducible failure on a synthetic local fixture.
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Which invariant should hold and how can it fail?
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Local fixture, trigger, controls and proposed assertions
+    validations:
+      required: true

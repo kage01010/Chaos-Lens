@@ -1,0 +1,6515 @@
+[
+  {
+    "id": "2ce894da-1216-4ee5-aa38-ff21c2cadaa0",
+    "started": "2026-12-15T13:48:27.473Z",
+    "scenario": "Interrupted Save",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1498,
+    "recovery": 52,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 300,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 300,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 326,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 49
+      },
+      {
+        "seq": 5,
+        "ms": 375,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 375,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 377,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"before\":\"save-button\",\"duration\":500,\"type\":\"offline\"}",
+        "duration": 513
+      },
+      {
+        "seq": 8,
+        "ms": 377,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 42
+      },
+      {
+        "seq": 9,
+        "ms": 378,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 10,
+        "ms": 378,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 11,
+        "ms": 417,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 12,
+        "ms": 417,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 418,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 10
+      },
+      {
+        "seq": 14,
+        "ms": 419,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1000 ms",
+        "duration": 1001
+      },
+      {
+        "seq": 15,
+        "ms": 428,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 16,
+        "ms": 428,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Waiting to reconnect"
+      },
+      {
+        "seq": 17,
+        "ms": 428,
+        "track": "State",
+        "label": "Waiting to reconnect"
+      },
+      {
+        "seq": 18,
+        "ms": 733,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 19,
+        "ms": 733,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 20,
+        "ms": 733,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 1
+      },
+      {
+        "seq": 21,
+        "ms": 734,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 22,
+        "ms": 734,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Waiting to reconnect"
+      },
+      {
+        "seq": 23,
+        "ms": 734,
+        "track": "State",
+        "label": "Waiting to reconnect"
+      },
+      {
+        "seq": 24,
+        "ms": 890,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 25,
+        "ms": 890,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 26,
+        "ms": 890,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 27,
+        "ms": 890,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 28,
+        "ms": 890,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 29,
+        "ms": 891,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 51
+      },
+      {
+        "seq": 30,
+        "ms": 941,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 31,
+        "ms": 942,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 32,
+        "ms": 942,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 33,
+        "ms": 1421,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"My important document\",\"actual\":\"My important document\"}"
+      },
+      {
+        "seq": 34,
+        "ms": 1422,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 35,
+        "ms": 1498,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "e66095e8-9d02-4ba7-82ba-b81b4c167235",
+    "started": "2026-12-15T13:48:26.000Z",
+    "scenario": "Interrupted Save",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 1468,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 280,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 280,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 306,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 49
+      },
+      {
+        "seq": 5,
+        "ms": 355,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 355,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 356,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"before\":\"save-button\",\"duration\":500,\"type\":\"offline\"}",
+        "duration": 514
+      },
+      {
+        "seq": 8,
+        "ms": 356,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 35
+      },
+      {
+        "seq": 9,
+        "ms": 357,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 10,
+        "ms": 357,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 11,
+        "ms": 389,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 12,
+        "ms": 389,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 390,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 16
+      },
+      {
+        "seq": 14,
+        "ms": 391,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1000 ms",
+        "duration": 1003
+      },
+      {
+        "seq": 15,
+        "ms": 406,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 16,
+        "ms": 406,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 17,
+        "ms": 406,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 18,
+        "ms": 870,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 19,
+        "ms": 870,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 20,
+        "ms": 870,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 21,
+        "ms": 1396,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"My important document\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 22,
+        "ms": 1396,
+        "track": "Failure",
+        "label": "editor mismatch",
+        "detail": "{\"expected\":\"My important document\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 23,
+        "ms": 1397,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 24,
+        "ms": 1468,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "eb01c5d9-a575-4a49-8f07-4728c489057b",
+    "started": "2026-12-15T13:48:24.517Z",
+    "scenario": "Interrupted Save",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1478,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 282,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 282,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 27
+      },
+      {
+        "seq": 4,
+        "ms": 311,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 48
+      },
+      {
+        "seq": 5,
+        "ms": 359,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 359,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 359,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 33
+      },
+      {
+        "seq": 8,
+        "ms": 389,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 9,
+        "ms": 389,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 10,
+        "ms": 391,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 53
+      },
+      {
+        "seq": 11,
+        "ms": 392,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1000 ms",
+        "duration": 1011
+      },
+      {
+        "seq": 12,
+        "ms": 442,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 13,
+        "ms": 444,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 14,
+        "ms": 444,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 15,
+        "ms": 1404,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"My important document\",\"actual\":\"My important document\"}"
+      },
+      {
+        "seq": 16,
+        "ms": 1405,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 17,
+        "ms": 1478,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "6bba2539-182b-4a57-ab27-912b4fec03d1",
+    "started": "2026-12-15T13:48:22.495Z",
+    "scenario": "Subway Ride",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2018,
+    "recovery": 58,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 266,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 266,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 292,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 44
+      },
+      {
+        "seq": 5,
+        "ms": 336,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 336,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 337,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"before\":\"save-button\",\"duration\":250,\"type\":\"offline\"}",
+        "duration": 267
+      },
+      {
+        "seq": 8,
+        "ms": 337,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 49
+      },
+      {
+        "seq": 9,
+        "ms": 338,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 10,
+        "ms": 338,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 11,
+        "ms": 383,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 12,
+        "ms": 383,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 385,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 7
+      },
+      {
+        "seq": 14,
+        "ms": 386,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1550 ms",
+        "duration": 1562
+      },
+      {
+        "seq": 15,
+        "ms": 392,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 16,
+        "ms": 392,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Waiting to reconnect"
+      },
+      {
+        "seq": 17,
+        "ms": 392,
+        "track": "State",
+        "label": "Waiting to reconnect"
+      },
+      {
+        "seq": 18,
+        "ms": 605,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 19,
+        "ms": 606,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 20,
+        "ms": 606,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 21,
+        "ms": 607,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 22,
+        "ms": 607,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 23,
+        "ms": 609,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 54
+      },
+      {
+        "seq": 24,
+        "ms": 662,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 25,
+        "ms": 664,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 26,
+        "ms": 664,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 27,
+        "ms": 758,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"at\":450,\"duration\":260,\"type\":\"offline\"}",
+        "duration": 269
+      },
+      {
+        "seq": 28,
+        "ms": 759,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 29,
+        "ms": 759,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 30,
+        "ms": 1027,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 31,
+        "ms": 1027,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 32,
+        "ms": 1027,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 33,
+        "ms": 1153,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"at\":860,\"duration\":200,\"type\":\"offline\"}",
+        "duration": 206
+      },
+      {
+        "seq": 34,
+        "ms": 1153,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 35,
+        "ms": 1153,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 36,
+        "ms": 1359,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 37,
+        "ms": 1359,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 38,
+        "ms": 1359,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 39,
+        "ms": 1950,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Subway notes\",\"actual\":\"Subway notes\"}"
+      },
+      {
+        "seq": 40,
+        "ms": 1951,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 41,
+        "ms": 2018,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Subway notes",
+        "actual": "Subway notes",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "97847ea1-91ab-4467-81e4-f1d63de100a1",
+    "started": "2026-12-15T13:48:20.441Z",
+    "scenario": "Subway Ride",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 2047,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 283,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 283,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 24
+      },
+      {
+        "seq": 4,
+        "ms": 308,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 46
+      },
+      {
+        "seq": 5,
+        "ms": 353,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 353,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 354,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"before\":\"save-button\",\"duration\":250,\"type\":\"offline\"}",
+        "duration": 265
+      },
+      {
+        "seq": 8,
+        "ms": 354,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 47
+      },
+      {
+        "seq": 9,
+        "ms": 355,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 10,
+        "ms": 355,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 11,
+        "ms": 398,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 12,
+        "ms": 398,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 400,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 12
+      },
+      {
+        "seq": 14,
+        "ms": 401,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1550 ms",
+        "duration": 1554
+      },
+      {
+        "seq": 15,
+        "ms": 412,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 16,
+        "ms": 412,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 17,
+        "ms": 412,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 18,
+        "ms": 619,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 19,
+        "ms": 619,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 20,
+        "ms": 619,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 21,
+        "ms": 775,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"at\":450,\"duration\":260,\"type\":\"offline\"}",
+        "duration": 271
+      },
+      {
+        "seq": 22,
+        "ms": 775,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 23,
+        "ms": 775,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 24,
+        "ms": 1046,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 25,
+        "ms": 1046,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 26,
+        "ms": 1046,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 27,
+        "ms": 1172,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"at\":860,\"duration\":200,\"type\":\"offline\"}",
+        "duration": 205
+      },
+      {
+        "seq": 28,
+        "ms": 1172,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 29,
+        "ms": 1172,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 30,
+        "ms": 1377,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 31,
+        "ms": 1377,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 32,
+        "ms": 1377,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 33,
+        "ms": 1961,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Subway notes\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 34,
+        "ms": 1961,
+        "track": "Failure",
+        "label": "editor mismatch",
+        "detail": "{\"expected\":\"Subway notes\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 35,
+        "ms": 1966,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 36,
+        "ms": 2047,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Subway notes",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "2c10f94a-95e7-4ff8-be3a-c7ed8d9d4816",
+    "started": "2026-12-15T13:48:18.344Z",
+    "scenario": "Subway Ride",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2092,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 326,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 326,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 22
+      },
+      {
+        "seq": 4,
+        "ms": 349,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 46
+      },
+      {
+        "seq": 5,
+        "ms": 395,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 395,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 395,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 54
+      },
+      {
+        "seq": 8,
+        "ms": 445,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 9,
+        "ms": 445,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 10,
+        "ms": 448,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 44
+      },
+      {
+        "seq": 11,
+        "ms": 449,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1550 ms",
+        "duration": 1560
+      },
+      {
+        "seq": 12,
+        "ms": 491,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 13,
+        "ms": 492,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 14,
+        "ms": 492,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 15,
+        "ms": 2011,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Subway notes\",\"actual\":\"Subway notes\"}"
+      },
+      {
+        "seq": 16,
+        "ms": 2013,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 17,
+        "ms": 2092,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Subway notes",
+        "actual": "Subway notes",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "3231083c-98e6-4b86-ade0-f0ed7d6b2913",
+    "started": "2026-12-15T13:48:16.643Z",
+    "scenario": "Elevator",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1697,
+    "recovery": 47,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 288,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 288,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 24
+      },
+      {
+        "seq": 4,
+        "ms": 313,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 44
+      },
+      {
+        "seq": 5,
+        "ms": 357,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 357,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 358,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"before\":\"save-button\",\"duration\":800,\"type\":\"offline\"}",
+        "duration": 813
+      },
+      {
+        "seq": 8,
+        "ms": 358,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 39
+      },
+      {
+        "seq": 9,
+        "ms": 359,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 10,
+        "ms": 359,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 11,
+        "ms": 395,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 12,
+        "ms": 395,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 397,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 14
+      },
+      {
+        "seq": 14,
+        "ms": 397,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1200 ms",
+        "duration": 1210
+      },
+      {
+        "seq": 15,
+        "ms": 411,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 16,
+        "ms": 412,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Waiting to reconnect"
+      },
+      {
+        "seq": 17,
+        "ms": 412,
+        "track": "State",
+        "label": "Waiting to reconnect"
+      },
+      {
+        "seq": 18,
+        "ms": 716,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 19,
+        "ms": 716,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 20,
+        "ms": 718,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 2
+      },
+      {
+        "seq": 21,
+        "ms": 720,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 22,
+        "ms": 722,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Waiting to reconnect"
+      },
+      {
+        "seq": 23,
+        "ms": 722,
+        "track": "State",
+        "label": "Waiting to reconnect"
+      },
+      {
+        "seq": 24,
+        "ms": 1031,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 25,
+        "ms": 1031,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 26,
+        "ms": 1031,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 1
+      },
+      {
+        "seq": 27,
+        "ms": 1032,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 28,
+        "ms": 1032,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Waiting to reconnect"
+      },
+      {
+        "seq": 29,
+        "ms": 1032,
+        "track": "State",
+        "label": "Waiting to reconnect"
+      },
+      {
+        "seq": 30,
+        "ms": 1171,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 31,
+        "ms": 1172,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 32,
+        "ms": 1172,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 33,
+        "ms": 1172,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 34,
+        "ms": 1172,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 35,
+        "ms": 1172,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 47
+      },
+      {
+        "seq": 36,
+        "ms": 1218,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 37,
+        "ms": 1219,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 38,
+        "ms": 1219,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 39,
+        "ms": 1609,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Floor seven\",\"actual\":\"Floor seven\"}"
+      },
+      {
+        "seq": 40,
+        "ms": 1610,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 41,
+        "ms": 1697,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Floor seven",
+        "actual": "Floor seven",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "46c023d3-712f-46d3-93a7-3ecafb969f3d",
+    "started": "2026-12-15T13:48:14.919Z",
+    "scenario": "Elevator",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 1719,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 305,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 305,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 333,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 49
+      },
+      {
+        "seq": 5,
+        "ms": 381,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 381,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 383,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"before\":\"save-button\",\"duration\":800,\"type\":\"offline\"}",
+        "duration": 816
+      },
+      {
+        "seq": 8,
+        "ms": 383,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 40
+      },
+      {
+        "seq": 9,
+        "ms": 383,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 10,
+        "ms": 383,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 11,
+        "ms": 421,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 12,
+        "ms": 421,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 423,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 10
+      },
+      {
+        "seq": 14,
+        "ms": 423,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1200 ms",
+        "duration": 1210
+      },
+      {
+        "seq": 15,
+        "ms": 434,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 16,
+        "ms": 434,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 17,
+        "ms": 434,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 18,
+        "ms": 1199,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 19,
+        "ms": 1199,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 20,
+        "ms": 1199,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 21,
+        "ms": 1635,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Floor seven\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 22,
+        "ms": 1635,
+        "track": "Failure",
+        "label": "editor mismatch",
+        "detail": "{\"expected\":\"Floor seven\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 23,
+        "ms": 1637,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 24,
+        "ms": 1719,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Floor seven",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "e48899ba-fdf0-4425-8e83-38c3ed813a8f",
+    "started": "2026-12-15T13:48:13.194Z",
+    "scenario": "Elevator",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1719,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 287,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 287,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 24
+      },
+      {
+        "seq": 4,
+        "ms": 312,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 44
+      },
+      {
+        "seq": 5,
+        "ms": 355,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 355,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 356,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 49
+      },
+      {
+        "seq": 8,
+        "ms": 402,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 9,
+        "ms": 402,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 10,
+        "ms": 404,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 46
+      },
+      {
+        "seq": 11,
+        "ms": 405,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1200 ms",
+        "duration": 1213
+      },
+      {
+        "seq": 12,
+        "ms": 448,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 13,
+        "ms": 450,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 14,
+        "ms": 450,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 15,
+        "ms": 1621,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Floor seven\",\"actual\":\"Floor seven\"}"
+      },
+      {
+        "seq": 16,
+        "ms": 1623,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 17,
+        "ms": 1719,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Floor seven",
+        "actual": "Floor seven",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "7f52683f-2198-4cb9-9d59-4fd486f8c9af",
+    "started": "2026-12-15T13:48:11.349Z",
+    "scenario": "Slow Connection",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1841,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 309,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 309,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 22
+      },
+      {
+        "seq": 4,
+        "ms": 349,
+        "track": "Latency",
+        "label": "latency",
+        "detail": "{\"before\":\"process\",\"duration\":1100,\"type\":\"latency\",\"ms\":380}",
+        "duration": 1101
+      },
+      {
+        "seq": 5,
+        "ms": 349,
+        "track": "Network",
+        "label": "download",
+        "detail": "{\"before\":\"process\",\"duration\":1100,\"type\":\"download\",\"bytesPerSecond\":32000}",
+        "duration": 1102
+      },
+      {
+        "seq": 6,
+        "ms": 350,
+        "track": "Network",
+        "label": "upload",
+        "detail": "{\"before\":\"process\",\"duration\":1100,\"type\":\"upload\",\"bytesPerSecond\":16000}",
+        "duration": 1102
+      },
+      {
+        "seq": 7,
+        "ms": 350,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 59
+      },
+      {
+        "seq": 8,
+        "ms": 406,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 9,
+        "ms": 406,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 10,
+        "ms": 408,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 422
+      },
+      {
+        "seq": 11,
+        "ms": 409,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1350 ms",
+        "duration": 1357
+      },
+      {
+        "seq": 12,
+        "ms": 829,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 13,
+        "ms": 830,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Completed"
+      },
+      {
+        "seq": 14,
+        "ms": 830,
+        "track": "State",
+        "label": "Completed"
+      },
+      {
+        "seq": 15,
+        "ms": 1450,
+        "track": "State",
+        "label": "latency ended"
+      },
+      {
+        "seq": 16,
+        "ms": 1451,
+        "track": "State",
+        "label": "download ended"
+      },
+      {
+        "seq": 17,
+        "ms": 1452,
+        "track": "State",
+        "label": "upload ended"
+      },
+      {
+        "seq": 18,
+        "ms": 1768,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Completed\"}"
+      },
+      {
+        "seq": 19,
+        "ms": 1770,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 20,
+        "ms": 1841,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Completed",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "1d1ae94b-b8bf-4950-9b54-c5071c169c03",
+    "started": "2026-12-15T13:48:09.454Z",
+    "scenario": "Slow Connection",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 1889,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 341,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 341,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 20
+      },
+      {
+        "seq": 4,
+        "ms": 385,
+        "track": "Latency",
+        "label": "latency",
+        "detail": "{\"before\":\"process\",\"duration\":1100,\"type\":\"latency\",\"ms\":380}",
+        "duration": 1102
+      },
+      {
+        "seq": 5,
+        "ms": 386,
+        "track": "Network",
+        "label": "download",
+        "detail": "{\"before\":\"process\",\"duration\":1100,\"type\":\"download\",\"bytesPerSecond\":32000}",
+        "duration": 1102
+      },
+      {
+        "seq": 6,
+        "ms": 387,
+        "track": "Network",
+        "label": "upload",
+        "detail": "{\"before\":\"process\",\"duration\":1100,\"type\":\"upload\",\"bytesPerSecond\":16000}",
+        "duration": 1101
+      },
+      {
+        "seq": 7,
+        "ms": 387,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 70
+      },
+      {
+        "seq": 8,
+        "ms": 454,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 9,
+        "ms": 454,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 10,
+        "ms": 456,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 418
+      },
+      {
+        "seq": 11,
+        "ms": 457,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1350 ms",
+        "duration": 1353
+      },
+      {
+        "seq": 12,
+        "ms": 745,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Timed out"
+      },
+      {
+        "seq": 13,
+        "ms": 745,
+        "track": "State",
+        "label": "Timed out"
+      },
+      {
+        "seq": 14,
+        "ms": 874,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 15,
+        "ms": 1487,
+        "track": "State",
+        "label": "latency ended"
+      },
+      {
+        "seq": 16,
+        "ms": 1488,
+        "track": "State",
+        "label": "download ended"
+      },
+      {
+        "seq": 17,
+        "ms": 1488,
+        "track": "State",
+        "label": "upload ended"
+      },
+      {
+        "seq": 18,
+        "ms": 1813,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Timed out\"}"
+      },
+      {
+        "seq": 19,
+        "ms": 1813,
+        "track": "Failure",
+        "label": "status mismatch",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Timed out\"}"
+      },
+      {
+        "seq": 20,
+        "ms": 1814,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"In progress\"}"
+      },
+      {
+        "seq": 21,
+        "ms": 1814,
+        "track": "Failure",
+        "label": "result mismatch",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"In progress\"}"
+      },
+      {
+        "seq": 22,
+        "ms": 1889,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Timed out",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "In progress",
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "3f30bf67-4050-4a9c-85a4-275fa5fdf99d",
+    "started": "2026-12-15T13:48:07.592Z",
+    "scenario": "Slow Connection",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1857,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 300,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 300,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 326,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 108
+      },
+      {
+        "seq": 5,
+        "ms": 431,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 6,
+        "ms": 431,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 7,
+        "ms": 433,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 41
+      },
+      {
+        "seq": 8,
+        "ms": 434,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1350 ms",
+        "duration": 1351
+      },
+      {
+        "seq": 9,
+        "ms": 473,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 10,
+        "ms": 474,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Completed"
+      },
+      {
+        "seq": 11,
+        "ms": 474,
+        "track": "State",
+        "label": "Completed"
+      },
+      {
+        "seq": 12,
+        "ms": 1788,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Completed\"}"
+      },
+      {
+        "seq": 13,
+        "ms": 1789,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 14,
+        "ms": 1857,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Completed",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "35580ee1-78bb-4c79-a7a2-496a169fcb79",
+    "started": "2026-12-15T13:48:05.383Z",
+    "scenario": "Budget Device",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2204,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 294,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 294,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 27
+      },
+      {
+        "seq": 4,
+        "ms": 344,
+        "track": "CPU",
+        "label": "cpu",
+        "detail": "{\"at\":0,\"duration\":1100,\"type\":\"cpu\",\"rate\":4}",
+        "duration": 1115
+      },
+      {
+        "seq": 5,
+        "ms": 348,
+        "track": "State",
+        "label": "viewport",
+        "detail": "{\"at\":0,\"duration\":1200,\"type\":\"viewport\",\"width\":390,\"height\":700}",
+        "duration": 1208
+      },
+      {
+        "seq": 6,
+        "ms": 349,
+        "track": "Latency",
+        "label": "latency",
+        "detail": "{\"before\":\"process\",\"duration\":1200,\"type\":\"latency\",\"ms\":375}",
+        "duration": 1208
+      },
+      {
+        "seq": 7,
+        "ms": 349,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 163
+      },
+      {
+        "seq": 8,
+        "ms": 493,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 9,
+        "ms": 493,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 10,
+        "ms": 506,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 398
+      },
+      {
+        "seq": 11,
+        "ms": 512,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1600 ms",
+        "duration": 1615
+      },
+      {
+        "seq": 12,
+        "ms": 888,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 13,
+        "ms": 905,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Completed"
+      },
+      {
+        "seq": 14,
+        "ms": 905,
+        "track": "State",
+        "label": "Completed"
+      },
+      {
+        "seq": 15,
+        "ms": 1459,
+        "track": "State",
+        "label": "cpu ended"
+      },
+      {
+        "seq": 16,
+        "ms": 1556,
+        "track": "State",
+        "label": "viewport ended"
+      },
+      {
+        "seq": 17,
+        "ms": 1557,
+        "track": "State",
+        "label": "latency ended"
+      },
+      {
+        "seq": 18,
+        "ms": 2129,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Completed\"}"
+      },
+      {
+        "seq": 19,
+        "ms": 2130,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 20,
+        "ms": 2204,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Completed",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "fdc6a58f-95ea-4a3d-b1e3-f5346426a592",
+    "started": "2026-12-15T13:48:03.239Z",
+    "scenario": "Budget Device",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 2139,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 278,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 278,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 24
+      },
+      {
+        "seq": 4,
+        "ms": 325,
+        "track": "CPU",
+        "label": "cpu",
+        "detail": "{\"at\":0,\"duration\":1100,\"type\":\"cpu\",\"rate\":4}",
+        "duration": 1110
+      },
+      {
+        "seq": 5,
+        "ms": 328,
+        "track": "State",
+        "label": "viewport",
+        "detail": "{\"at\":0,\"duration\":1200,\"type\":\"viewport\",\"width\":390,\"height\":700}",
+        "duration": 1209
+      },
+      {
+        "seq": 6,
+        "ms": 329,
+        "track": "Latency",
+        "label": "latency",
+        "detail": "{\"before\":\"process\",\"duration\":1200,\"type\":\"latency\",\"ms\":375}",
+        "duration": 1211
+      },
+      {
+        "seq": 7,
+        "ms": 329,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 132
+      },
+      {
+        "seq": 8,
+        "ms": 447,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 9,
+        "ms": 447,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 10,
+        "ms": 457,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 381
+      },
+      {
+        "seq": 11,
+        "ms": 461,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1600 ms",
+        "duration": 1615
+      },
+      {
+        "seq": 12,
+        "ms": 831,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 13,
+        "ms": 832,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Timed out"
+      },
+      {
+        "seq": 14,
+        "ms": 832,
+        "track": "State",
+        "label": "Timed out"
+      },
+      {
+        "seq": 15,
+        "ms": 1435,
+        "track": "State",
+        "label": "cpu ended"
+      },
+      {
+        "seq": 16,
+        "ms": 1537,
+        "track": "State",
+        "label": "viewport ended"
+      },
+      {
+        "seq": 17,
+        "ms": 1540,
+        "track": "State",
+        "label": "latency ended"
+      },
+      {
+        "seq": 18,
+        "ms": 2078,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Timed out\"}"
+      },
+      {
+        "seq": 19,
+        "ms": 2078,
+        "track": "Failure",
+        "label": "status mismatch",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Timed out\"}"
+      },
+      {
+        "seq": 20,
+        "ms": 2079,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"In progress\"}"
+      },
+      {
+        "seq": 21,
+        "ms": 2079,
+        "track": "Failure",
+        "label": "result mismatch",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"In progress\"}"
+      },
+      {
+        "seq": 22,
+        "ms": 2139,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Timed out",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "In progress",
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "d2c0c878-2ae7-4c56-b7da-747c1ced4d1c",
+    "started": "2026-12-15T13:48:01.153Z",
+    "scenario": "Budget Device",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2079,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 286,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 286,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 313,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 77
+      },
+      {
+        "seq": 5,
+        "ms": 388,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 6,
+        "ms": 388,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 7,
+        "ms": 390,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 43
+      },
+      {
+        "seq": 8,
+        "ms": 390,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1600 ms",
+        "duration": 1609
+      },
+      {
+        "seq": 9,
+        "ms": 433,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 10,
+        "ms": 433,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Completed"
+      },
+      {
+        "seq": 11,
+        "ms": 433,
+        "track": "State",
+        "label": "Completed"
+      },
+      {
+        "seq": 12,
+        "ms": 2001,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Completed\"}"
+      },
+      {
+        "seq": 13,
+        "ms": 2003,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 14,
+        "ms": 2079,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Completed",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "c1632445-c968-40f2-975d-1357340acb8f",
+    "started": "2026-12-15T13:47:59.215Z",
+    "scenario": "Sleeping Browser",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1932,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 270,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 270,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 24
+      },
+      {
+        "seq": 4,
+        "ms": 295,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 44
+      },
+      {
+        "seq": 5,
+        "ms": 339,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 339,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 339,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1100 ms",
+        "duration": 1113
+      },
+      {
+        "seq": 8,
+        "ms": 471,
+        "track": "State",
+        "label": "background",
+        "detail": "{\"at\":160,\"duration\":300,\"type\":\"background\"}",
+        "duration": 303
+      },
+      {
+        "seq": 9,
+        "ms": 774,
+        "track": "State",
+        "label": "background ended"
+      },
+      {
+        "seq": 10,
+        "ms": 1036,
+        "track": "State",
+        "label": "reload",
+        "detail": "{\"at\":720,\"type\":\"reload\"}"
+      },
+      {
+        "seq": 11,
+        "ms": 1452,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 42
+      },
+      {
+        "seq": 12,
+        "ms": 1491,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 1491,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 14,
+        "ms": 1493,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 46
+      },
+      {
+        "seq": 15,
+        "ms": 1494,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "350 ms",
+        "duration": 351
+      },
+      {
+        "seq": 16,
+        "ms": 1539,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 17,
+        "ms": 1539,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 18,
+        "ms": 1539,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 19,
+        "ms": 1851,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Sleep notes\",\"actual\":\"Sleep notes\"}"
+      },
+      {
+        "seq": 20,
+        "ms": 1852,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 21,
+        "ms": 1932,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Sleep notes",
+        "actual": "Sleep notes",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "cf14922b-b1d0-410c-9e07-1b7d441f8ece",
+    "started": "2026-12-15T13:47:57.301Z",
+    "scenario": "Sleeping Browser",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 1910,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 270,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 270,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 299,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 40
+      },
+      {
+        "seq": 5,
+        "ms": 339,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 339,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 339,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1100 ms",
+        "duration": 1112
+      },
+      {
+        "seq": 8,
+        "ms": 469,
+        "track": "State",
+        "label": "background",
+        "detail": "{\"at\":160,\"duration\":300,\"type\":\"background\"}",
+        "duration": 305
+      },
+      {
+        "seq": 9,
+        "ms": 774,
+        "track": "State",
+        "label": "background ended"
+      },
+      {
+        "seq": 10,
+        "ms": 1051,
+        "track": "State",
+        "label": "reload",
+        "detail": "{\"at\":720,\"type\":\"reload\"}"
+      },
+      {
+        "seq": 11,
+        "ms": 1451,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 40
+      },
+      {
+        "seq": 12,
+        "ms": 1489,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 13,
+        "ms": 1489,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 14,
+        "ms": 1491,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 47
+      },
+      {
+        "seq": 15,
+        "ms": 1491,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "350 ms",
+        "duration": 351
+      },
+      {
+        "seq": 16,
+        "ms": 1537,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 17,
+        "ms": 1538,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 18,
+        "ms": 1538,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 19,
+        "ms": 1844,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Sleep notes\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 20,
+        "ms": 1844,
+        "track": "Failure",
+        "label": "editor mismatch",
+        "detail": "{\"expected\":\"Sleep notes\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 21,
+        "ms": 1846,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 22,
+        "ms": 1910,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Sleep notes",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "d4eeb59c-7dbb-40b8-bd74-65cb915e6b3a",
+    "started": "2026-12-15T13:47:55.311Z",
+    "scenario": "Sleeping Browser",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1985,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 318,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 318,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 345,
+        "track": "Interaction",
+        "label": "type editor",
+        "duration": 45
+      },
+      {
+        "seq": 5,
+        "ms": 390,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Edited"
+      },
+      {
+        "seq": 6,
+        "ms": 390,
+        "track": "State",
+        "label": "Edited"
+      },
+      {
+        "seq": 7,
+        "ms": 390,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1100 ms",
+        "duration": 1115
+      },
+      {
+        "seq": 8,
+        "ms": 1505,
+        "track": "Interaction",
+        "label": "click save-button",
+        "duration": 43
+      },
+      {
+        "seq": 9,
+        "ms": 1540,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saving"
+      },
+      {
+        "seq": 10,
+        "ms": 1540,
+        "track": "State",
+        "label": "Saving"
+      },
+      {
+        "seq": 11,
+        "ms": 1545,
+        "track": "API",
+        "label": "POST /api/save",
+        "detail": "HTTP 200",
+        "duration": 39
+      },
+      {
+        "seq": 12,
+        "ms": 1548,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "350 ms",
+        "duration": 366
+      },
+      {
+        "seq": 13,
+        "ms": 1584,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 14,
+        "ms": 1584,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Saved"
+      },
+      {
+        "seq": 15,
+        "ms": 1584,
+        "track": "State",
+        "label": "Saved"
+      },
+      {
+        "seq": 16,
+        "ms": 1918,
+        "track": "Assertion",
+        "label": "text-preserved · editor",
+        "detail": "{\"expected\":\"Sleep notes\",\"actual\":\"Sleep notes\"}"
+      },
+      {
+        "seq": 17,
+        "ms": 1919,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Saved\",\"actual\":\"Saved\"}"
+      },
+      {
+        "seq": 18,
+        "ms": 1985,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "Sleep notes",
+        "actual": "Sleep notes",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "90aba1fb-4408-44ae-919f-71ae3aa1688f",
+    "started": "2026-12-15T13:47:52.873Z",
+    "scenario": "Slow Backend",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2432,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 310,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 310,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 337,
+        "track": "Network",
+        "label": "unavailable",
+        "detail": "{\"before\":\"process\",\"duration\":350,\"type\":\"unavailable\"}",
+        "duration": 357
+      },
+      {
+        "seq": 5,
+        "ms": 337,
+        "track": "Network",
+        "label": "delay",
+        "detail": "{\"before\":\"process\",\"duration\":1450,\"type\":\"delay\",\"ms\":525}",
+        "duration": 1456
+      },
+      {
+        "seq": 6,
+        "ms": 337,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 104
+      },
+      {
+        "seq": 7,
+        "ms": 437,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 8,
+        "ms": 437,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 9,
+        "ms": 440,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 503",
+        "duration": 69
+      },
+      {
+        "seq": 10,
+        "ms": 441,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1900 ms",
+        "duration": 1905
+      },
+      {
+        "seq": 11,
+        "ms": 447,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 12,
+        "ms": 448,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Retrying"
+      },
+      {
+        "seq": 13,
+        "ms": 448,
+        "track": "State",
+        "label": "Retrying"
+      },
+      {
+        "seq": 14,
+        "ms": 640,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 503",
+        "duration": 55
+      },
+      {
+        "seq": 15,
+        "ms": 641,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 16,
+        "ms": 641,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Retrying"
+      },
+      {
+        "seq": 17,
+        "ms": 641,
+        "track": "State",
+        "label": "Retrying"
+      },
+      {
+        "seq": 18,
+        "ms": 694,
+        "track": "State",
+        "label": "unavailable ended"
+      },
+      {
+        "seq": 19,
+        "ms": 837,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 572
+      },
+      {
+        "seq": 20,
+        "ms": 1408,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "567 ms"
+      },
+      {
+        "seq": 21,
+        "ms": 1409,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Retry succeeded"
+      },
+      {
+        "seq": 22,
+        "ms": 1409,
+        "track": "Recovery",
+        "label": "Retry succeeded"
+      },
+      {
+        "seq": 23,
+        "ms": 1409,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Completed"
+      },
+      {
+        "seq": 24,
+        "ms": 1409,
+        "track": "State",
+        "label": "Completed"
+      },
+      {
+        "seq": 25,
+        "ms": 1793,
+        "track": "State",
+        "label": "delay ended"
+      },
+      {
+        "seq": 26,
+        "ms": 2348,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Completed\"}"
+      },
+      {
+        "seq": 27,
+        "ms": 2350,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 28,
+        "ms": 2432,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Completed",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "d98eca4b-00f0-48be-b5fa-b14b9297c77a",
+    "started": "2026-12-15T13:47:50.429Z",
+    "scenario": "Slow Backend",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 2437,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 323,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 323,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 349,
+        "track": "Network",
+        "label": "unavailable",
+        "detail": "{\"before\":\"process\",\"duration\":350,\"type\":\"unavailable\"}",
+        "duration": 363
+      },
+      {
+        "seq": 5,
+        "ms": 349,
+        "track": "Network",
+        "label": "delay",
+        "detail": "{\"before\":\"process\",\"duration\":1450,\"type\":\"delay\",\"ms\":525}",
+        "duration": 1455
+      },
+      {
+        "seq": 6,
+        "ms": 349,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 98
+      },
+      {
+        "seq": 7,
+        "ms": 445,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 8,
+        "ms": 445,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 9,
+        "ms": 447,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 503",
+        "duration": 72
+      },
+      {
+        "seq": 10,
+        "ms": 447,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1900 ms",
+        "duration": 1912
+      },
+      {
+        "seq": 11,
+        "ms": 457,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 12,
+        "ms": 712,
+        "track": "State",
+        "label": "unavailable ended"
+      },
+      {
+        "seq": 13,
+        "ms": 1804,
+        "track": "State",
+        "label": "delay ended"
+      },
+      {
+        "seq": 14,
+        "ms": 2361,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Processing\"}"
+      },
+      {
+        "seq": 15,
+        "ms": 2361,
+        "track": "Failure",
+        "label": "status mismatch",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Processing\"}"
+      },
+      {
+        "seq": 16,
+        "ms": 2362,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"In progress\"}"
+      },
+      {
+        "seq": 17,
+        "ms": 2362,
+        "track": "Failure",
+        "label": "result mismatch",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"In progress\"}"
+      },
+      {
+        "seq": 18,
+        "ms": 2437,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Processing",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "In progress",
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "9931dbcf-d86d-48ce-a890-b6607736c898",
+    "started": "2026-12-15T13:47:47.995Z",
+    "scenario": "Slow Backend",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2429,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 311,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 311,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 337,
+        "track": "Interaction",
+        "label": "click process",
+        "duration": 95
+      },
+      {
+        "seq": 5,
+        "ms": 429,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Processing"
+      },
+      {
+        "seq": 6,
+        "ms": 429,
+        "track": "State",
+        "label": "Processing"
+      },
+      {
+        "seq": 7,
+        "ms": 431,
+        "track": "API",
+        "label": "POST /api/process",
+        "detail": "HTTP 200",
+        "duration": 46
+      },
+      {
+        "seq": 8,
+        "ms": 432,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "1900 ms",
+        "duration": 1913
+      },
+      {
+        "seq": 9,
+        "ms": 476,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 10,
+        "ms": 477,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Completed"
+      },
+      {
+        "seq": 11,
+        "ms": 477,
+        "track": "State",
+        "label": "Completed"
+      },
+      {
+        "seq": 12,
+        "ms": 2347,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Completed\",\"actual\":\"Completed\"}"
+      },
+      {
+        "seq": 13,
+        "ms": 2349,
+        "track": "Assertion",
+        "label": "text · result",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 14,
+        "ms": 2429,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Completed",
+        "actual": "Completed",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "result",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "bf06f98f-26eb-4b27-b33b-95f5c24b1248",
+    "started": "2026-12-15T13:47:46.559Z",
+    "scenario": "Session Timeout",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1430,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 296,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 296,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 323,
+        "track": "Interaction",
+        "label": "type name",
+        "duration": 48
+      },
+      {
+        "seq": 5,
+        "ms": 371,
+        "track": "Network",
+        "label": "session-expired",
+        "detail": "{\"before\":\"next\",\"duration\":320,\"type\":\"session-expired\"}",
+        "duration": 329
+      },
+      {
+        "seq": 6,
+        "ms": 371,
+        "track": "Interaction",
+        "label": "click next",
+        "duration": 47
+      },
+      {
+        "seq": 7,
+        "ms": 415,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Checking session"
+      },
+      {
+        "seq": 8,
+        "ms": 415,
+        "track": "State",
+        "label": "Checking session"
+      },
+      {
+        "seq": 9,
+        "ms": 417,
+        "track": "API",
+        "label": "POST /api/next",
+        "detail": "HTTP 401",
+        "duration": 62
+      },
+      {
+        "seq": 10,
+        "ms": 418,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "600 ms",
+        "duration": 614
+      },
+      {
+        "seq": 11,
+        "ms": 428,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 12,
+        "ms": 429,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Draft restored"
+      },
+      {
+        "seq": 13,
+        "ms": 429,
+        "track": "Recovery",
+        "label": "Draft restored"
+      },
+      {
+        "seq": 14,
+        "ms": 429,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Retry required"
+      },
+      {
+        "seq": 15,
+        "ms": 429,
+        "track": "State",
+        "label": "Retry required"
+      },
+      {
+        "seq": 16,
+        "ms": 700,
+        "track": "State",
+        "label": "session-expired ended"
+      },
+      {
+        "seq": 17,
+        "ms": 1032,
+        "track": "Interaction",
+        "label": "click next",
+        "duration": 17
+      },
+      {
+        "seq": 18,
+        "ms": 1047,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Checking session"
+      },
+      {
+        "seq": 19,
+        "ms": 1047,
+        "track": "State",
+        "label": "Checking session"
+      },
+      {
+        "seq": 20,
+        "ms": 1048,
+        "track": "API",
+        "label": "POST /api/next",
+        "detail": "HTTP 200",
+        "duration": 48
+      },
+      {
+        "seq": 21,
+        "ms": 1049,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "300 ms",
+        "duration": 299
+      },
+      {
+        "seq": 22,
+        "ms": 1096,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 23,
+        "ms": 1096,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 24,
+        "ms": 1096,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 25,
+        "ms": 1351,
+        "track": "Assertion",
+        "label": "text-preserved · name",
+        "detail": "{\"expected\":\"Orion\",\"actual\":\"Orion\"}"
+      },
+      {
+        "seq": 26,
+        "ms": 1352,
+        "track": "Assertion",
+        "label": "text · step",
+        "detail": "{\"expected\":\"Step 2 of 2\",\"actual\":\"Step 2 of 2\"}"
+      },
+      {
+        "seq": 27,
+        "ms": 1430,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "name",
+        "expected": "Orion",
+        "actual": "Orion",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "step",
+        "expected": "Step 2 of 2",
+        "actual": "Step 2 of 2",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "4b2f9c23-b81d-429b-a261-deae63f18f95",
+    "started": "2026-12-15T13:47:45.114Z",
+    "scenario": "Session Timeout",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 1439,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 304,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 304,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 331,
+        "track": "Interaction",
+        "label": "type name",
+        "duration": 49
+      },
+      {
+        "seq": 5,
+        "ms": 380,
+        "track": "Network",
+        "label": "session-expired",
+        "detail": "{\"before\":\"next\",\"duration\":320,\"type\":\"session-expired\"}",
+        "duration": 321
+      },
+      {
+        "seq": 6,
+        "ms": 380,
+        "track": "Interaction",
+        "label": "click next",
+        "duration": 51
+      },
+      {
+        "seq": 7,
+        "ms": 428,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Checking session"
+      },
+      {
+        "seq": 8,
+        "ms": 428,
+        "track": "State",
+        "label": "Checking session"
+      },
+      {
+        "seq": 9,
+        "ms": 430,
+        "track": "API",
+        "label": "POST /api/next",
+        "detail": "HTTP 401",
+        "duration": 61
+      },
+      {
+        "seq": 10,
+        "ms": 431,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "600 ms",
+        "duration": 607
+      },
+      {
+        "seq": 11,
+        "ms": 439,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 12,
+        "ms": 440,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Retry required"
+      },
+      {
+        "seq": 13,
+        "ms": 440,
+        "track": "State",
+        "label": "Retry required"
+      },
+      {
+        "seq": 14,
+        "ms": 701,
+        "track": "State",
+        "label": "session-expired ended"
+      },
+      {
+        "seq": 15,
+        "ms": 1038,
+        "track": "Interaction",
+        "label": "click next",
+        "duration": 23
+      },
+      {
+        "seq": 16,
+        "ms": 1059,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Checking session"
+      },
+      {
+        "seq": 17,
+        "ms": 1059,
+        "track": "State",
+        "label": "Checking session"
+      },
+      {
+        "seq": 18,
+        "ms": 1060,
+        "track": "API",
+        "label": "POST /api/next",
+        "detail": "HTTP 200",
+        "duration": 43
+      },
+      {
+        "seq": 19,
+        "ms": 1061,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "300 ms",
+        "duration": 300
+      },
+      {
+        "seq": 20,
+        "ms": 1102,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 21,
+        "ms": 1103,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 22,
+        "ms": 1103,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 23,
+        "ms": 1363,
+        "track": "Assertion",
+        "label": "text-preserved · name",
+        "detail": "{\"expected\":\"Orion\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 24,
+        "ms": 1363,
+        "track": "Failure",
+        "label": "name mismatch",
+        "detail": "{\"expected\":\"Orion\",\"actual\":\"\"}"
+      },
+      {
+        "seq": 25,
+        "ms": 1364,
+        "track": "Assertion",
+        "label": "text · step",
+        "detail": "{\"expected\":\"Step 2 of 2\",\"actual\":\"Step 2 of 2\"}"
+      },
+      {
+        "seq": 26,
+        "ms": 1439,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "name",
+        "expected": "Orion",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "step",
+        "expected": "Step 2 of 2",
+        "actual": "Step 2 of 2",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "ada0613b-ea45-4535-bccb-272b774018fa",
+    "started": "2026-12-15T13:47:43.623Z",
+    "scenario": "Session Timeout",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1486,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 342,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 342,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 31
+      },
+      {
+        "seq": 4,
+        "ms": 376,
+        "track": "Interaction",
+        "label": "type name",
+        "duration": 49
+      },
+      {
+        "seq": 5,
+        "ms": 425,
+        "track": "Interaction",
+        "label": "click next",
+        "duration": 48
+      },
+      {
+        "seq": 6,
+        "ms": 469,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Checking session"
+      },
+      {
+        "seq": 7,
+        "ms": 469,
+        "track": "State",
+        "label": "Checking session"
+      },
+      {
+        "seq": 8,
+        "ms": 472,
+        "track": "API",
+        "label": "POST /api/next",
+        "detail": "HTTP 200",
+        "duration": 36
+      },
+      {
+        "seq": 9,
+        "ms": 473,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "600 ms",
+        "duration": 601
+      },
+      {
+        "seq": 10,
+        "ms": 507,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 11,
+        "ms": 508,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 12,
+        "ms": 508,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 13,
+        "ms": 1074,
+        "track": "Interaction",
+        "label": "click next",
+        "duration": 26
+      },
+      {
+        "seq": 14,
+        "ms": 1098,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Checking session"
+      },
+      {
+        "seq": 15,
+        "ms": 1099,
+        "track": "State",
+        "label": "Checking session"
+      },
+      {
+        "seq": 16,
+        "ms": 1099,
+        "track": "API",
+        "label": "POST /api/next",
+        "detail": "HTTP 200",
+        "duration": 39
+      },
+      {
+        "seq": 17,
+        "ms": 1100,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "300 ms",
+        "duration": 300
+      },
+      {
+        "seq": 18,
+        "ms": 1137,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 19,
+        "ms": 1138,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 20,
+        "ms": 1138,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 21,
+        "ms": 1402,
+        "track": "Assertion",
+        "label": "text-preserved · name",
+        "detail": "{\"expected\":\"Orion\",\"actual\":\"Orion\"}"
+      },
+      {
+        "seq": 22,
+        "ms": 1404,
+        "track": "Assertion",
+        "label": "text · step",
+        "detail": "{\"expected\":\"Step 2 of 2\",\"actual\":\"Step 2 of 2\"}"
+      },
+      {
+        "seq": 23,
+        "ms": 1486,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "name",
+        "expected": "Orion",
+        "actual": "Orion",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "step",
+        "expected": "Step 2 of 2",
+        "actual": "Step 2 of 2",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "05516258-df12-405f-a4c3-4a101c15a13d",
+    "started": "2026-12-15T13:47:40.901Z",
+    "scenario": "Interrupted Upload",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2715,
+    "recovery": 591,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 291,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 291,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 318,
+        "track": "Interaction",
+        "label": "click start",
+        "duration": 92
+      },
+      {
+        "seq": 5,
+        "ms": 407,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 6,
+        "ms": 407,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 7,
+        "ms": 409,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 51
+      },
+      {
+        "seq": 8,
+        "ms": 410,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "2200 ms",
+        "duration": 2214
+      },
+      {
+        "seq": 9,
+        "ms": 460,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 10,
+        "ms": 460,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 20%"
+      },
+      {
+        "seq": 11,
+        "ms": 460,
+        "track": "State",
+        "label": "Progress 20%"
+      },
+      {
+        "seq": 12,
+        "ms": 565,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 13,
+        "ms": 565,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 14,
+        "ms": 566,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 53
+      },
+      {
+        "seq": 15,
+        "ms": 618,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 16,
+        "ms": 619,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 40%"
+      },
+      {
+        "seq": 17,
+        "ms": 619,
+        "track": "State",
+        "label": "Progress 40%"
+      },
+      {
+        "seq": 18,
+        "ms": 636,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"at\":310,\"duration\":450,\"type\":\"offline\"}",
+        "duration": 456
+      },
+      {
+        "seq": 19,
+        "ms": 636,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 20,
+        "ms": 636,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 21,
+        "ms": 718,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 22,
+        "ms": 718,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 23,
+        "ms": 718,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 0
+      },
+      {
+        "seq": 24,
+        "ms": 718,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 25,
+        "ms": 719,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Paused"
+      },
+      {
+        "seq": 26,
+        "ms": 719,
+        "track": "State",
+        "label": "Paused"
+      },
+      {
+        "seq": 27,
+        "ms": 880,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 28,
+        "ms": 880,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 29,
+        "ms": 881,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 0
+      },
+      {
+        "seq": 30,
+        "ms": 881,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 31,
+        "ms": 881,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Paused"
+      },
+      {
+        "seq": 32,
+        "ms": 881,
+        "track": "State",
+        "label": "Paused"
+      },
+      {
+        "seq": 33,
+        "ms": 1045,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 34,
+        "ms": 1045,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 35,
+        "ms": 1046,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 0
+      },
+      {
+        "seq": 36,
+        "ms": 1046,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 37,
+        "ms": 1046,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Paused"
+      },
+      {
+        "seq": 38,
+        "ms": 1046,
+        "track": "State",
+        "label": "Paused"
+      },
+      {
+        "seq": 39,
+        "ms": 1092,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 40,
+        "ms": 1092,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 41,
+        "ms": 1092,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 42,
+        "ms": 1222,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Resuming transfer"
+      },
+      {
+        "seq": 43,
+        "ms": 1222,
+        "track": "Recovery",
+        "label": "Resuming transfer"
+      },
+      {
+        "seq": 44,
+        "ms": 1222,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 45,
+        "ms": 1222,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 46,
+        "ms": 1223,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 48
+      },
+      {
+        "seq": 47,
+        "ms": 1270,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "42 ms"
+      },
+      {
+        "seq": 48,
+        "ms": 1271,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 60%"
+      },
+      {
+        "seq": 49,
+        "ms": 1271,
+        "track": "State",
+        "label": "Progress 60%"
+      },
+      {
+        "seq": 50,
+        "ms": 1383,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 51,
+        "ms": 1383,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 52,
+        "ms": 1384,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 46
+      },
+      {
+        "seq": 53,
+        "ms": 1429,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "34 ms"
+      },
+      {
+        "seq": 54,
+        "ms": 1430,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 80%"
+      },
+      {
+        "seq": 55,
+        "ms": 1430,
+        "track": "State",
+        "label": "Progress 80%"
+      },
+      {
+        "seq": 56,
+        "ms": 1531,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 57,
+        "ms": 1531,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 58,
+        "ms": 1532,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 51
+      },
+      {
+        "seq": 59,
+        "ms": 1582,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "37 ms"
+      },
+      {
+        "seq": 60,
+        "ms": 1583,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 100%"
+      },
+      {
+        "seq": 61,
+        "ms": 1583,
+        "track": "State",
+        "label": "Progress 100%"
+      },
+      {
+        "seq": 62,
+        "ms": 1683,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploaded"
+      },
+      {
+        "seq": 63,
+        "ms": 1683,
+        "track": "State",
+        "label": "Uploaded"
+      },
+      {
+        "seq": 64,
+        "ms": 2626,
+        "track": "Assertion",
+        "label": "text · progress",
+        "detail": "{\"expected\":\"100%\",\"actual\":\"100%\"}"
+      },
+      {
+        "seq": 65,
+        "ms": 2628,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Uploaded\",\"actual\":\"Uploaded\"}"
+      },
+      {
+        "seq": 66,
+        "ms": 2715,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "progress",
+        "expected": "100%",
+        "actual": "100%",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Uploaded",
+        "actual": "Uploaded",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "74dcfa07-9a9d-45fb-84af-2522a28e4144",
+    "started": "2026-12-15T13:47:38.170Z",
+    "scenario": "Interrupted Upload",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 2725,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 313,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 313,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 340,
+        "track": "Interaction",
+        "label": "click start",
+        "duration": 85
+      },
+      {
+        "seq": 5,
+        "ms": 422,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 6,
+        "ms": 422,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 7,
+        "ms": 422,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 20%"
+      },
+      {
+        "seq": 8,
+        "ms": 422,
+        "track": "State",
+        "label": "Progress 20%"
+      },
+      {
+        "seq": 9,
+        "ms": 424,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 53
+      },
+      {
+        "seq": 10,
+        "ms": 425,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "2200 ms",
+        "duration": 2215
+      },
+      {
+        "seq": 11,
+        "ms": 476,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 12,
+        "ms": 578,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 13,
+        "ms": 578,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 14,
+        "ms": 578,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 40%"
+      },
+      {
+        "seq": 15,
+        "ms": 578,
+        "track": "State",
+        "label": "Progress 40%"
+      },
+      {
+        "seq": 16,
+        "ms": 579,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 50
+      },
+      {
+        "seq": 17,
+        "ms": 628,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 18,
+        "ms": 665,
+        "track": "Network",
+        "label": "offline",
+        "detail": "{\"at\":310,\"duration\":450,\"type\":\"offline\"}",
+        "duration": 466
+      },
+      {
+        "seq": 19,
+        "ms": 665,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Offline"
+      },
+      {
+        "seq": 20,
+        "ms": 665,
+        "track": "State",
+        "label": "Offline"
+      },
+      {
+        "seq": 21,
+        "ms": 730,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 22,
+        "ms": 730,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 23,
+        "ms": 730,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 60%"
+      },
+      {
+        "seq": 24,
+        "ms": 730,
+        "track": "State",
+        "label": "Progress 60%"
+      },
+      {
+        "seq": 25,
+        "ms": 731,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "net::ERR_INTERNET_DISCONNECTED",
+        "duration": 1
+      },
+      {
+        "seq": 26,
+        "ms": 732,
+        "track": "Console",
+        "label": "error"
+      },
+      {
+        "seq": 27,
+        "ms": 732,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Interrupted"
+      },
+      {
+        "seq": 28,
+        "ms": 732,
+        "track": "State",
+        "label": "Interrupted"
+      },
+      {
+        "seq": 29,
+        "ms": 1131,
+        "track": "State",
+        "label": "offline ended"
+      },
+      {
+        "seq": 30,
+        "ms": 1132,
+        "track": "Console",
+        "label": "info",
+        "detail": "recovery:Online"
+      },
+      {
+        "seq": 31,
+        "ms": 1132,
+        "track": "Recovery",
+        "label": "Online"
+      },
+      {
+        "seq": 32,
+        "ms": 2642,
+        "track": "Assertion",
+        "label": "text · progress",
+        "detail": "{\"expected\":\"100%\",\"actual\":\"60%\"}"
+      },
+      {
+        "seq": 33,
+        "ms": 2642,
+        "track": "Failure",
+        "label": "progress mismatch",
+        "detail": "{\"expected\":\"100%\",\"actual\":\"60%\"}"
+      },
+      {
+        "seq": 34,
+        "ms": 2643,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Uploaded\",\"actual\":\"Interrupted\"}"
+      },
+      {
+        "seq": 35,
+        "ms": 2643,
+        "track": "Failure",
+        "label": "status mismatch",
+        "detail": "{\"expected\":\"Uploaded\",\"actual\":\"Interrupted\"}"
+      },
+      {
+        "seq": 36,
+        "ms": 2725,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "progress",
+        "expected": "100%",
+        "actual": "60%",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Uploaded",
+        "actual": "Interrupted",
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "fa62d804-c08c-4976-a977-d244b9edfdff",
+    "started": "2026-12-15T13:47:35.476Z",
+    "scenario": "Interrupted Upload",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 2690,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 265,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 265,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 24
+      },
+      {
+        "seq": 4,
+        "ms": 290,
+        "track": "Interaction",
+        "label": "click start",
+        "duration": 97
+      },
+      {
+        "seq": 5,
+        "ms": 384,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 6,
+        "ms": 384,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 7,
+        "ms": 384,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 20%"
+      },
+      {
+        "seq": 8,
+        "ms": 384,
+        "track": "State",
+        "label": "Progress 20%"
+      },
+      {
+        "seq": 9,
+        "ms": 386,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 45
+      },
+      {
+        "seq": 10,
+        "ms": 387,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "2200 ms",
+        "duration": 2210
+      },
+      {
+        "seq": 11,
+        "ms": 430,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 12,
+        "ms": 542,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 13,
+        "ms": 542,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 14,
+        "ms": 542,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 40%"
+      },
+      {
+        "seq": 15,
+        "ms": 542,
+        "track": "State",
+        "label": "Progress 40%"
+      },
+      {
+        "seq": 16,
+        "ms": 543,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 47
+      },
+      {
+        "seq": 17,
+        "ms": 589,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 18,
+        "ms": 689,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 19,
+        "ms": 689,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 20,
+        "ms": 690,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 60%"
+      },
+      {
+        "seq": 21,
+        "ms": 690,
+        "track": "State",
+        "label": "Progress 60%"
+      },
+      {
+        "seq": 22,
+        "ms": 690,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 53
+      },
+      {
+        "seq": 23,
+        "ms": 743,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "42 ms"
+      },
+      {
+        "seq": 24,
+        "ms": 856,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 25,
+        "ms": 856,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 26,
+        "ms": 857,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 80%"
+      },
+      {
+        "seq": 27,
+        "ms": 857,
+        "track": "State",
+        "label": "Progress 80%"
+      },
+      {
+        "seq": 28,
+        "ms": 860,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 52
+      },
+      {
+        "seq": 29,
+        "ms": 911,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "34 ms"
+      },
+      {
+        "seq": 30,
+        "ms": 1007,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploading"
+      },
+      {
+        "seq": 31,
+        "ms": 1007,
+        "track": "State",
+        "label": "Uploading"
+      },
+      {
+        "seq": 32,
+        "ms": 1007,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Progress 100%"
+      },
+      {
+        "seq": 33,
+        "ms": 1007,
+        "track": "State",
+        "label": "Progress 100%"
+      },
+      {
+        "seq": 34,
+        "ms": 1007,
+        "track": "API",
+        "label": "POST /api/upload",
+        "detail": "HTTP 200",
+        "duration": 54
+      },
+      {
+        "seq": 35,
+        "ms": 1060,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "37 ms"
+      },
+      {
+        "seq": 36,
+        "ms": 1171,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Uploaded"
+      },
+      {
+        "seq": 37,
+        "ms": 1171,
+        "track": "State",
+        "label": "Uploaded"
+      },
+      {
+        "seq": 38,
+        "ms": 2599,
+        "track": "Assertion",
+        "label": "text · progress",
+        "detail": "{\"expected\":\"100%\",\"actual\":\"100%\"}"
+      },
+      {
+        "seq": 39,
+        "ms": 2601,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Uploaded\",\"actual\":\"Uploaded\"}"
+      },
+      {
+        "seq": 40,
+        "ms": 2690,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "progress",
+        "expected": "100%",
+        "actual": "100%",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Uploaded",
+        "actual": "Uploaded",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "c2f7037f-6ca9-468c-8352-2e772b68fe9b",
+    "started": "2026-12-15T13:47:33.989Z",
+    "scenario": "Stale Search Results",
+    "seed": 42,
+    "mode": "corrected",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1482,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 270,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 270,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 25
+      },
+      {
+        "seq": 4,
+        "ms": 297,
+        "track": "Network",
+        "label": "reorder",
+        "detail": "{\"before\":\"query\",\"duration\":850,\"type\":\"reorder\",\"ms\":620}",
+        "duration": 862
+      },
+      {
+        "seq": 5,
+        "ms": 297,
+        "track": "Interaction",
+        "label": "type query",
+        "duration": 42
+      },
+      {
+        "seq": 6,
+        "ms": 338,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Loading"
+      },
+      {
+        "seq": 7,
+        "ms": 338,
+        "track": "State",
+        "label": "Loading"
+      },
+      {
+        "seq": 8,
+        "ms": 339,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "90 ms",
+        "duration": 100
+      },
+      {
+        "seq": 9,
+        "ms": 339,
+        "track": "API",
+        "label": "POST /api/search",
+        "detail": "HTTP 200",
+        "duration": 672
+      },
+      {
+        "seq": 10,
+        "ms": 439,
+        "track": "Interaction",
+        "label": "type query",
+        "duration": 22
+      },
+      {
+        "seq": 11,
+        "ms": 460,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Loading"
+      },
+      {
+        "seq": 12,
+        "ms": 460,
+        "track": "State",
+        "label": "Loading"
+      },
+      {
+        "seq": 13,
+        "ms": 461,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "930 ms",
+        "duration": 933
+      },
+      {
+        "seq": 14,
+        "ms": 464,
+        "track": "API",
+        "label": "POST /api/search",
+        "detail": "HTTP 200",
+        "duration": 41
+      },
+      {
+        "seq": 15,
+        "ms": 503,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 16,
+        "ms": 505,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 17,
+        "ms": 505,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 18,
+        "ms": 1010,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "655 ms"
+      },
+      {
+        "seq": 19,
+        "ms": 1011,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ignored stale response"
+      },
+      {
+        "seq": 20,
+        "ms": 1011,
+        "track": "State",
+        "label": "Ignored stale response"
+      },
+      {
+        "seq": 21,
+        "ms": 1159,
+        "track": "State",
+        "label": "reorder ended"
+      },
+      {
+        "seq": 22,
+        "ms": 1396,
+        "track": "Assertion",
+        "label": "text · results",
+        "detail": "{\"expected\":\"OCEAN\",\"actual\":\"OCEAN\"}"
+      },
+      {
+        "seq": 23,
+        "ms": 1397,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 24,
+        "ms": 1482,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "results",
+        "expected": "OCEAN",
+        "actual": "OCEAN",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "dd6300fe-c441-4310-8cd0-d3a9785519ac",
+    "started": "2026-12-15T13:47:32.495Z",
+    "scenario": "Stale Search Results",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": false,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "FAIL",
+    "duration": 1489,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 282,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 282,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 26
+      },
+      {
+        "seq": 4,
+        "ms": 310,
+        "track": "Network",
+        "label": "reorder",
+        "detail": "{\"before\":\"query\",\"duration\":850,\"type\":\"reorder\",\"ms\":620}",
+        "duration": 862
+      },
+      {
+        "seq": 5,
+        "ms": 310,
+        "track": "Interaction",
+        "label": "type query",
+        "duration": 43
+      },
+      {
+        "seq": 6,
+        "ms": 352,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Loading"
+      },
+      {
+        "seq": 7,
+        "ms": 352,
+        "track": "State",
+        "label": "Loading"
+      },
+      {
+        "seq": 8,
+        "ms": 353,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "90 ms",
+        "duration": 100
+      },
+      {
+        "seq": 9,
+        "ms": 354,
+        "track": "API",
+        "label": "POST /api/search",
+        "detail": "HTTP 200",
+        "duration": 678
+      },
+      {
+        "seq": 10,
+        "ms": 453,
+        "track": "Interaction",
+        "label": "type query",
+        "duration": 27
+      },
+      {
+        "seq": 11,
+        "ms": 474,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Loading"
+      },
+      {
+        "seq": 12,
+        "ms": 474,
+        "track": "State",
+        "label": "Loading"
+      },
+      {
+        "seq": 13,
+        "ms": 480,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "930 ms",
+        "duration": 932
+      },
+      {
+        "seq": 14,
+        "ms": 480,
+        "track": "API",
+        "label": "POST /api/search",
+        "detail": "HTTP 200",
+        "duration": 46
+      },
+      {
+        "seq": 15,
+        "ms": 526,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 16,
+        "ms": 526,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 17,
+        "ms": 526,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 18,
+        "ms": 1030,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "655 ms"
+      },
+      {
+        "seq": 19,
+        "ms": 1032,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 20,
+        "ms": 1032,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 21,
+        "ms": 1172,
+        "track": "State",
+        "label": "reorder ended"
+      },
+      {
+        "seq": 22,
+        "ms": 1414,
+        "track": "Assertion",
+        "label": "text · results",
+        "detail": "{\"expected\":\"OCEAN\",\"actual\":\"OAK\"}"
+      },
+      {
+        "seq": 23,
+        "ms": 1414,
+        "track": "Failure",
+        "label": "results mismatch",
+        "detail": "{\"expected\":\"OCEAN\",\"actual\":\"OAK\"}"
+      },
+      {
+        "seq": 24,
+        "ms": 1415,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 25,
+        "ms": 1489,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "results",
+        "expected": "OCEAN",
+        "actual": "OAK",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "7f889959-6300-4c6f-8e35-a8f7fc073472",
+    "started": "2026-12-15T13:47:30.843Z",
+    "scenario": "Stale Search Results",
+    "seed": 42,
+    "mode": "buggy",
+    "baseline": true,
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "outcome": "PASS",
+    "duration": 1640,
+    "recovery": null,
+    "events": [
+      {
+        "seq": 0,
+        "ms": 0,
+        "track": "State",
+        "label": "CREATED"
+      },
+      {
+        "seq": 1,
+        "ms": 0,
+        "track": "State",
+        "label": "PREPARING"
+      },
+      {
+        "seq": 2,
+        "ms": 408,
+        "track": "State",
+        "label": "RUNNING"
+      },
+      {
+        "seq": 3,
+        "ms": 408,
+        "track": "Interaction",
+        "label": "open",
+        "duration": 36
+      },
+      {
+        "seq": 4,
+        "ms": 446,
+        "track": "Interaction",
+        "label": "type query",
+        "duration": 45
+      },
+      {
+        "seq": 5,
+        "ms": 490,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Loading"
+      },
+      {
+        "seq": 6,
+        "ms": 490,
+        "track": "State",
+        "label": "Loading"
+      },
+      {
+        "seq": 7,
+        "ms": 491,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "90 ms",
+        "duration": 104
+      },
+      {
+        "seq": 8,
+        "ms": 491,
+        "track": "API",
+        "label": "POST /api/search",
+        "detail": "HTTP 200",
+        "duration": 44
+      },
+      {
+        "seq": 9,
+        "ms": 533,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "35 ms"
+      },
+      {
+        "seq": 10,
+        "ms": 534,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 11,
+        "ms": 534,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 12,
+        "ms": 595,
+        "track": "Interaction",
+        "label": "type query",
+        "duration": 25
+      },
+      {
+        "seq": 13,
+        "ms": 618,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Loading"
+      },
+      {
+        "seq": 14,
+        "ms": 618,
+        "track": "State",
+        "label": "Loading"
+      },
+      {
+        "seq": 15,
+        "ms": 620,
+        "track": "Interaction",
+        "label": "wait",
+        "detail": "930 ms",
+        "duration": 943
+      },
+      {
+        "seq": 16,
+        "ms": 621,
+        "track": "API",
+        "label": "POST /api/search",
+        "detail": "HTTP 200",
+        "duration": 42
+      },
+      {
+        "seq": 17,
+        "ms": 662,
+        "track": "State",
+        "label": "Mock delay",
+        "detail": "31 ms"
+      },
+      {
+        "seq": 18,
+        "ms": 663,
+        "track": "Console",
+        "label": "info",
+        "detail": "state:Ready"
+      },
+      {
+        "seq": 19,
+        "ms": 663,
+        "track": "State",
+        "label": "Ready"
+      },
+      {
+        "seq": 20,
+        "ms": 1568,
+        "track": "Assertion",
+        "label": "text · results",
+        "detail": "{\"expected\":\"OCEAN\",\"actual\":\"OCEAN\"}"
+      },
+      {
+        "seq": 21,
+        "ms": 1570,
+        "track": "Assertion",
+        "label": "text · status",
+        "detail": "{\"expected\":\"Ready\",\"actual\":\"Ready\"}"
+      },
+      {
+        "seq": 22,
+        "ms": 1640,
+        "track": "State",
+        "label": "COMPLETED"
+      }
+    ],
+    "checks": [
+      {
+        "type": "text",
+        "target": "results",
+        "expected": "OCEAN",
+        "actual": "OCEAN",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Ready",
+        "actual": "Ready",
+        "pass": true
+      }
+    ]
+  }
+]

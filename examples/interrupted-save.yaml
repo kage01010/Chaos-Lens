@@ -1,0 +1,15 @@
+name: Interrupted Save
+description: Keep a pending draft during an outage and save it when the connection returns.
+fixture: document-editor
+seed: 42
+tags: [persistence, recovery]
+workflow:
+  - action: open
+  - { action: type, target: editor, value: 'My important document' }
+  - { action: click, target: save-button }
+  - { action: wait, duration: 1000 }
+conditions:
+  - { type: offline, before: save-button, duration: 500 }
+assertions:
+  - { type: text-preserved, target: editor, expected: 'My important document' }
+  - { type: text, target: status, expected: Saved }

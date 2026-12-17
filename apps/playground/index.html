@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chaos Lens · Playground</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #ececf2;
+        background: #14151b;
+        font: 15px system-ui;
+      }
+      main {
+        max-width: 700px;
+        margin: 7vh auto;
+        padding: 28px;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      header {
+        font: 12px monospace;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        color: #b4a2ff;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #30323e;
+      }
+      h1 {
+        font-size: 25px;
+        margin: 28px 0 10px;
+        letter-spacing: -0.7px;
+      }
+      p,
+      output {
+        color: #b8bbc8;
+      }
+      input,
+      textarea {
+        font: 16px/1.7 system-ui;
+        width: 100%;
+        background: #1c1e27;
+        color: white;
+        padding: 18px;
+        border: 1px solid #414350;
+        border-radius: 7px;
+        margin: 14px 0;
+      }
+      textarea {
+        height: 210px;
+        resize: vertical;
+      }
+      button {
+        font: 600 14px system-ui;
+        background: #7656df;
+        border: 0;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      aside {
+        margin-top: 18px;
+        color: #57d7ad;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>Chaos Lens / Sandbox <span id="mode"></span></header>
+      <section></section>
+      <footer><output id="status" aria-live="polite">Ready</output></footer>
+      <aside id="recovery-indicator" hidden>Connection restored</aside>
+    </main>
+    <script type="module" src="/fixture.js"></script>
+  </body>
+</html>

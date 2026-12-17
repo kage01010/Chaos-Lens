@@ -1,0 +1,6 @@
+{
+  "name": "@chaos-lens/reporter",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}

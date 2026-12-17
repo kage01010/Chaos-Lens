@@ -1,0 +1,45 @@
+name: Windows desktop packaging
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Unsigned Windows x64 installer and packaged service
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # Read the exact pnpm version from package.json. Leave Ubuntu uncached.
+          cache: ${{ runner.os != 'Linux' }}
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm desktop:setup
+      - run: pnpm desktop:build
+      - name: Check installer, product metadata and runtime
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          $dir = 'desktop/dist/build'
+          $installer = Get-Item -LiteralPath "$dir/Chaos-Lens-Setup-$version-x64.exe"
+          $exe = Get-Item -LiteralPath "$dir/win-unpacked/Chaos Lens.exe"
+          $runtime = Get-Content -Raw "$dir/win-unpacked/resources/runtime/chaos-lens/package.json" | ConvertFrom-Json
+          if (!$installer.Length -or $exe.VersionInfo.ProductName -ne 'Chaos Lens' -or $runtime.version -ne $version) {
+            throw 'Unexpected installer or packaged metadata'
+          }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $installer.FullName | Select-Object Algorithm, Hash
+      - name: Exercise the packaged service in Node mode
+        run: node desktop/smoke.mjs desktop/dist/build/win-unpacked/resources "desktop/dist/build/win-unpacked/Chaos Lens.exe"

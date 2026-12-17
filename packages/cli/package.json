@@ -1,0 +1,8 @@
+{
+  "name": "@chaos-lens/cli",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

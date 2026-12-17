@@ -1,0 +1,25 @@
+name: Reproduction or tooling defect
+description: Report a problem in a controlled fixture or Chaos Lens itself.
+body:
+  - type: markdown
+    attributes:
+      value: Remove sensitive information. Report security issues privately.
+  - type: input
+    id: runtime
+    attributes:
+      label: OS, Node, pnpm, Playwright and browser versions
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: Preset, seed, implementation and exact steps
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected behavior and actual observations
+      description: Include normal and disrupted results and any infrastructure errors.
+    validations:
+      required: true

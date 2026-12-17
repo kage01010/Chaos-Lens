@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Field Notes</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #eff2ed;
+        color: #14362c;
+        font: 16px/1.5 system-ui;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header {
+        padding: 22px 6%;
+        background: #12392e;
+        color: white;
+        font-size: 19px;
+        font-weight: 650;
+      }
+      header span,
+      small {
+        font: 600 12px monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      header span {
+        color: #b7dcba;
+      }
+      main {
+        max-width: 680px;
+        margin: 5vh auto;
+        padding: 0 16px;
+      }
+      section {
+        border: 1px solid #d1ddd3;
+        padding: clamp(20px, 4vw, 36px);
+        border-radius: 12px;
+        background: #fff;
+      }
+      h1 {
+        font: 500 38px/1.2 Georgia;
+        margin: 0.3em 0 0.7em;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+      textarea,
+      select {
+        background: #f7f9f6;
+        color: inherit;
+        border-radius: 6px;
+        border: 1px solid #b4c8bc;
+        padding: 12px;
+        width: 100%;
+        font: 16px/1.6 system-ui;
+        margin-top: 7px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 150px;
+      }
+      button {
+        background: #17654c;
+        color: white;
+        border: 0;
+        border-radius: 6px;
+        padding: 12px 22px;
+        font: 600 15px system-ui;
+        cursor: pointer;
+      }
+      output {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      output[data-wait='true'] {
+        color: #874908;
+      }
+      p {
+        font-size: 13px;
+        color: #55695d;
+        text-align: center;
+      }
+      small {
+        color: #427961;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Field Notes <span>Survey journal</span></header>
+    <main>
+      <section>
+        <small>Birds / Observation 01</small>
+        <h1>New sighting</h1>
+        <label
+          >Survey site<select>
+            <option>River</option>
+            <option>Marsh</option>
+            <option>Woodland</option>
+          </select></label
+        >
+        <label
+          >Observations<textarea placeholder="Record the species and its surroundings"></textarea>
+        </label>
+        <footer>
+          <output role="status">Draft</output><button type="button">Save note</button>
+        </footer>
+      </section>
+      <p>Drafts stay in this tab. Use synthetic observations.</p>
+    </main>
+    <script type="module">
+      const field = document.querySelector('textarea'),
+        site = document.querySelector('select'),
+        status = document.querySelector('output')
+      const saved = JSON.parse(sessionStorage.getItem('draft') || '{}')
+      field.value = saved.text || ''
+      site.value = saved.site || 'River'
+      let pending = Boolean(saved.pending),
+        revision = 0
+      function persist() {
+        sessionStorage.setItem(
+          'draft',
+          JSON.stringify({ text: field.value, site: site.value, pending }),
+        )
+      }
+      function show(text) {
+        status.value = text
+        status.dataset.wait = String(pending)
+      }
+      function edit() {
+        revision++
+        pending = false
+        persist()
+        show('Draft')
+      }
+      async function save() {
+        const seq = ++revision
+        pending = true
+        persist()
+        if (!navigator.onLine) {
+          show('Offline · queued')
+          return
+        }
+        show('Saving')
+        try {
+          const res = await fetch('/notes', {
+            method: 'POST',
+            body: JSON.stringify({ site: site.value, text: field.value }),
+          })
+          if (seq !== revision) return
+          if (!res.ok) throw Error()
+          pending = false
+          persist()
+          show('Saved')
+        } catch {
+          if (seq === revision) show(navigator.onLine ? 'Save failed · retry' : 'Offline · queued')
+        }
+      }
+      field.oninput = edit
+      site.onchange = edit
+      document.querySelector('button').onclick = save
+      window.addEventListener('online', () => {
+        if (pending) void save()
+      })
+      if (pending) void save()
+    </script>
+  </body>
+</html>

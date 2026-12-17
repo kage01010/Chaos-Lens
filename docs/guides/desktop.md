@@ -1,0 +1,54 @@
+# Windows desktop preview
+
+The per-user installation observations below apply to 0.3.0. The corrected 0.3.1-rc.2 remains a local preview. Smoke tests simulate browser installer failures and verify temporary file cleanup. Service checks include interrupting an actual browser download. Native prompts, full upgrades and recovery still need manual checks.
+
+The Windows x64 installer and portable ZIP are **unsigned local candidates**. Windows may warn or block execution. Do not bypass trust warnings. Use [the source route](setup.md) if your machine requires signed software. Earlier native observations belong to 0.3.0 only. No native installation, shortcut, launch or export pass is claimed for rc.2. See the [release gates](../../RELEASE-READINESS.md).
+
+1. Verify the supplied SHA-256 checksum. For the portable build, extract the **whole** ZIP into a normal user-readable directory. Keep the resources folder beside `Chaos Lens.exe`. For a trusted signed release use the assisted per-user installer.
+2. Start Chaos Lens. The isolated window serves local assets. The app checks the matching Playwright shell. With an empty browser cache it offers an installation or the option to continue without a browser. The latter permits inspection. Execution requires the browser. You can install it separately with `npx playwright@1.66.0 install chromium --only-shell`.
+3. Use Ctrl+O for Projects, Ctrl+N for a new experiment and Ctrl+, for preferences. **Browse folders** opens the native picker. Choose an export from a result to request a save location.
+4. Use **View → Open data folder** to locate settings, bounds and history. Back up the entire directory with the app closed before an upgrade or uninstall. The installer is configured to preserve user data. The portable app also uses per-user storage.
+
+![Historical 0.3.0 Windows desktop first launch](../images/desktop-03.jpg)
+
+## Building
+
+Start from a source archive with Node 24, npm and pnpm 10.34.10. Run on the OS you intend to target. The desktop build uses separate npm lockfiles and the compiled service. Browser downloads and Electron packaging resources require network access on an empty cache.
+
+```sh
+pnpm setup:local
+pnpm desktop:setup
+pnpm desktop:build
+pnpm desktop:smoke
+```
+
+The same command selects Windows NSIS, Linux AppImage or macOS DMG on the corresponding native host. Linux and macOS configurations have no verified artifacts here. Packaging tools or platform libraries may be required. To produce a portable ZIP on Windows, install 7-Zip with its command line on PATH. Start in the repository root with a new output filename and check the result before distributing it.
+
+```powershell
+$archive = Join-Path (Get-Location) 'Chaos-Lens-Portable-0.3.1-rc.2-x64.zip'
+if (Test-Path -LiteralPath $archive) { throw 'Choose an unused archive name' }
+Push-Location desktop/dist/build/win-unpacked
+try {
+  7z a -tzip -mx=4 $archive '.\*'
+  if ($LASTEXITCODE) { throw 'Compression failed' }
+  7z t $archive
+  if ($LASTEXITCODE) { throw 'Integrity check failed' }
+} finally {
+  Pop-Location
+}
+```
+
+The installer and unpacked directory are in `desktop/dist/build`. The command above places the ZIP in the repository root. Smoke tests cover the service lifecycle separately from native controls. Before public desktop release, sign the final binaries with the publisher's certificate, verify trust and test the installer, upgrade, data retention, export and uninstall on a clean account. [Architecture](../../ARCHITECTURE.md) · [NSIS options](https://www.electron.build/nsis.html)
+
+## Future Windows signing
+
+These binaries are **unsigned previews**. A release publisher needs a current publicly trusted code-signing identity for its real organization and access to a controlled signing service or hardware-backed key. Use a dedicated Windows build agent. Follow [electron-builder signing](https://www.electron.build/docs/features/code-signing/code-signing-win/) and its [environment reference](https://www.electron.build/docs/environment-variables/). Supported routes include Windows certificate store with SignTool, and a managed signing service with the appropriate provider configuration. Where certificate policy allows a file credential, the builder recognizes WIN_CSC_LINK and WIN_CSC_KEY_PASSWORD. Supply secrets only via the build agent's protected credential mechanism. Keep keys, passwords and temporary certificates out of this project and logs.
+
+Use a clean official build with the matching version, approved timestamp service and signing identity configured. Set CHAOS_LENS_REQUIRE_SIGNING=1 on that agent and run the desktop build. The configuration disables publishing and requires a signature when this variable is set. Confirm the publisher, trusted chain and timestamp on both the packaged Chaos Lens.exe and the final Setup executable. Verify the extracted executable again after creating the portable ZIP. Recompute hashes after signing.
+
+```powershell
+signtool verify /pa /all /v "desktop/dist/build/win-unpacked/Chaos Lens.exe"
+signtool verify /pa /all /v "desktop/dist/build/Chaos-Lens-Setup-0.3.1-rc.2-x64.exe"
+```
+
+Use [Microsoft's verification procedure](https://learn.microsoft.com/en-us/windows/win32/seccrypto/using-signtool-to-verify-a-file-signature). No certificate or authenticated signing run was available in this audit.

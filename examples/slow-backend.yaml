@@ -1,0 +1,15 @@
+name: Slow Backend
+description: Recover from a transient service failure and wait for delayed processing.
+fixture: tasks
+seed: 42
+tags: [tasks, unavailable]
+workflow:
+  - action: open
+  - { action: click, target: process }
+  - { action: wait, duration: 1900 }
+conditions:
+  - { type: unavailable, before: process, duration: 350 }
+  - { type: delay, before: process, duration: 1450, ms: 525 }
+assertions:
+  - { type: text, target: status, expected: 'Completed' }
+  - { type: text, target: result, expected: 'Ready' }

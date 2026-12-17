@@ -1,0 +1,422 @@
+[
+  {
+    "id": "a8a060ee-dbb6-4380-9de8-d519b29513fa",
+    "mode": "buggy",
+    "rate": 1,
+    "iteration": 1,
+    "started": "2026-12-15T14:15:41.205Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "FAIL",
+    "duration": 2037,
+    "offlineDuration": 507,
+    "recoveryMs": null
+  },
+  {
+    "id": "fe36f5f8-237c-4184-af5c-652f3356d708",
+    "mode": "corrected",
+    "rate": 1,
+    "iteration": 1,
+    "started": "2026-12-15T14:15:43.245Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "PASS",
+    "duration": 1546,
+    "offlineDuration": 508,
+    "recoveryMs": 50
+  },
+  {
+    "id": "a6934d8a-35f5-4d0a-9ce5-af348f229622",
+    "mode": "buggy",
+    "rate": 1,
+    "iteration": 2,
+    "started": "2026-12-15T14:15:44.794Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "FAIL",
+    "duration": 1572,
+    "offlineDuration": 508,
+    "recoveryMs": null
+  },
+  {
+    "id": "9462fabc-7836-4065-94a9-828123976287",
+    "mode": "corrected",
+    "rate": 1,
+    "iteration": 2,
+    "started": "2026-12-15T14:15:46.369Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "PASS",
+    "duration": 1563,
+    "offlineDuration": 512,
+    "recoveryMs": 46
+  },
+  {
+    "id": "2ec5e62d-bfb2-43d6-af87-8fbaa2fb9cb2",
+    "mode": "buggy",
+    "rate": 1,
+    "iteration": 3,
+    "started": "2026-12-15T14:15:47.936Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "FAIL",
+    "duration": 1543,
+    "offlineDuration": 503,
+    "recoveryMs": null
+  },
+  {
+    "id": "a232bbb5-7eb0-49bc-b387-75a0b4809a30",
+    "mode": "corrected",
+    "rate": 1,
+    "iteration": 3,
+    "started": "2026-12-15T14:15:49.481Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "PASS",
+    "duration": 1486,
+    "offlineDuration": 512,
+    "recoveryMs": 46
+  },
+  {
+    "id": "a4882680-f1cf-4606-8d4a-1b83445696eb",
+    "mode": "buggy",
+    "rate": 4,
+    "iteration": 1,
+    "started": "2026-12-15T14:15:50.972Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "FAIL",
+    "duration": 1657,
+    "offlineDuration": 515,
+    "recoveryMs": null
+  },
+  {
+    "id": "25b79cbe-ea10-4c20-b03b-ff3a43c92063",
+    "mode": "corrected",
+    "rate": 4,
+    "iteration": 1,
+    "started": "2026-12-15T14:15:52.632Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "PASS",
+    "duration": 1697,
+    "offlineDuration": 516,
+    "recoveryMs": 71
+  },
+  {
+    "id": "746bbaaa-1b58-4654-bb11-d98d9a7a0cf3",
+    "mode": "buggy",
+    "rate": 4,
+    "iteration": 2,
+    "started": "2026-12-15T14:15:54.333Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "FAIL",
+    "duration": 1770,
+    "offlineDuration": 505,
+    "recoveryMs": null
+  },
+  {
+    "id": "2b364741-126d-4053-baa9-15b2b2d1fb7f",
+    "mode": "corrected",
+    "rate": 4,
+    "iteration": 2,
+    "started": "2026-12-15T14:15:56.105Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "PASS",
+    "duration": 1773,
+    "offlineDuration": 513,
+    "recoveryMs": 52
+  },
+  {
+    "id": "93d6a895-e7ae-495c-97c0-0f598035a7f2",
+    "mode": "buggy",
+    "rate": 4,
+    "iteration": 3,
+    "started": "2026-12-15T14:15:57.882Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "",
+        "pass": false
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "FAIL",
+    "duration": 1806,
+    "offlineDuration": 509,
+    "recoveryMs": null
+  },
+  {
+    "id": "98be6ac9-457c-4827-a009-a7a6c0e51505",
+    "mode": "corrected",
+    "rate": 4,
+    "iteration": 3,
+    "started": "2026-12-15T14:15:59.695Z",
+    "environment": {
+      "node": "v24.24.0",
+      "platform": "win32 x64",
+      "browser": "Chromium 160.0.8195.19",
+      "width": 1080,
+      "height": 680
+    },
+    "seed": 42,
+    "checks": [
+      {
+        "type": "text-preserved",
+        "target": "editor",
+        "expected": "My important document",
+        "actual": "My important document",
+        "pass": true
+      },
+      {
+        "type": "text",
+        "target": "status",
+        "expected": "Saved",
+        "actual": "Saved",
+        "pass": true
+      }
+    ],
+    "outcome": "PASS",
+    "duration": 1924,
+    "offlineDuration": 511,
+    "recoveryMs": 54
+  }
+]

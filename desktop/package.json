@@ -1,0 +1,14 @@
+{
+  "name": "chaos-lens-desktop",
+  "productName": "Chaos Lens",
+  "version": "0.3.1-rc.2",
+  "description": "Compare trusted browser tests under controlled disruptions",
+  "author": "Chaos Lens contributors",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  }
+}

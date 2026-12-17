@@ -1,0 +1,70 @@
+name: Verify Chaos Lens
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Source, Chromium and WebKit on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # Read the exact pnpm version from package.json. Leave Ubuntu uncached.
+          cache: ${{ runner.os != 'Linux' }}
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm schema --check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm build
+      - run: pnpm chaos-lens doctor
+      - name: chromium launch, blank page, loopback, click, PNG and close
+        run: node scripts/browser-probe.mjs chromium
+      - name: chromium Field Notes, offline recovery, timeline and reports
+        run: node scripts/verify-browser.ts chromium
+      - run: pnpm test
+      - run: node --test desktop/lifecycle.mjs
+      - run: pnpm verify:regressions
+      - run: pnpm exec playwright test
+      - name: Pack CLI and run from a new directory outside the checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm pack:local
+          archive=$(node -p "'chaos-lens-' + require('./package.json').version + '.tgz'")
+          dest=$(mktemp -d)
+          cp "dist/$archive" "$dest/"
+          cd "$dest"
+          unset NODE_PATH
+          echo '{"private":true}' > package.json
+          npm install --no-audit --no-fund "./$archive"
+          npm ls --all
+          npx --offline chaos-lens --version
+          npx --offline chaos-lens init
+          test -s chaos-lens.json
+          npx --offline chaos-lens doctor
+          npx --offline chaos-lens ci --sample --profile offline --policy strict
+          test -s artifacts/results.json
+          test -s artifacts/summary.md
+      - run: pnpm exec playwright install --with-deps webkit
+      - name: webkit launch, blank page, loopback, click, PNG and close
+        run: node scripts/browser-probe.mjs webkit
+      - name: webkit Field Notes, offline recovery, timeline and reports
+        run: node scripts/verify-browser.ts webkit

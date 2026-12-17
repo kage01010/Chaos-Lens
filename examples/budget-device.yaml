@@ -1,0 +1,16 @@
+name: Budget Device
+description: Finish processing with throttled CPU and a slow link.
+fixture: tasks
+seed: 42
+tags: [tasks, cpu]
+workflow:
+  - action: open
+  - { action: click, target: process }
+  - { action: wait, duration: 1600 }
+conditions:
+  - { type: cpu, at: 0, duration: 1100, rate: 4 }
+  - { type: latency, before: process, duration: 1200, ms: 375 }
+  - { type: viewport, at: 0, duration: 1200, width: 390, height: 700 }
+assertions:
+  - { type: text, target: status, expected: 'Completed' }
+  - { type: text, target: result, expected: 'Ready' }

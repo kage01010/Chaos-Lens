@@ -1,0 +1,6 @@
+{
+  "name": "@chaos-lens/storage",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}

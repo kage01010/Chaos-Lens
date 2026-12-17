@@ -1,0 +1,11 @@
+# Upgrading through 0.3.1-rc.2
+
+1. Close dashboards, desktop windows and CLI writers. Preserve the previous version and back up the complete store directory, including `runs.sqlite`, WAL and SHM sidecars if present. Keep `chaos-lens.json`, YAML, reduction traces and exports separately.
+2. Extract 0.3.1-rc.2 to another folder. Follow [setup](setup.md) with a fresh store. Restore a **copy** of the old configuration and data into a separate working directory. Check the configured directory before opening the copy. An absolute setting may still reference the original store.
+3. Open the copied store with `pnpm chaos-lens history`. The service recognizes unversioned playground history and version 2 project data. One immediate SQLite transaction adds missing tables, version 3 custom profiles and version 4 compact history, indexes and invalidation trigger. Only readable project rows are backfilled. Original bodies and screenshots remain in place. Existing version 4 databases need no new schema. Even list views now verify the full trace against the cached summary, per-test evidence and recorded recovery. Old incomplete results can be excluded from analytics. Damaged entries remain on disk. A disagreement is flagged for review.
+4. Check `pnpm chaos-lens projects list`, then inspect a previous run and its timeline. Previously exported files stay separate. Recheck absolute registration paths, runner versions, selection and trust before any execution. Zero retention disables expiry. Saving a result or reducing retention can prune old data.
+5. Use the new copy only after verifying it. For rollback close writers and restore the untouched backup with its original software. There is no reverse migration.
+
+## Recovery
+
+A missing store initializes on first open. A newer schema is refused. If a migration fails, preserve the full working copy. Close other writers, verify access and free space and retry with another copy. Unreadable records are excluded with an indication in history. Avoid deleting, truncating or reopening the only damaged copy with a different program. Restore a known-good backup for ordinary use. Desktop stores data independently under the user's app data folder. [Known verification limits](../../VERIFICATION-0.3.0.md)

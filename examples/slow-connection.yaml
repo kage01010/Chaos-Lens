@@ -1,0 +1,16 @@
+name: Slow Connection
+description: Complete a task despite a constrained link.
+fixture: tasks
+seed: 42
+tags: [tasks, latency]
+workflow:
+  - action: open
+  - { action: click, target: process }
+  - { action: wait, duration: 1350 }
+conditions:
+  - { type: latency, before: process, duration: 1100, ms: 380 }
+  - { type: download, before: process, duration: 1100, bytesPerSecond: 32000 }
+  - { type: upload, before: process, duration: 1100, bytesPerSecond: 16000 }
+assertions:
+  - { type: text, target: status, expected: 'Completed' }
+  - { type: text, target: result, expected: 'Ready' }
