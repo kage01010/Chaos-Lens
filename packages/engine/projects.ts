@@ -211,20 +211,39 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
     const engine = p?.browser.name ?? 'chromium'
     if (!deferred) {
       const type = { chromium, firefox, webkit }[engine]
+      const name = browserNames[engine]
+      const invalid = (title: string, explanation: string, action: string): Availability => {
+        checks.push(note(1003, 'Error', 'browser', title, explanation, action))
+        return { status: 'INVALID', message: title + '. ' + action, checks }
+      }
       if (!installed(type))
-        throw Error('Install the matching browser with pnpm exec playwright install ' + engine)
-      const b = await type.launch({ timeout: 6000 }).catch(() => {
-        throw Error(
-          browserNames[engine] + ' failed to launch. Check browser dependencies and permissions.',
+        return invalid(
+          name + ' executable missing',
+          'The matching browser was not found in the configured cache.',
+          'Run pnpm exec playwright install ' +
+            engine +
+            (engine === 'chromium' ? ' --only-shell' : '') +
+            ' in the reviewed workspace.',
         )
-      })
+      let stage = 'launch'
       try {
-        const tab = await b.newPage()
-        await tab.close()
+        const b = await type.launch({ timeout: 6000 })
+        try {
+          stage = 'first tab creation'
+          const tab = await b.newPage()
+          stage = 'shutdown'
+          await tab.close()
+        } finally {
+          await b.close()
+        }
       } catch {
-        throw Error('Browser could not create a tab. Check the browser installation.')
-      } finally {
-        await b.close()
+        return invalid(
+          name + ' failed during ' + stage,
+          'The matching executable was found. No project test was run.',
+          'Check OS dependencies and run node scripts/browser-probe.mjs ' +
+            engine +
+            ' from Chaos Lens.',
+        )
       }
       checks.push(
         note(

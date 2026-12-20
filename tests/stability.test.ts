@@ -1,11 +1,12 @@
 import { headlessShell } from '../packages/engine/inspect.ts'
-import { test, expect } from 'vitest'
+import { test, expect, vi } from 'vitest'
+import { chromium } from 'playwright'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { store } from '../packages/storage/index.ts'
-import { projectManager } from '../packages/engine/projects.ts'
+import { diagnose, projectManager } from '../packages/engine/projects.ts'
 import { notes } from './project-helper.ts'
 import { executeProject } from '../packages/engine/registered.ts'
 import { builtin } from '../packages/shared/custom.ts'
@@ -90,3 +91,40 @@ test.each(['win64', 'linux64', 'linux-arm64', 'mac-arm64', 'mac-x64'])(
     )
   },
 )
+
+test('readiness identifies a missing browser before launch', async () => {
+  const exe = vi
+    .spyOn(chromium, 'executablePath')
+    .mockReturnValue(join(tmpdir(), 'lens-no-such-binary'))
+  try {
+    const result = await diagnose()
+    expect(result.status).toBe('INVALID')
+    expect(result.message).toContain('Chromium executable missing')
+    expect(result.message).toContain('install chromium')
+    expect(result.checks?.at(-1)?.code).toBe('CL-1003')
+  } finally {
+    exe.mockRestore()
+  }
+})
+test('a launch error and an early tab failure produce separate safe diagnostics', async () => {
+  const closed = await chromium.launch()
+  await closed.close()
+  const launch = vi.spyOn(chromium, 'launch')
+  try {
+    launch.mockRejectedValueOnce(new Error('private-launch-sentinel'))
+    const failure = await diagnose()
+    expect(failure.message).toContain('Chromium failed during launch')
+    expect(JSON.stringify(failure)).not.toContain('private-launch-sentinel')
+    launch.mockResolvedValueOnce(closed)
+    const result = await diagnose()
+    expect(result.status).toBe('INVALID')
+    expect(result.message).toContain('Chromium failed during first tab creation')
+    expect(result.checks?.at(-1)).toMatchObject({
+      code: 'CL-1003',
+      level: 'Error',
+      field: 'browser',
+    })
+  } finally {
+    launch.mockRestore()
+  }
+})

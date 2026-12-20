@@ -14,7 +14,7 @@ Install the reviewed lockfile in that project. Inspect the resolved Playwright T
 
 ## CL-1003
 
-Install the selected browser with the matching package. Recheck tab creation and OS dependencies.
+Doctor distinguishes a missing executable from a failure during launch, first tab creation or shutdown. For a missing browser, install the distribution that matches the reviewed runner. For an installed browser, run `node scripts/browser-probe.mjs firefox` from the Chaos Lens source directory, substituting the selected engine. This isolates the browser from project code. Keep the browser sandbox enabled. An empty-page failure leaves that engine unverified.
 
 ## CL-1004
 
