@@ -68,3 +68,5 @@ Use `pnpm schema --check` to detect drift without modifying the file. Use `pnpm 
 ## Cache and offline scope
 
 Node, pnpm and npm must already be available. Cold setup downloads packages and Playwright browser binaries. Desktop builds also require Electron, builder tools and two npm dependency trees. A local npm tarball still needs its dependencies. Cache the matching distribution for each browser and project. Source commands, comparisons against a running local app, reports and dashboard work offline once their dependencies and browser are present. Browser installation needs a working connection or a prepopulated official cache. A missing desktop browser can be skipped for inspection. An experiment's offline profile affects only its test browser.
+
+The installed launcher checks the package minimum before loading SQLite. Every command, including help, version and doctor, returns exit 2 with a one-line diagnostic below Node 24.14.0. Use Node 24.x for the verified configuration.

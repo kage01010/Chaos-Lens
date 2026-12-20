@@ -60,6 +60,10 @@ Refresh the selected item. If it is unreadable, preserve the file and recover a 
 
 Check public IDs, required fields and trust. Reload stale settings or choose a unique ID.
 
+## CL-1015
+
+Check the Node runtime before diagnosing browser dependencies. The package requires Node 24.14.0 or newer. The tested line is 24.x.
+
 ## CL-1099
 
 An operation stopped without a recognized cause. Check server availability and existing results before retrying.

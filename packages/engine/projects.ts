@@ -1,3 +1,4 @@
+import { nodeProblem } from '../shared/runtime.ts'
 import { inspectProject, installed } from './inspect.ts'
 import { diagnostic, note, type Diagnostic } from '../shared/diagnostics.ts'
 import { accessSync, constants } from 'node:fs'
@@ -122,6 +123,18 @@ export async function reachable(origin: string, signal?: AbortSignal) {
 }
 export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
   const checks: Diagnostic[] = []
+  const problem = nodeProblem(process.versions.node)
+  checks.push(
+    note(
+      1015,
+      problem ? 'Error' : 'Ready',
+      'node',
+      'Node ' + process.version,
+      problem ?? 'Runtime meets the package minimum.',
+      'Use Node 24.14.0 or newer on the 24.x line.',
+    ),
+  )
+  if (problem) return { status: 'INVALID', message: problem, checks }
   let deferred = false
   try {
     if (p) {

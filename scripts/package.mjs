@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module'
+import { rewriteAssets } from './package-assets.mjs'
 import fs from 'node:fs'
 import { join, dirname } from 'node:path'
 import ts from 'typescript'
@@ -14,17 +16,15 @@ function copy(dir) {
     } else if (f.isFile() && /\.(ts|mjs|html|yaml)$/.test(source)) {
       let text = fs.readFileSync(source, 'utf8')
       if (source.endsWith('.ts')) {
-        text = ts
-          .transpileModule(text, {
-            compilerOptions: {
-              target: ts.ScriptTarget.ES2023,
-              module: ts.ModuleKind.ESNext,
-              verbatimModuleSyntax: true,
-              rewriteRelativeImportExtensions: true,
-            },
-          })
-          .outputText.replace(/new URL\('(hooks|reporter)\.ts'/g, "new URL('$1.js'")
-          .replace("stripTypeScriptTypes(asset('fixture.ts'))", "asset('fixture.js')")
+        text = ts.transpileModule(text, {
+          compilerOptions: {
+            target: ts.ScriptTarget.ES2023,
+            module: ts.ModuleKind.ESNext,
+            verbatimModuleSyntax: true,
+            rewriteRelativeImportExtensions: true,
+          },
+        }).outputText
+        text = rewriteAssets(source, text)
       }
       const dest = join(target, source.replace(/\.ts$/, '.js'))
       fs.mkdirSync(dirname(dest), { recursive: true })
@@ -83,6 +83,7 @@ for (const file of ['README.md', 'SECURITY.md', 'samples/field-notes/README.md',
       : ''
   fs.writeFileSync(dest, note + content)
 }
+const dashboard = createRequire(new URL('../apps/dashboard/package.json', import.meta.url))
 for (const font of ['inter', 'jetbrains-mono'])
   fs.appendFileSync(
     join(target, 'apps/dashboard/dist/THIRD-PARTY.md'),
@@ -90,11 +91,14 @@ for (const font of ['inter', 'jetbrains-mono'])
       font +
       '\n\n' +
       fs.readFileSync(
-        'apps/dashboard/node_modules/@fontsource-variable/' + font + '/LICENSE',
+        join(
+          dirname(dashboard.resolve('@fontsource-variable/' + font + '/package.json')),
+          'LICENSE',
+        ),
         'utf8',
       ),
   )
-const bin = { 'chaos-lens': 'packages/cli/main.js' }
+const bin = { 'chaos-lens': 'packages/cli/launch.js' }
 fs.chmodSync(join(target, bin[name]), 0o755)
 fs.writeFileSync(
   join(target, 'package.json'),

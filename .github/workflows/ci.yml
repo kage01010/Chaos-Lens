@@ -47,22 +47,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pnpm pack:local
+          node --test scripts/package-assets.test.mjs
+          node scripts/package.mjs
+          (cd dist/package && npm pack --pack-destination ..)
           archive=$(node -p "'chaos-lens-' + require('./package.json').version + '.tgz'")
           dest=$(mktemp -d)
-          cp "dist/$archive" "$dest/"
+          cp "dist/$archive" scripts/verify-installed.mjs "$dest/"
           cd "$dest"
           unset NODE_PATH
           echo '{"private":true}' > package.json
           npm install --no-audit --no-fund "./$archive"
           npm ls --all
           npx --offline chaos-lens --version
+          npx --offline chaos-lens --help
           npx --offline chaos-lens init
           test -s chaos-lens.json
           npx --offline chaos-lens doctor
           npx --offline chaos-lens ci --sample --profile offline --policy strict
           test -s artifacts/results.json
           test -s artifacts/summary.md
+          node verify-installed.mjs
       - run: pnpm exec playwright install --with-deps webkit
       - name: webkit launch, blank page, loopback, click, PNG and close
         run: node scripts/browser-probe.mjs webkit
