@@ -4,7 +4,8 @@ import { errorMessage, api, complain } from './session.ts'
 import { profiles, type Profile } from '../../../packages/shared/profiles.ts'
 import {
   builtin,
-  customSchema,
+  InvalidProfile,
+  parseProfile,
   fields,
   preview,
   type Custom,
@@ -72,9 +73,13 @@ export function Profiles() {
                 if (!f) return
                 try {
                   if (f.size > 16384) throw Error()
-                  open(customSchema.parse(JSON.parse(await f.text())))
-                } catch {
-                  fail('Select a valid version 1 profile under 16 KiB. No changes saved.')
+                  open(parseProfile(JSON.parse(await f.text())))
+                } catch (e) {
+                  fail(
+                    e instanceof InvalidProfile
+                      ? e.message
+                      : 'Select valid JSON with format 1 under 16 KiB. No changes saved.',
+                  )
                 }
               }}
             />

@@ -1,4 +1,4 @@
-import { customSchema } from '../../packages/shared/custom.ts'
+import { customSchema, InvalidProfile } from '../../packages/shared/custom.ts'
 import { realpathSync } from 'node:fs'
 import { diagnostic } from '../../packages/shared/diagnostics.ts'
 import { inspectProject } from '../../packages/engine/inspect.ts'
@@ -79,7 +79,7 @@ export async function dashboard(
       const issue = diagnostic(error)
       const operation = req.routeOptions.url?.replace('/api/', '').split('/')[0] ?? 'operation'
       const hint =
-        error instanceof Error && operation === 'validate'
+        error instanceof InvalidProfile || (error instanceof Error && operation === 'validate')
           ? error.message.slice(0, 200)
           : issue.action
       return reply.code(400).send({
@@ -136,7 +136,7 @@ export async function dashboard(
     const prior = z.strictObject({ definition: customSchema, archived: z.boolean() })
     api.put('/api/profiles/:id', (req) => {
       const { input, previous } = z
-        .strictObject({ input: customSchema, previous: prior })
+        .strictObject({ input: z.unknown(), previous: prior })
         .parse(req.body)
       return db.profiles.save(input, idOf(req), previous)
     })

@@ -1,3 +1,4 @@
+import { builtin } from '../packages/shared/custom.ts'
 import { projectManager } from '../packages/engine/projects.ts'
 import { store } from '../packages/storage/index.ts'
 import { notes } from './project-helper.ts'
@@ -143,6 +144,26 @@ test('registration, doctor and readiness disclose installed and accepted runner 
         .soft(message)
         .toMatch(/1\.66\.1.*1\.64\.1, 1\.65\.2, 1\.66\.0.*npm i -D @playwright\/test@1\.66\.0/)
     }
+  } finally {
+    db.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+test('names the format and range at the failing profile fields', () => {
+  const dir = scratch(),
+    db = store(dir)
+  try {
+    const latency = builtin('latency')
+    expect(() => db.profiles.save({ ...latency, format: undefined, version: 1 })).toThrow(
+      /format.*1.*version/,
+    )
+    expect(() => db.profiles.save({ ...latency, value: 5001 })).toThrow(/value.*1–5000/)
+    expect(() => db.profiles.save({ ...builtin('viewport'), height: undefined })).toThrow(
+      /height.*320–1600/,
+    )
+    writeFileSync(join(dir, 'bad.json'), JSON.stringify({ ...latency, value: 0 }))
+    expect(cli(dir, 'profiles', 'import', 'bad.json').stderr).toMatch(/value.*1–5000/)
+    expect(db.profiles.list()).toHaveLength(0)
   } finally {
     db.close()
     rmSync(dir, { recursive: true, force: true })
