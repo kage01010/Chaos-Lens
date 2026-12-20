@@ -7,11 +7,11 @@ Use this mode only for a developer-controlled, non-production QA environment wit
 Start Field Notes with `pnpm --dir samples/field-notes start` after [installation](../../README.md#get-started). Use a distinct ID so the local and staging rehearsals have separate histories.
 
 ```sh
-pnpm chaos-lens projects add notes-qa --name "Field Notes QA" --environment STAGING --directory samples/field-notes --origin http://127.0.0.1:4399 --suite save=tests/save.spec.ts --trust --authorized
-pnpm chaos-lens doctor --project notes-qa
-pnpm chaos-lens run --project notes-qa --suite save --baseline --authorized
-pnpm chaos-lens run --project notes-qa --suite save --compare --profile viewport --timeout 60000 --summary-only --authorized
-pnpm chaos-lens history --project notes-qa
+npx --offline chaos-lens projects add notes-qa --name "Field Notes QA" --environment STAGING --directory samples/field-notes --origin http://127.0.0.1:4399 --suite save=tests/save.spec.ts --trust --authorized
+npx --offline chaos-lens doctor --project notes-qa
+npx --offline chaos-lens run --project notes-qa --suite save --baseline --authorized
+npx --offline chaos-lens run --project notes-qa --suite save --compare --profile viewport --timeout 60000 --summary-only --authorized
+npx --offline chaos-lens history --project notes-qa
 ```
 
 The registration and each execution require separate confirmations. In the dashboard, choose **Authorized staging**, check the origin and suite, confirm trust and authorization at registration and reconfirm in **Review experiment**. `doctor` checks local prerequisites and returns `UNCHECKED` for staging availability without contacting the origin. An authorized execution makes a direct root GET with a 3.5-second readiness budget. It requires HTTP 2xx without a redirect. A login-only root may fail before browser authentication.

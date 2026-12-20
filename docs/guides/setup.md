@@ -1,39 +1,43 @@
-# Developer setup
+# Install Chaos Lens
 
-Use a short working directory on Windows. Node 24.24.0 and pnpm 10.34.10 were used for the Windows verification. A fresh checkout needs the dependency and Playwright install steps in the [README](../../README.md). Run commands at the workspace root. The workspace is private. The compiled distribution can be installed from a local tarball. Node executes erasable TypeScript files directly. Vite builds the browser UI. Rebuild it after changing dashboard code, then restart the server. Fixture files are loaded by new playground servers.
+## Quick start with npm
+
+Use a new npm project on Windows x64. Use Node 24.x from 24.14.0 and the [local candidate](../../README.md#local-npm-archive). Compare the archive checksum with the handoff before installing. On Windows, run `Get-FileHash ./chaos-lens-0.3.1-rc.2.tgz -Algorithm SHA256` in PowerShell. Stop if the hash differs or the installed Fastify version differs from 5.12.10. Use the project directory for every command so settings and history stay together.
+
+```sh
+npm init -y
+npm install --save-exact ./chaos-lens-0.3.1-rc.2.tgz
+npm ls fastify --all
+npx --offline playwright install chromium --only-shell
+npx --offline chaos-lens doctor
+npx --offline chaos-lens ci --sample --profile offline --policy strict
+npx --offline chaos-lens dashboard --port 0
+```
+
+Look for five passing baseline checks and seven passing outage checks. Open the printed loopback address in a browser. The dashboard ships prebuilt. No global CLI, pnpm, Electron or Windows installer is needed. Stop it with Ctrl+C. To use WebKit with Playwright Test 1.66.0, also run `npx --offline playwright install webkit`. [Supported combinations](compatibility.md)
 
 ## One-command checkout setup
 
-Run `pnpm setup:local` to install the frozen graph, install the Chromium shell, build the UI and run doctor. Start with `pnpm start`. During server development use `pnpm dev`. Rebuild after editing dashboard assets. Install operating-system prerequisites separately if the host requires them. For a manual setup use the commands below.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium --only-shell
-pnpm build
-pnpm chaos-lens doctor
-pnpm start
-```
-
-For npm use [the local archive](../../README.md#local-npm-archive). Build it from a checkout using `pnpm pack:local`. The output is `dist/chaos-lens-0.3.1-rc.2.tgz`. Install in a separate project with npm and run `npx --offline chaos-lens dashboard`. No global Chaos Lens CLI is needed.
+Contributors need a source checkout, Node 24.x and pnpm 10.34.10. Use a short writable path on Windows. From the repository root run `pnpm setup:local` for the frozen install, Chromium shell, UI build and doctor. Run `pnpm start` for the dashboard or `pnpm dev` during development. Rebuild after editing dashboard assets. To prepare an archive run `pnpm pack:local` and copy `dist/chaos-lens-0.3.1-rc.2.tgz` to the separate directory above. Source commands use `pnpm chaos-lens` in place of `npx --offline chaos-lens`.
 
 ## Check registered projects
 
-Run `pnpm chaos-lens doctor` for Node and the Chromium shell. [Try Field Notes](../../README.md#try-field-notes) or [connect your existing suite](projects.md). Project browser settings, retention and timeout belong to the registration. The settings table below describes the shared store, UI and playground defaults. [Migrating history](migration.md)
+Run `npx --offline chaos-lens doctor` for Node and the Chromium shell. [Try Field Notes](../../README.md#try-field-notes) or [connect your existing suite](projects.md). Project browser settings, retention and timeout belong to the registration. The settings table below describes the shared store, UI and playground defaults. [Migrating history](migration.md)
 
 ## Check your installation
 
 After [installing the dependencies and Chromium](../../README.md#get-started), run a smoke test. This creates a real run in the local store. Both assertions should pass.
 
 ```sh
-pnpm chaos-lens run interrupted-save --mode corrected
-pnpm chaos-lens history
+npx --offline chaos-lens run interrupted-save --mode corrected
+npx --offline chaos-lens history
 ```
 
-The CLI can execute a fixture without building the UI. Run `pnpm build` before starting the dashboard or running the full test suite. [CLI recipes](cli.md) · [Troubleshooting](troubleshooting.md)
+For a source checkout, run `pnpm build` before starting the dashboard or running the full test suite. [CLI recipes](cli.md) · [Troubleshooting](troubleshooting.md)
 
 ## Local configuration
 
-Settings are optional. To create a local configuration file with the defaults, run `pnpm chaos-lens init` once. The generated file is ignored by Git. Commands that use settings or history load it on demand. The dashboard settings page can update preferences while it runs. Restart after editing the file manually.
+Settings are optional. To create a local configuration file with the defaults, run `npx --offline chaos-lens init` once. The generated file is ignored by Git. Commands that use settings or history load it on demand. The dashboard settings page can update preferences while it runs. Restart after editing the file manually.
 
 | Key            | Default     | Effect                                                                                     |
 | -------------- | ----------- | ------------------------------------------------------------------------------------------ |
@@ -49,17 +53,17 @@ Use a new directory for a new store. Existing rows stay where they were. Move da
 
 ## Demonstration
 
-Follow the [one-minute walkthrough](demo.md) to record and export a failed save. Start the dashboard with `pnpm start`. Its preview is served from another loopback port. Standalone preview also works with `pnpm chaos-lens playground`. Browse to `http://127.0.0.1:4174/search?mode=corrected` or substitute any fixture key. For a reproducible race use the Stale Search Results preset. Manual typing uses the normal mock service.
+Follow the [one-minute walkthrough](demo.md) to record and export a failed save. Start the dashboard with `npx --offline chaos-lens dashboard`. Its preview is served from another loopback port. Standalone preview also works with `npx --offline chaos-lens playground`. Browse to `http://127.0.0.1:4174/search?mode=corrected` or substitute any fixture key. For a reproducible race use the Stale Search Results preset. Manual typing uses the normal mock service.
 
 See the [timeline guide](timeline.md) for scrubbing, zoom, event groups and shortcuts. In the timeline, select an event or expand recorded events to find entries sharing the same millisecond. Select an earlier event below the inspector to walk backward. Playback moves a time cursor through the trace. Replay starts a new experiment and stores a separate result. Compare aligns both timelines from the start of browser preparation. The preview never shares input or a browser context with a run.
 
 ## Reducing a failure
 
-Run `pnpm chaos-lens minimize RUN_ID --budget 10` on a completed buggy mismatch with conditions enabled. The budget counts candidate scenarios, excluding the initial confirmation. One candidate can run the browser three times. The default limit is 24. The first pass removes workflow steps and conditions. The second shortens waits and condition durations. Successful proposals must preserve the failed checks while both controls pass.
+Run `npx --offline chaos-lens minimize RUN_ID --budget 10` on a completed buggy mismatch with conditions enabled. The budget counts candidate scenarios, excluding the initial confirmation. One candidate can run the browser three times. The default limit is 24. The first pass removes workflow steps and conditions. The second shortens waits and condition durations. Successful proposals must preserve the failed checks while both controls pass.
 
 Look in the configured storage directory for `RUN_ID.min.yaml` and `RUN_ID.min-traces/`. File 00.json captures the initial confirmation. Subsequent filenames use accepted trial numbers. Each file records the change, buggy trace, baseline trace and corrected trace. Probe runs stay out of history and automatic retention. Move both outputs before repeating on the same ID. A cancelled reduction can leave useful accepted trial files. Verify the resulting YAML again because observed timings vary.
 
-## Automated verification
+## Automated verification from source
 
 Run `pnpm verify` to check the schema, formatting, lint, types, dashboard build, Vitest and the two-mode Playwright catalog. If running individual checks, build the dashboard before Vitest. Vitest drives real Chromium for both implementations. Run `pnpm verify:regressions` to check the ten catalog exports in both modes. Playwright Test runs exported specs in regressions/. The default is corrected. In buggy mode every export must reproduce the exact intended set of assertion mismatches. Vitest compares the generated source against each bundled test, excluding its original capture header. An error launching Chromium proves nothing about the fixture.
 
@@ -67,4 +71,6 @@ Use `pnpm schema --check` to detect drift without modifying the file. Use `pnpm 
 
 ## Cache and offline scope
 
-Node, pnpm and npm must already be available. Cold setup downloads packages and Playwright browser binaries. Desktop builds also require Electron, builder tools and two npm dependency trees. A local npm tarball still needs its dependencies. Cache the matching distribution for each browser and project. Source commands, comparisons against a running local app, reports and dashboard work offline once their dependencies and browser are present. Browser installation needs a working connection or a prepopulated official cache. A missing desktop browser can be skipped for inspection. An experiment's offline profile affects only its test browser.
+Start with Node and npm. Cold setup downloads packages and Playwright browser binaries. A local npm tarball still needs its dependencies. Cache the matching distribution for each browser and project. Source commands, comparisons against a running local app, reports and dashboard work offline once their dependencies and browser are present. Browser installation needs a working connection or a prepopulated official cache. An experiment's offline profile affects only its test browser.
+
+The installed launcher checks the package minimum before loading SQLite. Every command, including help, version and doctor, returns exit 2 with a one-line diagnostic below Node 24.14.0. Use Node 24.x for the verified configuration.

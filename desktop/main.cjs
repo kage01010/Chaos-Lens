@@ -179,6 +179,9 @@ async function start() {
         dialog.showMessageBoxSync(win, {
           type: 'info',
           buttons: ['Install Chromium', 'Continue without Chromium'],
+          // Dismissing the prompt must never consent to a browser download.
+          cancelId: 1,
+          defaultId: 1,
           message: 'Playwright needs its matching Chromium browser.',
           detail:
             'Download the test browser to your user cache now? You can also install it later with npx playwright@1.66.0 install chromium --only-shell.',
@@ -209,8 +212,16 @@ async function start() {
       .catch(() => failure('CL-1012 · dashboard loading'))
   })
 }
-if (!app.requestSingleInstanceLock()) app.quit()
-else {
+function acquireInstance() {
+  try {
+    if (app.requestSingleInstanceLock()) return true
+    app.quit()
+  } catch {
+    failure('CL-1012 · instance lock')
+  }
+  return false
+}
+if (acquireInstance()) {
   stage('waiting for Electron readiness')
   app.on('second-instance', () => {
     if (win && !win.isDestroyed()) {
@@ -221,7 +232,8 @@ else {
   app.on('window-all-closed', () => app.quit())
   app.on('before-quit', (e) => {
     clearTimeout(timer)
-    if (!worker) {
+    // A failed spawn has no PID and can emit error and close without ever emitting exit.
+    if (!worker?.pid) {
       quitting = true
       return
     }

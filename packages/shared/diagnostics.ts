@@ -1,3 +1,21 @@
+import { ZodError } from 'zod'
+
+// For local terminal output only. Artifacts must use the fixed diagnostic fields.
+export function errorDetail(value: unknown) {
+  const issue = value instanceof ZodError ? value.issues[0] : undefined
+  let message = issue
+    ? (issue.path.join('.') || 'input') + ': ' + issue.message
+    : value instanceof Error
+      ? value.message
+      : String(value)
+  if (value instanceof SyntaxError) message = 'Invalid syntax. Check the input file.'
+  if (value instanceof Error && 'path' in value) message = message.split(',')[0]
+  return message
+    .trim()
+    .split(/[\r\n]/, 1)[0]
+    .replace(/\p{Cc}/gu, ' ')
+    .slice(0, 240)
+}
 export type Level = 'Ready' | 'Information' | 'Warning' | 'Error' | 'Unsupported'
 export interface Diagnostic {
   code: string
@@ -42,6 +60,14 @@ const cases: Array<[RegExp, number, string, string, string, string]> = [
     'ID already used',
     'An entry with this ID exists.',
     'Choose a unique ID or edit the existing entry.',
+  ],
+  [
+    /^(?:profile(?: type)?|project(?: settings| registration)?|registration) changed\b|^Unknown preset:|^Choose a preset|^Repeat must|^Unknown CI policy/i,
+    1014,
+    'configuration',
+    'Review configuration',
+    'The selection is invalid or has changed.',
+    'Check command options and review the current settings.',
   ],
   [
     /EADDRINUSE|address already in use/i,
@@ -116,6 +142,14 @@ const cases: Array<[RegExp, number, string, string, string, string]> = [
     'Use 3000–300000 ms for project runs and inspect the last observed event.',
   ],
   [
+    /not found|unreadable|corrupt/i,
+    1013,
+    'id',
+    'Record unavailable',
+    'The selected item was removed or could not be read.',
+    'Check the ID and refresh the list in the selected store.',
+  ],
+  [
     /unsupported|condition|profile/i,
     1009,
     'profile',
@@ -140,14 +174,6 @@ const cases: Array<[RegExp, number, string, string, string, string]> = [
     'Close other instances, check your user data directory and restart.',
   ],
   [
-    /not found|unreadable|corrupt/i,
-    1013,
-    'id',
-    'Record unavailable',
-    'The selected item was removed or could not be read.',
-    'Refresh history and verify the selected store before restoring a backup.',
-  ],
-  [
     /project|id|register|trust|authorization|field|invalid|settings/i,
     1014,
     'project',
@@ -157,7 +183,7 @@ const cases: Array<[RegExp, number, string, string, string, string]> = [
   ],
 ]
 export function diagnostic(value: unknown) {
-  const message = value instanceof Error ? value.message : String(value)
+  const message = errorDetail(value)
   const row = cases.find(([re]) => re.test(message))
   if (!row)
     return note(

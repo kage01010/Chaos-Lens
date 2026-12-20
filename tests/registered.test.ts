@@ -120,7 +120,7 @@ test('native assertion failure and baseline classification never store raw devel
   try {
     const secret = 'private-text-934'
     l.custom(
-      `test('${secret}',async({page})=>{await page.goto('/#${secret}');console.log('${secret}');await page.evaluate(()=>console.error('${secret}'));expect('actual-${secret}').toBe('sensitive')})`,
+      `test('${secret}',async({page})=>{await page.goto('/#${secret}');await page.getByLabel('Observations').fill('typed-sentinel');await page.evaluate(()=>document.cookie='private=cookie-sentinel');console.log('${secret}');await page.evaluate(()=>console.error('${secret}'));expect('actual-${secret}').toBe('sensitive')})`,
     )
     const runs = await l.run('compare', 'cpu')
     expect(runs.map((r) => r.outcome)).toEqual(['BASELINE_FAILED', 'ASSERTION_FAILED'])
@@ -133,6 +133,10 @@ test('native assertion failure and baseline classification never store raw devel
       const report = projectReport(l.db, runs[1].id, format, runs[0].id)
       expect(report).toContain('INCONCLUSIVE')
       expect(report).not.toContain(secret)
+      expect(report).not.toMatch(
+        /typed-sentinel|cookie-sentinel|case\.spec|playwright\.config|127\.0\.0\.1/,
+      )
+      expect(report).not.toContain(new URL(l.app.origin).port + '/')
       expect(report).not.toContain(l.app.origin)
     }
     expect(JSON.stringify(runs)).not.toContain(secret)
@@ -311,3 +315,121 @@ test('Field Notes rejects Saved and session storage without a write acknowledgem
     await l.close()
   }
 })
+test.each([
+  [
+    'swallowed mismatch',
+    'try {expect(1).toBe(2)}catch{};await expect(page).toHaveTitle("Field Notes")',
+    'INCONCLUSIVE',
+  ],
+  [
+    'expected failure',
+    'test.fail();await expect(page).toHaveTitle("Wrong",{timeout:300})',
+    'INCONCLUSIVE',
+  ],
+  [
+    'soft mismatch',
+    'expect.soft(1).toBe(2);await expect(page).toHaveTitle("Field Notes")',
+    'BASELINE_FAILED',
+  ],
+  [
+    'retried assertion',
+    'let n=0;await expect(()=>expect(++n).toBe(2)).toPass({timeout:2500})',
+    'INCONCLUSIVE',
+  ],
+  ['skipped', 'test.skip()', 'INCONCLUSIVE'],
+  ['honest pass', 'await expect(page).toHaveTitle("Field Notes")', 'PASSED'],
+  ['honest failure', 'expect(await page.title()).toBe("Wrong")', 'BASELINE_FAILED'],
+] as const)('native verdict for %s', async (_, body, outcome) => {
+  const l = await lab()
+  try {
+    l.custom("test('case',async({page})=>{await page.goto('/');" + body + '})')
+    const [r] = await l.run('baseline')
+    expect(r.outcome, JSON.stringify(r.events)).toBe(outcome)
+    expect(r.tests).toBe(1)
+    expect(l.db.projects.run(r.id).outcome).toBe(outcome)
+    if (outcome === 'PASSED') expect(r.checks.map((c) => c.pass)).toEqual([true])
+    if (outcome === 'BASELINE_FAILED') expect(r.checks.some((c) => !c.pass)).toBe(true)
+  } finally {
+    await l.close()
+  }
+})
+test('a deliberate failing document identifies the navigation without revealing the path', async () => {
+  const l = await lab()
+  try {
+    l.custom(
+      "test('expected 404',async({page})=>{await page.goto('/');const r=await page.goto('/private-route');expect(r.status()).toBe(404)})",
+    )
+    const [r] = await l.run('baseline')
+    expect(r.checks.map((c) => c.pass)).toEqual([true])
+    expect(r.outcome).toBe('ENVIRONMENT_UNAVAILABLE')
+    expect(r.message).toMatch(/navigation 2.*HTTP 404/)
+    for (const f of ['md', 'html', 'json'])
+      expect(projectReport(l.db, r.id, f)).not.toMatch(/private-route|case\.spec|127\.0\.0\.1/)
+  } finally {
+    await l.close()
+  }
+})
+
+test('a file containing only a statically skipped test stays inconclusive', async () => {
+  const l = await lab()
+  try {
+    l.custom("test.skip('skip',async({page})=>{await page.goto('/');expect(1).toBe(1)})")
+    const [r] = await l.run('baseline')
+    expect(r.outcome).toBe('INCONCLUSIVE')
+    expect(r.checks).toHaveLength(0)
+  } finally {
+    await l.close()
+  }
+})
+
+test('independent server receives only the two real saves across a baseline and outage', async () => {
+  const l = await lab()
+  const writes: string[] = []
+  const html = readFileSync('samples/field-notes/index.html', 'utf8')
+  const app = createServer((req, res) => {
+    if (req.url === '/notes' && req.method === 'POST') {
+      let body = ''
+      req.on('data', (chunk) => {
+        body += chunk
+      })
+      req.on('end', () => {
+        writes.push(body)
+        res.writeHead(204)
+        res.end()
+      })
+    } else if (req.url === '/') {
+      res.setHeader('Content-Type', 'text/html')
+      res.end(html)
+    } else {
+      res.writeHead(404)
+      res.end()
+    }
+  })
+  app.listen(0, '127.0.0.1')
+  await once(app, 'listening')
+  try {
+    const address = app.address()
+    if (!address || typeof address === 'string') throw Error('Missing port')
+    const origin = 'http://127.0.0.1:' + address.port
+    l.manager.edit('notes', notes(origin))
+    for (const mode of ['baseline', 'disrupted']) {
+      const [run] = await l.run(mode, 'offline')
+      expect(run.outcome, run.message).toBe('PASSED')
+      expect(writes).toHaveLength(mode === 'baseline' ? 1 : 2)
+      expect(JSON.parse(writes.at(-1)!)).toEqual({
+        site: 'Marsh',
+        text: 'Three swifts above the east bank.',
+      })
+      expect(run.checks).toHaveLength(mode === 'baseline' ? 5 : 7)
+      if (mode === 'disrupted') {
+        expect(run.reconnected && run.restored).toBe(true)
+        expect(run.recoveryMs).toBeTypeOf('number')
+      }
+      expect(JSON.stringify(l.db.projects.run(run.id))).not.toContain('Three swifts')
+    }
+  } finally {
+    app.close()
+    app.closeAllConnections()
+    await l.close()
+  }
+}, 60000)

@@ -63,6 +63,7 @@ async function attach(page: Page) {
       emit({
         track: 'State',
         kind: 'navigation',
+        status: res.status(),
         label: 'Document HTTP ' + res.status(),
         issue: res.status() >= 400 ? 'ENVIRONMENT_UNAVAILABLE' : undefined,
       })

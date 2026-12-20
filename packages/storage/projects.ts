@@ -128,6 +128,15 @@ export function projectTables(db: DatabaseSync) {
   // Assertion timestamps mark the start, so an overlapping expectation is valid.
   function witnessed(r: ProjectRun, assertions: ProjectRun['events']) {
     const state = r.events.filter((e) => e.track === 'State')
+    const results = state.filter((e) => /^Test \d+ · /.test(e.label))
+    const suites = state.filter((e) => /^Suite (passed|failed|timedout|interrupted)$/.test(e.label))
+    if (
+      suites.length !== 1 ||
+      suites[0].label !== 'Suite passed' ||
+      results.length !== r.tests ||
+      results.some((e, i) => e.label !== 'Test ' + (i + 1) + ' · passed')
+    )
+      return false
     const loads = state.filter((e) => e.label === 'Application loaded')
     const starts = state.filter((e) => e.label.endsWith(' active'))
     if (

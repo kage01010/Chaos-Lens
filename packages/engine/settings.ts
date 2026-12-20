@@ -1,15 +1,16 @@
+import { limits } from '../shared/settings-limits.ts'
 import { existsSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { modeSchema } from '../scenarios/index.ts'
 export const settings = z.strictObject({
   directory: z.string().min(1).default('.chaos-lens'),
-  retentionDays: z.int().min(0).max(3650).default(30),
+  retentionDays: z.int().min(limits.retentionDays.min).max(limits.retentionDays.max).default(30),
   mode: modeSchema.default('buggy'),
-  timeout: z.int().min(500).max(120000).default(15000),
+  timeout: z.int().min(limits.timeout.min).max(limits.timeout.max).default(15000),
   screenshots: z.boolean().default(true),
-  width: z.int().min(320).max(2400).default(1080),
-  height: z.int().min(320).max(1600).default(680),
+  width: z.int().min(limits.width.min).max(limits.width.max).default(1080),
+  height: z.int().min(limits.height.min).max(limits.height.max).default(680),
   appearance: z.enum(['graphite', 'contrast', 'light', 'system']).default('graphite'),
 })
 export type Settings = z.infer<typeof settings>

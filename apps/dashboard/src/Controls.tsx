@@ -1,3 +1,4 @@
+import { limits } from '../../../packages/shared/settings-limits.ts'
 import { useEffect, useState } from 'react'
 import {
   Play,
@@ -10,7 +11,15 @@ import {
   HardDrive,
   SlidersHorizontal,
 } from 'lucide-react'
-import { api, complain, useLab, type Mode, type Scenario, type Settings } from './session.ts'
+import {
+  errorMessage,
+  api,
+  complain,
+  useLab,
+  type Mode,
+  type Scenario,
+  type Settings,
+} from './session.ts'
 export function Controls({ preview = false }: { preview?: boolean }) {
   const { info, launch, busy, connected, progress } = useLab()
   const { presets, settings } = info!
@@ -31,7 +40,7 @@ export function Controls({ preview = false }: { preview?: boolean }) {
             if (live) set({ yaml, scenario })
           })
           .catch((e) => {
-            if (live) set({ yaml, error: String(e) })
+            if (live) set({ yaml, error: errorMessage(e) })
           }),
       180,
     )
@@ -238,8 +247,9 @@ export function Preferences() {
             <input
               required
               type="number"
-              value={s[key]}
-              onChange={(e) => change({ [key]: +e.target.value })}
+              {...limits[key]}
+              value={Number.isNaN(s[key]) ? '' : s[key]}
+              onChange={(e) => change({ [key]: e.target.valueAsNumber })}
             />
           </label>
         ))}

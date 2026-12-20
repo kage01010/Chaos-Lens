@@ -1,7 +1,7 @@
 import { accessSync, constants, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { chromium, firefox, webkit } from 'playwright'
+import { type Browser, chromium, firefox, webkit } from 'playwright'
 import type { Inspection } from '../shared/diagnostics.ts'
 import { z } from 'zod'
 import { directory, file } from './paths.ts'
@@ -27,6 +27,33 @@ export function installed(b: typeof chromium) {
   const shell = b.name() === 'chromium' ? headlessShell(executable) : undefined
   return existsSync(shell ?? executable)
 }
+// Launch timeouts do not cover a stalled first tab. The caller owns the browser
+// and closes it in finally, including on a timeout or a desktop shutdown.
+export async function openProbePage(browser: Browser, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  const cleanup = new AbortController()
+  const limit = new Promise<never>((_, reject) => {
+    const timer = setTimeout(() => reject(Error('First tab timed out')), 10000)
+    cleanup.signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
+    signal?.addEventListener('abort', () => reject(Error('Browser probe cancelled')), {
+      once: true,
+      signal: cleanup.signal,
+    })
+  })
+  try {
+    return await Promise.race([browser.newPage(), limit])
+  } finally {
+    cleanup.abort()
+  }
+}
+export function installedRunner(root: string): string | null {
+  try {
+    const path = createRequire(join(root, 'package.json')).resolve('@playwright/test/package.json')
+    return z.string().parse(JSON.parse(readFileSync(path, 'utf8')).version)
+  } catch {
+    return null
+  }
+}
 export function inspectProject(value: unknown): Inspection {
   const root = directory(z.string().trim().min(1).max(1024).parse(value))
   const pkg = file(root, 'package.json', 'package')
@@ -44,13 +71,7 @@ export function inspectProject(value: unknown): Inspection {
       .map((f, i) => (existsSync(join(root, f)) ? ['pnpm', 'npm', 'yarn', 'bun'][i] : null))
       .find(Boolean) ??
     'Undetected'
-  let version: string | null = null
-  try {
-    const path = createRequire(pkg).resolve('@playwright/test/package.json')
-    version = z.string().parse(JSON.parse(readFileSync(path, 'utf8')).version)
-  } catch {
-    version = null
-  }
+  const version = installedRunner(root)
   const specs: string[] = [],
     configs: string[] = []
   let remaining = 1500

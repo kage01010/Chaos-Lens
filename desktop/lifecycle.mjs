@@ -6,7 +6,14 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-async function launch({ prefs = {}, lock = true, choice = 1, stall = false } = {}) {
+async function launch({
+  prefs = {},
+  lock = true,
+  choice = 1,
+  stall = false,
+  navigating = false,
+} = {}) {
+  const navigation = Promise.withResolvers()
   const errors = [],
     sent = []
   const timers = new Set()
@@ -16,14 +23,21 @@ async function launch({ prefs = {}, lock = true, choice = 1, stall = false } = {
     focused = 0,
     saved
   const app = Object.assign(new EventEmitter(), {
-    requestSingleInstanceLock: () => lock,
+    requestSingleInstanceLock: () => {
+      if (lock instanceof Error) throw lock
+      return lock
+    },
     whenReady: async () => {},
     getPath: () => '/isolated',
     quit: () => {
       quits++
     },
   })
-  const worker = Object.assign(new EventEmitter(), { connected: true, send: (m) => sent.push(m) })
+  const worker = Object.assign(new EventEmitter(), {
+    pid: 1234,
+    connected: true,
+    send: (m) => sent.push(m),
+  })
   const display = () => ({ workArea: { x: 0, y: 0, width: 1200, height: 800 } })
   class BrowserWindow extends EventEmitter {
     constructor(options) {
@@ -53,6 +67,7 @@ async function launch({ prefs = {}, lock = true, choice = 1, stall = false } = {
       if (stall) await new Promise(() => {})
     }
     async loadURL(url) {
+      if (navigating) await navigation.promise
       this.webContents.mainFrame.url = url
     }
   }
@@ -61,7 +76,15 @@ async function launch({ prefs = {}, lock = true, choice = 1, stall = false } = {
     BrowserWindow,
     screen: { getDisplayMatching: display, getPrimaryDisplay: display },
     Menu: { setApplicationMenu() {}, buildFromTemplate() {} },
-    dialog: { showErrorBox: (t) => errors.push(t), showMessageBoxSync: () => choice },
+    dialog: {
+      showErrorBox: (t) => errors.push(t),
+      showMessageBoxSync: (_win, options) => {
+        // With neither Cancel nor No, Electron falls back to button zero.
+        if (choice === 'escape') return options.cancelId ?? 0
+        if (choice === 'enter') return options.defaultId ?? 0
+        return choice
+      },
+    },
     ipcMain: { handle() {} },
   }
   const modules = {
@@ -99,6 +122,7 @@ async function launch({ prefs = {}, lock = true, choice = 1, stall = false } = {
     app,
     worker,
     errors,
+    navigation,
     sent,
     timers,
     forks,
@@ -199,3 +223,62 @@ test('unapproved service and renderer exits fail closed', async () => {
   r.win.webContents.emit('render-process-gone')
   assert.match(r.errors[0], /renderer stopped/)
 })
+
+test('a failed spawn with no child PID cannot hold the application open', async () => {
+  const l = await launch()
+  l.worker.pid = undefined
+  l.worker.connected = false
+  l.worker.emit('error', new Error('spawn EACCES'))
+  // A child which never spawned emits close without an exit event.
+  let blocked = false
+  l.app.emit('before-quit', {
+    preventDefault() {
+      blocked = true
+    },
+  })
+  l.worker.emit('close', -1)
+  assert.deepEqual(l.errors, ['Chaos Lens · CL-1012'])
+  assert.equal(l.counts().quits, 1)
+  assert.equal(blocked, false)
+  assert.equal(l.timers.size, 0)
+})
+test('closing during dashboard navigation cannot raise a startup error', async () => {
+  const l = await launch({ navigating: true })
+  l.worker.emit('message', { url: 'http://127.0.0.1:5678' })
+  l.app.emit('before-quit', { preventDefault() {} })
+  l.navigation.reject(new Error('ERR_ABORTED'))
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(l.errors, [])
+  assert.deepEqual(l.sent, ['stop'])
+  l.worker.emit('exit', 0)
+  assert.equal(l.counts().quits, 1)
+})
+test('an unexpected service exit fails closed without a duplicate shutdown dialog', async () => {
+  const l = await launch()
+  l.worker.emit('exit', 1)
+  assert.deepEqual(l.errors, ['Chaos Lens · CL-1012'])
+  assert.equal(l.counts().quits, 1)
+  l.app.emit('before-quit', {
+    preventDefault() {
+      assert.fail('exited service must not block shutdown')
+    },
+  })
+  l.win.webContents.emit('render-process-gone')
+  assert.deepEqual(l.errors, ['Chaos Lens · CL-1012'])
+})
+
+test('an exception obtaining the instance lock reports startup failure without opening a window', async () => {
+  const l = await launch({ lock: Error('private profile path') })
+  assert.equal(l.forks, 0)
+  assert.equal(l.win, undefined)
+  assert.deepEqual(l.errors, ['Chaos Lens · CL-1012 · instance lock'])
+  assert.equal(l.counts().quits, 1)
+  assert.equal(l.timers.size, 0)
+})
+for (const choice of ['escape', 'enter'])
+  test(choice + ' on the browser prompt continues without a download', async () => {
+    const l = await launch({ choice })
+    l.worker.emit('message', { missing: true })
+    assert.deepEqual(l.sent, ['skip'])
+    assert.equal([...l.timers][0].ms, 60000)
+  })

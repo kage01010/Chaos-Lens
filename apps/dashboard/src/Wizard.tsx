@@ -1,6 +1,5 @@
 import { preview, type Entry } from '../../../packages/shared/custom.ts'
 import { useEffect } from 'react'
-import { complain } from './session.ts'
 import { capabilities, browserNames } from '../../../packages/shared/compatibility.ts'
 import { useState } from 'react'
 import {
@@ -17,7 +16,7 @@ import {
   Cpu,
   Timer,
 } from 'lucide-react'
-import { api, useLab, go } from './session.ts'
+import { errorMessage, complain, api, useLab, go } from './session.ts'
 import { AvailabilityCheck } from './ProjectStatus.tsx'
 import type { Execution, Project, ProjectList } from '../../../packages/shared/projects.ts'
 import { profiles, type Profile, type Environment } from '../../../packages/shared/profiles.ts'
@@ -30,14 +29,15 @@ const icons = {
   cpu: Cpu,
   viewport: Monitor,
 }
+function defaultProfile(project?: Project): Profile {
+  return project && project.browser.name !== 'chromium' ? 'viewport' : 'latency'
+}
 export function Wizard({ data, initial }: { data: ProjectList; initial?: Project }) {
   const [env, setEnv] = useState<Environment | undefined>(initial?.environment)
   const [id, setId] = useState(initial?.id ?? data.active)
   const [error, setError] = useState('')
   const [review, confirm] = useState(false)
-  const [profile, choose] = useState<Profile>(
-    initial && initial.browser.name !== 'chromium' ? 'viewport' : 'latency',
-  )
+  const [profile, choose] = useState<Profile>(defaultProfile(initial))
   const [custom, pick] = useState('')
   const [entries, update] = useState<Entry[]>([])
   useEffect(() => {
@@ -52,10 +52,11 @@ export function Wizard({ data, initial }: { data: ProjectList; initial?: Project
   const [details, retain] = useState<boolean>()
   const [authorized, approve] = useState(false)
   const { busy, progress, connected } = useLab()
-  const changeProject = (id: string | null) => {
+  const changeProject = (id: string | null, environment = env) => {
+    const available = data.projects.filter((p) => !p.archived && p.environment === environment)
     setId(id)
     pick('')
-    choose('viewport')
+    choose(defaultProfile(available.find((p) => p.id === id) ?? available[0]))
     select('')
     limit(undefined)
     retain(undefined)
@@ -83,7 +84,7 @@ export function Wizard({ data, initial }: { data: ProjectList; initial?: Project
       await useLab.getState().poll()
       go('result/' + ids.join('/'))
     } catch (e) {
-      setError(String(e))
+      setError(errorMessage(e))
     } finally {
       useLab.setState({ busy: false })
     }
@@ -207,7 +208,7 @@ export function Wizard({ data, initial }: { data: ProjectList; initial?: Project
               aria-pressed={key === env}
               onClick={() => {
                 setEnv(key)
-                changeProject(data.active)
+                changeProject(data.active, key)
               }}
             >
               <Icon />
@@ -359,8 +360,8 @@ export function Wizard({ data, initial }: { data: ProjectList; initial?: Project
                     min={3000}
                     max={300000}
                     required
-                    value={timeout ?? project.timeout}
-                    onChange={(e) => limit(+e.target.value)}
+                    value={Number.isNaN(timeout) ? '' : (timeout ?? project.timeout)}
+                    onChange={(e) => limit(e.target.valueAsNumber)}
                   />
                 </label>
                 <label className="consent">

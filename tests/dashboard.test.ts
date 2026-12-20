@@ -34,7 +34,12 @@ test('dashboard drives a real experiment and displays its trace', async () => {
     const input = page.getByLabel('Scenario YAML')
     const yaml = await input.inputValue()
     await input.fill('bad: data')
-    await page.locator('.editor .ERROR').filter({ hasText: 'Error:' }).waitFor()
+    const invalid = page.locator('.editor .ERROR').filter({ hasText: 'validate' })
+    await invalid.waitFor()
+    expect(await invalid.innerText()).toMatch(
+      /CL-\d{4}.*validate.*name Invalid input.*fixture Invalid option/s,
+    )
+    expect(await invalid.innerText()).not.toContain('Error:')
     expect(await page.getByText('Run scenario').isDisabled()).toBe(true)
     await input.fill(yaml)
     await click('Run scenario')

@@ -1,4 +1,5 @@
-import { inspectProject, installed } from './inspect.ts'
+import { nodeProblem } from '../shared/runtime.ts'
+import { inspectProject, installed, openProbePage } from './inspect.ts'
 import { diagnostic, note, type Diagnostic } from '../shared/diagnostics.ts'
 import { accessSync, constants } from 'node:fs'
 import { dirname } from 'node:path'
@@ -10,7 +11,7 @@ import { browserNames } from '../shared/compatibility.ts'
 import { chromium, firefox, webkit } from 'playwright'
 import type { Store } from '../storage/index.ts'
 import { projectInput, projectSchema, type Project, type Availability } from '../shared/projects.ts'
-import { compatibleVersion, verifiedVersions } from '../shared/compatibility.ts'
+import { compatibleVersion, verifiedVersions, RunnerMismatch } from '../shared/compatibility.ts'
 
 import { directory, file } from './paths.ts'
 export function loopback(origin: string) {
@@ -65,16 +66,18 @@ export function resolveSuite(p: Project, id: string) {
   const spec = file(p.directory, suite.file, 'test suite')
   const require = createRequire(resolve(p.directory, 'package.json'))
   const expected = verifiedVersions.join(', ')
-  let cli: string, entry: string, version: string
+  let cli: string, entry: string, version: string, local: boolean
   try {
     const pkg = JSON.parse(readFileSync(require.resolve('@playwright/test/package.json'), 'utf8'))
     version = pkg.version
+    local = compatibleVersion(version).local
     entry = require.resolve('@playwright/test')
     cli = require.resolve('@playwright/test/cli')
-  } catch {
+  } catch (e) {
+    if (e instanceof RunnerMismatch) throw e
     throw Error('Install @playwright/test ' + expected + ' in the trusted project first.')
   }
-  if (!compatibleVersion(version).local && p.browser.name !== 'chromium')
+  if (!local && p.browser.name !== 'chromium')
     throw Error('Use @playwright/test 1.66.0 with Firefox or WebKit.')
   const fingerprint = createHash('sha256')
     .update(readFileSync(config))
@@ -83,21 +86,55 @@ export function resolveSuite(p: Project, id: string) {
     .digest('hex')
   return { config, spec, cli, entry, version, fingerprint }
 }
-export async function reachable(origin: string, signal?: AbortSignal) {
+export async function probeRoot(origin: string, signal?: AbortSignal) {
   const timeout = AbortSignal.timeout(3500)
   try {
-    const response = await fetch(origin, {
+    const url = new URL(origin)
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.pathname !== '/' ||
+      url.search ||
+      url.hash
+    )
+      return { ok: false, message: 'Use an HTTP or HTTPS origin only.' }
+    const response = await fetch(url, {
       redirect: 'manual',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
     await response.body?.cancel()
-    return response.ok
+    return {
+      ok: response.ok,
+      message:
+        'Root probe returned HTTP ' + response.status + '. Serve a 2xx document without redirects.',
+    }
   } catch {
-    return false
+    return {
+      ok: false,
+      message: timeout.aborted
+        ? 'Root probe exceeded 3.5 seconds. Wait for the server to start and retry.'
+        : 'The root probe failed. Check the approved origin and running server.',
+    }
   }
+}
+export async function reachable(origin: string, signal?: AbortSignal) {
+  return (await probeRoot(origin, signal)).ok
 }
 export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
   const checks: Diagnostic[] = []
+  const problem = nodeProblem(process.versions.node)
+  checks.push(
+    note(
+      1015,
+      problem ? 'Error' : 'Ready',
+      'node',
+      'Node ' + process.version,
+      problem ?? 'Runtime meets the package minimum.',
+      'Use Node 24.14.0 or newer on the 24.x line.',
+    ),
+  )
+  if (problem) return { status: 'INVALID', message: problem, checks }
   let deferred = false
   try {
     if (p) {
@@ -174,20 +211,39 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
     const engine = p?.browser.name ?? 'chromium'
     if (!deferred) {
       const type = { chromium, firefox, webkit }[engine]
+      const name = browserNames[engine]
+      const invalid = (title: string, explanation: string, action: string): Availability => {
+        checks.push(note(1003, 'Error', 'browser', title, explanation, action))
+        return { status: 'INVALID', message: title + '. ' + action, checks }
+      }
       if (!installed(type))
-        throw Error('Install the matching browser with pnpm exec playwright install ' + engine)
-      const b = await type.launch({ timeout: 6000 }).catch(() => {
-        throw Error(
-          browserNames[engine] + ' failed to launch. Check browser dependencies and permissions.',
+        return invalid(
+          name + ' executable missing',
+          'The matching browser was not found in the configured cache.',
+          'Run npx --offline playwright install ' +
+            engine +
+            (engine === 'chromium' ? ' --only-shell' : '') +
+            ' in the reviewed workspace.',
         )
-      })
+      let stage = 'launch'
       try {
-        const tab = await b.newPage()
-        await tab.close()
+        const b = await type.launch({ timeout: 6000 })
+        try {
+          stage = 'first tab creation'
+          const tab = await openProbePage(b)
+          stage = 'shutdown'
+          await tab.close()
+        } finally {
+          await b.close()
+        }
       } catch {
-        throw Error('Browser could not create a tab. Check the browser installation.')
-      } finally {
-        await b.close()
+        return invalid(
+          name + ' failed during ' + stage,
+          'The matching executable was found. No project test was run.',
+          'Check OS dependencies and run node scripts/browser-probe.mjs ' +
+            engine +
+            ' from Chaos Lens.',
+        )
       }
       checks.push(
         note(
@@ -218,7 +274,8 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
         checks,
       }
     }
-    if (await reachable(p.origin)) {
+    const probe = await probeRoot(p.origin)
+    if (probe.ok) {
       checks.push(
         note(
           1005,
@@ -237,14 +294,15 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
         }
       return { status: 'READY', message: 'The local origin responded.', checks }
     }
-    checks.push(diagnostic('origin'))
+    checks.push({ ...diagnostic('origin'), explanation: probe.message })
     return {
       status: 'UNAVAILABLE',
-      message: 'Start the development server. The root must return HTTP 2xx without a redirect.',
+      message: probe.message,
       checks,
     }
   } catch (error) {
     const issue = diagnostic(error)
+    if (error instanceof RunnerMismatch) issue.action = error.message
     checks.push(issue)
     return { status: 'INVALID', message: issue.title + '. ' + issue.action, checks }
   }

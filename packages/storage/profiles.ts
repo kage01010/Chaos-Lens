@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-import { customSchema, type Entry } from '../shared/custom.ts'
+import { parseProfile, customSchema, type Entry } from '../shared/custom.ts'
 export function profileStore(db: DatabaseSync) {
   function entry(row: Record<string, unknown>): Entry {
     const definition = customSchema.parse(JSON.parse(String(row.body)))
@@ -51,12 +51,7 @@ export function profileStore(db: DatabaseSync) {
     list: () => inventory().profiles,
     save(input: unknown, id?: string, previous?: Entry) {
       return guarded(() => {
-        const result = customSchema.safeParse(input)
-        if (!result.success)
-          throw Error(
-            'Invalid profile format, identifier or value. Check version 1 and the supported ranges.',
-          )
-        const definition = result.data
+        const definition = parseProfile(input)
         if (id !== undefined) {
           if (id !== definition.id) throw Error('Profile ID cannot change.')
           check(id, previous)

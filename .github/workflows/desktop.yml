@@ -8,7 +8,7 @@ concurrency:
 
 jobs:
   package:
-    name: Unsigned Windows x64 installer and packaged service
+    name: Unsigned Windows x64 installer, service and native window
     runs-on: windows-latest
     timeout-minutes: 30
     env:
@@ -23,8 +23,8 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          # Read the exact pnpm version from package.json. Leave Ubuntu uncached.
-          cache: ${{ runner.os != 'Linux' }}
+          # Keep native build jobs and npm verification out of each other's pnpm store.
+          cache: false
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm desktop:setup
@@ -41,5 +41,10 @@ jobs:
             throw 'Unexpected installer or packaged metadata'
           }
           Get-FileHash -Algorithm SHA256 -LiteralPath $installer.FullName | Select-Object Algorithm, Hash
+      - name: Verify desktop dependencies and packaged shell contents
+        run: node --test desktop/packaging.test.mjs
       - name: Exercise the packaged service in Node mode
         run: node desktop/smoke.mjs desktop/dist/build/win-unpacked/resources "desktop/dist/build/win-unpacked/Chaos Lens.exe"
+      - name: Check native Electron startup, packaged window, preferences and relaunch
+        timeout-minutes: 6
+        run: pnpm desktop:native

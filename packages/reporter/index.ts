@@ -1,4 +1,4 @@
-import { documentHtml, grid } from './document.ts'
+import { documentHtml, grid, cliInvocation } from './document.ts'
 import { outcome, recovery, matchingRuns, type Run, type Summary } from '../shared/model.ts'
 import { stringify } from '../scenarios/index.ts'
 
@@ -14,7 +14,7 @@ export function evidence(run: Summary, runs: Summary[]) {
 }
 export function report(r: Run, format: string, runs: Summary[] = [r]) {
   const reproducibility = evidence(r, runs)
-  const reproduce = 'pnpm chaos-lens replay ' + r.id
+  const reproduce = cliInvocation + ' replay ' + r.id
   const observedRecoveryMs = recovery(r)
   if (format === 'json')
     return JSON.stringify({ ...r, reproduce, reproducibility, observedRecoveryMs }, null, 2)
@@ -62,7 +62,9 @@ export function report(r: Run, format: string, runs: Summary[] = [r]) {
       'Reproduction',
       'In the original local store, run ' +
         reproduce +
-        '\nOr copy the configuration to replay.yaml and run pnpm chaos-lens run replay.yaml --mode ' +
+        '\nOr copy the configuration to replay.yaml and run ' +
+        cliInvocation +
+        ' run replay.yaml --mode ' +
         r.mode +
         (r.baseline ? ' --baseline' : ''),
     ],

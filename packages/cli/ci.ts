@@ -5,12 +5,15 @@ import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { start } from '../../samples/field-notes/server.mjs'
 import { projectManager } from '../engine/projects.ts'
-import { executeProject } from '../engine/registered.ts'
+import { executeProject, outcomeMessages } from '../engine/registered.ts'
 import { store } from '../storage/index.ts'
 import { compareProjects } from '../shared/project-comparison.ts'
 import type { ProjectRun } from '../shared/projects.ts'
 import { diagnostic } from '../shared/diagnostics.ts'
 import type { Command } from 'commander'
+
+// Only literal usage guidance can be copied into public CI logs.
+export class CiUsageError extends Error {}
 
 export function ciResult(runs: ProjectRun[], policy: string) {
   const pair = runs.length === 2 ? compareProjects(runs[0], runs[1]) : undefined
@@ -47,7 +50,9 @@ export function ciResult(runs: ProjectRun[], policy: string) {
     status,
     code,
     policy,
-    explanation: bad?.message ?? pair?.explanation ?? 'No complete comparison.',
+    explanation: bad
+      ? outcomeMessages[bad.outcome]
+      : (pair?.explanation ?? 'No complete comparison.'),
     runs: runs.map((r) => ({
       mode: r.mode,
       profile: r.profile,
@@ -64,6 +69,8 @@ export function ciResult(runs: ProjectRun[], policy: string) {
 export function ciCommand(cli: Command, signal: AbortSignal) {
   cli
     .command('ci')
+    // Commander normally echoes invalid arguments before the top-level catch.
+    .configureOutput({ writeErr: () => {} })
     .description('Run one isolated comparison and write summary-only artifacts')
     .option('--sample', 'start the bundled Field Notes app')
     .option('--directory <path>')
@@ -78,15 +85,19 @@ export function ciCommand(cli: Command, signal: AbortSignal) {
     .option('--policy <policy>', 'strict, assertions or report-only', 'strict')
     .action(async (o) => {
       if (!['strict', 'assertions', 'report-only'].includes(o.policy))
-        throw Error('Unknown CI policy.')
+        throw new CiUsageError('Unknown CI policy.')
       const root = mkdtempSync(join(tmpdir(), 'lens-ci-'))
       let db: ReturnType<typeof store> | undefined,
         app: Awaited<ReturnType<typeof start>> | undefined
-      let result
+      let result, detail: string | undefined
       try {
         db = store(root)
         if (o.sample && (o.directory || o.origin || o.suite))
-          throw Error('Choose the sample or an existing suite.')
+          throw new CiUsageError('Choose the sample or an existing suite.')
+        if (!o.sample && (!o.directory || !o.origin || !o.suite))
+          throw new CiUsageError('Specify --directory, --origin and --suite, or choose --sample.')
+        if (!o.sample && !o.trust)
+          throw new CiUsageError('Review the local code and confirm trust with --trust.')
         if (o.sample) app = await start(0)
         const ext = import.meta.url.endsWith('.ts') ? 'ts' : 'js'
         projectManager(db).add({
@@ -113,6 +124,7 @@ export function ciCommand(cli: Command, signal: AbortSignal) {
         result = ciResult(runs, o.policy)
       } catch (error) {
         const issue = diagnostic(error)
+        if (error instanceof CiUsageError) detail = error.message
         result = {
           ...ciResult([], o.policy),
           explanation: issue.code + ' · ' + issue.title + '. ' + issue.action,
@@ -145,7 +157,7 @@ export function ciCommand(cli: Command, signal: AbortSignal) {
       writeFileSync(join(o.output, 'results.json'), json + '\n')
       writeFileSync(join(o.output, 'summary.md'), markdown)
       if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown)
-      console.log(json)
+      console.log(detail ? JSON.stringify({ ...result, detail }) : json)
       process.exitCode = result.code
     })
 }

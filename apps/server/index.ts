@@ -1,4 +1,4 @@
-import { customSchema } from '../../packages/shared/custom.ts'
+import { customSchema, InvalidProfile } from '../../packages/shared/custom.ts'
 import { realpathSync } from 'node:fs'
 import { diagnostic } from '../../packages/shared/diagnostics.ts'
 import { inspectProject } from '../../packages/engine/inspect.ts'
@@ -45,7 +45,7 @@ export async function dashboard(
 ) {
   const root = fileURLToPath(new URL('../dashboard/dist', import.meta.url))
   if (!existsSync(root)) throw Error('Build the dashboard first with pnpm build')
-  const api = Fastify({ bodyLimit: 128 * 1024, forceCloseConnections: true })
+  const api = Fastify({ http2: false, bodyLimit: 128 * 1024, forceCloseConnections: true })
   let prefs = initialSettings
   let clock: { batch: string; start: number; timeout: number } | undefined
   let closing: Promise<void> | undefined
@@ -79,7 +79,7 @@ export async function dashboard(
       const issue = diagnostic(error)
       const operation = req.routeOptions.url?.replace('/api/', '').split('/')[0] ?? 'operation'
       const hint =
-        error instanceof Error && operation === 'validate'
+        error instanceof InvalidProfile || (error instanceof Error && operation === 'validate')
           ? error.message.slice(0, 200)
           : issue.action
       return reply.code(400).send({
@@ -136,7 +136,7 @@ export async function dashboard(
     const prior = z.strictObject({ definition: customSchema, archived: z.boolean() })
     api.put('/api/profiles/:id', (req) => {
       const { input, previous } = z
-        .strictObject({ input: customSchema, previous: prior })
+        .strictObject({ input: z.unknown(), previous: prior })
         .parse(req.body)
       return db.profiles.save(input, idOf(req), previous)
     })
@@ -305,7 +305,9 @@ export async function dashboard(
       return { ok: true }
     })
     api.get('/api/download/:id/:format', (req, reply) => {
-      const { id, format } = req.params as { id: string; format: string }
+      const { id, format } = z
+        .object({ id: z.uuid(), format: z.enum(['spec.ts', 'md', 'html', 'json']) })
+        .parse(req.params)
       const run = db.get(id)
       const body = format === 'spec.ts' ? regression(run) : report(run, format, db.list())
       return reply

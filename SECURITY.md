@@ -17,11 +17,13 @@ Keep follow-up discussion in the private channel. The maintainer can confirm the
 
 ## Supported versions
 
-Security fixes target the current development line. Older snapshots and unsigned desktop previews have no separate maintenance branch. Reports about older builds are welcome, especially when the behavior also occurs on `main`.
+The npm scope covers the engine, CLI, browser dashboard and CI integration. Native desktop code and installer tooling are separate and deferred. Security fixes target the current development line. Older snapshots and unsigned desktop previews have no separate maintenance branch. Reports about older builds are welcome, especially when the behavior also occurs on `main`.
 
 ## Local data and access
 
-This pre-release is for one trusted local user. The control server has no account or password. It binds to 127.0.0.1, checks host and origin, requires a custom header for writes and serves its own assets. Do not expose it through forwarding, proxies or public interfaces. Other local processes may access data or submit jobs.
+This pre-release is for one trusted local user. The dashboard and playground explicitly disable HTTP/2 and pin Fastify 5.12.10. The [upstream advisory](https://github.com/fastify/fastify/security/advisories/GHSA-7qrp-hgc9-5878) concerns HTTP/2 stream resets. Check your archive checksum and run `npm ls fastify --all` to identify an older installation. Include the archive hash or Git revision when reporting a problem with a local build.
+
+The dashboard is a loopback service. The control server has no account or password. It binds to 127.0.0.1, checks host and origin, requires a custom header for writes and serves its own assets. Do not expose it through forwarding, proxies or public interfaces. Other local processes may access data or submit jobs.
 
 ## Registered projects
 
@@ -39,8 +41,14 @@ The playground runner constructs destinations from a fixed fixture catalog and a
 
 Only enter synthetic values. The full validated scenario, target values, environment information, optional screenshot and trace remain in the configured SQLite file. The recorder omits request bodies, URL queries and raw console strings outside a fixed fixture message pattern. It records response status, mock delay and browser network errors. No project telemetry is sent. Reports embed field values. Exported regression files and minimization evidence contain workflow inputs. Reduction traces are independent local exports outside automatic database retention. Inspect them before sharing. Deletion and retention do not securely erase disk pages, backups or exported artifacts.
 
+## CI logs and artifacts
+
+Use `chaos-lens ci` for sanitized comparisons. Its summaries contain outcomes, counts, durations, profile, browser and runner versions, policy and fixed guidance. The CLI can print fixed usage hints in the terminal. Review summaries before sharing. Ordinary commands such as `doctor`, `projects` and `run` can reveal paths, versions or project metadata. Keep their output private.
+
+Keep secrets out of command arguments. A workflow can log the command before Chaos Lens starts. Shell tracing, package managers, crashes and trusted suite code can produce their own output. Set `GITHUB_STEP_SUMMARY` and `--output` only to trusted, dedicated destinations. Keep jobs isolated, use read-only access and avoid production secrets. Never upload raw logs or the whole workspace.
+
 ## Desktop, profiles and automation
 
-The native app loads local assets with renderer sandboxing and context isolation enabled. Node integration is disabled. The bridge exposes a directory picker to the main frame only. The local service and selected project run with the user's privileges. The unsigned build is for local evaluation. Respect OS trust warnings. No automatic updater or remote dashboard is included.
+The deferred native app is absent from the npm package. Its source loads local assets with renderer sandboxing and context isolation enabled. Node integration is disabled. The bridge exposes a directory picker to the main frame only. The local service and selected project run with the user's privileges. The unsigned build is for local evaluation. Respect OS trust warnings. No automatic updater or remote dashboard is included.
 
 Secondary browser interception is best effort for single-origin applications without redirects. Browser rules cannot secure untrusted code. Do not grant sensitive environment variables or repository write permissions to a test job. Run [manual workflows](docs/guides/ci.md) only on reviewed code. Inspect exported metadata before sharing. Profiles contain declarative values only. Treat names and descriptions as public. Browser cache downloads contact package or browser vendors explicitly during setup.

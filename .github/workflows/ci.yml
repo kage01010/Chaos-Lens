@@ -25,8 +25,8 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          # Read the exact pnpm version from package.json. Leave Ubuntu uncached.
-          cache: ${{ runner.os != 'Linux' }}
+          # Keep native build jobs and npm verification out of each other's pnpm store.
+          cache: false
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm schema --check
@@ -47,22 +47,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          node --test scripts/package-assets.test.mjs
           pnpm pack:local
+          mkdir -p dist/npm
+          (cd dist/package && npm pack --pack-destination ../npm)
           archive=$(node -p "'chaos-lens-' + require('./package.json').version + '.tgz'")
-          dest=$(mktemp -d)
-          cp "dist/$archive" "$dest/"
-          cd "$dest"
-          unset NODE_PATH
-          echo '{"private":true}' > package.json
-          npm install --no-audit --no-fund "./$archive"
-          npm ls --all
-          npx --offline chaos-lens --version
-          npx --offline chaos-lens init
-          test -s chaos-lens.json
-          npx --offline chaos-lens doctor
-          npx --offline chaos-lens ci --sample --profile offline --policy strict
-          test -s artifacts/results.json
-          test -s artifacts/summary.md
+          for package in "dist/$archive" "dist/npm/$archive"; do
+            dest=$(mktemp -d)
+            cp "$package" scripts/verify-installed.mjs "$dest/"
+            (
+              cd "$dest"
+              unset NODE_PATH
+              echo '{"private":true}' > package.json
+              npm install --no-audit --no-fund "./$archive"
+              npm ls --all
+              npx --offline chaos-lens --version
+              npx --offline chaos-lens --help
+              npx --offline chaos-lens init
+              test -s chaos-lens.json
+              npx --offline chaos-lens doctor
+              npx --offline chaos-lens ci --sample --profile offline --policy strict
+              test -s artifacts/results.json
+              test -s artifacts/summary.md
+              node verify-installed.mjs
+            )
+          done
       - run: pnpm exec playwright install --with-deps webkit
       - name: webkit launch, blank page, loopback, click, PNG and close
         run: node scripts/browser-probe.mjs webkit

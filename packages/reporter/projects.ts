@@ -1,4 +1,4 @@
-import { documentHtml, grid } from './document.ts'
+import { documentHtml, grid, cliInvocation } from './document.ts'
 import { preview } from '../shared/custom.ts'
 import type { Store } from '../storage/index.ts'
 import type { ProjectRun } from '../shared/projects.ts'
@@ -9,7 +9,8 @@ const limits =
   'Document load is a browser observation. A network reconnect does not establish application recovery. Timing includes setup and teardown. Assertion values, selectors, raw logs, paths and origins are omitted. This report cannot establish causation.'
 function reproduction(r: ProjectRun) {
   return (
-    'pnpm chaos-lens run --project ' +
+    cliInvocation +
+    ' run --project ' +
     r.project +
     ' --suite ' +
     r.suite +

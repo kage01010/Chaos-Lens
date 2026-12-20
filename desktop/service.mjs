@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { installed } from './runtime/chaos-lens/packages/engine/inspect.js'
+import { installed, openProbePage } from './runtime/chaos-lens/packages/engine/inspect.js'
 import { dashboard } from './runtime/chaos-lens/apps/server/index.js'
 import { config } from './runtime/chaos-lens/packages/engine/settings.js'
 import { store } from './runtime/chaos-lens/packages/storage/index.js'
@@ -36,7 +36,7 @@ async function probe() {
   if (!installed(chromium)) return false
   const browser = await chromium.launch({ timeout: 10000 })
   try {
-    await browser.newPage()
+    await openProbePage(browser, signal)
     return true
   } finally {
     await browser.close()

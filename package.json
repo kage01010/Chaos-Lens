@@ -2,6 +2,22 @@
   "name": "chaos-lens",
   "version": "0.3.1-rc.2",
   "private": true,
+  "description": "Compare trusted Playwright tests before and during browser disruptions with a local dashboard, CLI and CI reports.",
+  "keywords": [
+    "playwright",
+    "resilience",
+    "browser-testing",
+    "fault-injection",
+    "ci"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kage01010/Chaos-Lens.git"
+  },
+  "homepage": "https://github.com/kage01010/Chaos-Lens#readme",
+  "bugs": {
+    "url": "https://github.com/kage01010/Chaos-Lens/issues"
+  },
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -26,6 +42,7 @@
     "desktop:setup": "npm ci --prefix desktop --ignore-scripts && npm ci --prefix desktop/runtime --ignore-scripts && node desktop/node_modules/electron/install.js",
     "desktop:build": "pnpm build && node scripts/package.mjs && node desktop/build.mjs",
     "desktop:smoke": "node desktop/smoke.mjs",
+    "desktop:native": "node desktop/native-smoke.mjs",
     "demo": "node scripts/demo.mjs"
   },
   "devDependencies": {

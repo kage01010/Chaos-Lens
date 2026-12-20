@@ -1,7 +1,7 @@
 import { preview } from '../../../packages/shared/custom.ts'
 import { useState, useEffect } from 'react'
 import { Download, GitCompareArrows, Trash2, CheckCheck, Activity } from 'lucide-react'
-import { api, go, complain, time } from './session.ts'
+import { errorMessage, api, go, complain, time } from './session.ts'
 import { ResultBadge } from './ProjectStatus.tsx'
 import { Loading, LoadError } from './Status.tsx'
 import { Timeline } from './Timeline.tsx'
@@ -31,7 +31,7 @@ export function ProjectResult({ id, other }: { id: string; other: string }) {
         if (live) set({ data, records })
       })
       .catch((e) => {
-        if (live) fail(String(e))
+        if (live) fail(errorMessage(e))
       })
     return () => {
       live = false

@@ -27,12 +27,35 @@ export const customSchema = z
     value: z.int(),
     height: z.int().min(320).max(1600).optional(),
   })
-  .refine((c) => {
+  .superRefine((c, ctx) => {
     const f = fields[c.type]
-    return (
-      c.value >= f.min && c.value <= f.max && (c.type === 'viewport') === (c.height !== undefined)
-    )
-  }, 'Check the profile range and viewport height')
+    if (c.value < f.min || c.value > f.max)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['value'],
+        message: f.label + ' must be ' + f.min + '–' + f.max,
+      })
+    if ((c.type === 'viewport') !== (c.height !== undefined))
+      ctx.addIssue({ code: 'custom', path: ['height'], message: 'Use 320–1600 for viewport only' })
+  })
+export class InvalidProfile extends Error {}
+export function parseProfile(input: unknown) {
+  const result = customSchema.safeParse(input)
+  if (result.success) return result.data
+  const messages = result.error.issues.map((issue) => {
+    if (issue.code === 'unrecognized_keys')
+      return issue.keys.includes('version')
+        ? 'Replace version with format: 1'
+        : 'Remove unknown fields'
+    const key = issue.path.join('.') || 'profile'
+    if (key === 'format') return 'format: expected 1'
+    if (key === 'height') return 'height: use 320–1600 for viewport only'
+    if (key === 'id')
+      return 'id: use a unique lowercase ID of up to 48 characters, starting with a letter'
+    return key + ': ' + issue.message
+  })
+  throw new InvalidProfile('Invalid profile. ' + messages.join('. '))
+}
 export type Custom = z.infer<typeof customSchema>
 export interface Entry {
   definition: Custom

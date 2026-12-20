@@ -5,7 +5,7 @@ The per-user installation observations below apply to 0.3.0. The corrected 0.3.1
 The Windows x64 installer and portable ZIP are **unsigned local candidates**. Windows may warn or block execution. Do not bypass trust warnings. Use [the source route](setup.md) if your machine requires signed software. Earlier native observations belong to 0.3.0 only. No native installation, shortcut, launch or export pass is claimed for rc.2. See the [release gates](../audits/RELEASE-READINESS.md).
 
 1. Verify the supplied SHA-256 checksum. For the portable build, extract the **whole** ZIP into a normal user-readable directory. Keep the resources folder beside `Chaos Lens.exe`. For a trusted signed release use the assisted per-user installer.
-2. Start Chaos Lens. The isolated window serves local assets. The app checks the matching Playwright shell. With an empty browser cache it offers an installation or the option to continue without a browser. The latter permits inspection. Execution requires the browser. You can install it separately with `npx playwright@1.66.0 install chromium --only-shell`.
+2. Start Chaos Lens. The isolated window serves local assets. The app checks the matching Playwright shell. With an empty browser cache it offers an installation or the option to continue without a browser. Pressing Escape or accepting the default continues without downloading anything. You can inspect saved results without Chromium. Execution requires the browser. You can install it separately with `npx playwright@1.66.0 install chromium --only-shell`.
 3. Use Ctrl+O for Projects, Ctrl+N for a new experiment and Ctrl+, for preferences. **Browse folders** opens the native picker. Choose an export from a result to request a save location.
 4. Use **View → Open data folder** to locate settings, bounds and history. Back up the entire directory with the app closed before an upgrade or uninstall. The installer is configured to preserve user data. The portable app also uses per-user storage.
 
@@ -21,6 +21,18 @@ pnpm desktop:setup
 pnpm desktop:build
 pnpm desktop:smoke
 ```
+
+On Windows, run `node --test desktop/packaging.test.mjs` after building to check the actual app archive and build-tool resolution. The desktop lock scopes semver and minimatch overrides to the affected builder and universal packager consumers. Keep these aligned with the reviewed lockfiles and retest file filtering before changing them. The Windows packaging workflow checks both dependency resolution and the archived shell files.
+
+The two older build tools, @electron/asar 3.4.1 and rimraf 2.6.3, expect the callback API of glob 7. The desktop lock resolves those imports to a private adapter in `desktop/callback-glob`. It uses glob 14.0.9 from the existing runtime lock under the `modern-glob` alias and handles Windows separators. The npm override paths are relative to each consumer under node_modules. The `desktop/.npmrc` file enables `install-links` to install this local dependency as a copy. Use `npm ci --prefix desktop --ignore-scripts` after adapter changes and verify `npm ls --all --prefix desktop`. Recheck the consumer paths and remove the adapter when both tools support the current API. The desktop runtime has a separate lock and does not use the adapter.
+
+On a disposable Windows desktop with the matching browser installed, run `pnpm desktop:native` after building. The service smoke test runs a Field Notes comparison and reads its saved report after restart. The native test first asks the locked Electron runtime to open a local loading screen in an isolated profile. It then uses Playwright to exercise the unpacked executable with a fresh profile, check the preload bridge, change a preference, quit, verify both loopback listeners closed and check the preference after relaunch. This test uses local automation endpoints. Run it only on a trusted, isolated test machine.
+
+After the browser process starts, the service allows ten seconds for its first tab. A timeout closes the probe browser, reports CL-1003 and lets the dashboard start for inspection. Stopping the service or losing its parent cancels this wait. The packaged smoke test uses the real browser with a deliberately stalled first tab to exercise these paths. Doctor applies the same first-tab deadline.
+
+If the app reports CL-1012 while acquiring the instance lock, close any other instance and check that the application data directory is accessible to this user. A second launch with a functioning lock focuses the original window.
+
+An exit before the entry marker means the control did not record its first JavaScript milestone. Keep the exact exit code and stage. The code alone cannot identify the cause. Keep Windows protections and renderer sandboxing enabled. A successful service test cannot establish window readiness.
 
 The same command selects Windows NSIS, Linux AppImage or macOS DMG on the corresponding native host. Linux and macOS configurations have no verified artifacts here. Packaging tools or platform libraries may be required. To produce a portable ZIP on Windows, install 7-Zip with its command line on PATH. Start in the repository root with a new output filename and check the result before distributing it.
 

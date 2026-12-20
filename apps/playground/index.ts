@@ -12,7 +12,7 @@ export function random(seed: number) {
   }
 }
 export async function playground(port = 0, seed = 42) {
-  const app = Fastify({ bodyLimit: 1024 * 1024, forceCloseConnections: true })
+  const app = Fastify({ http2: false, bodyLimit: 1024 * 1024, forceCloseConnections: true })
   const asset = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8')
   const js = stripTypeScriptTypes(asset('fixture.ts'))
   const active = new Set<Condition>()

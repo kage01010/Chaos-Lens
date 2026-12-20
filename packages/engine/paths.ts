@@ -10,13 +10,16 @@ export function directory(path: string) {
   }
   throw Error('Choose an existing local project directory.')
 }
+export function insideProject(root: string, resolved: string) {
+  const rel = relative(root, resolved)
+  return rel !== '' && rel !== '..' && !isAbsolute(rel) && !rel.startsWith('..' + sep)
+}
 export function file(root: string, child: string, kind: string) {
   if (isAbsolute(child) || child.includes(':') || child.split(/[\\/]/).includes('..'))
     throw Error('Use a relative ' + kind + ' file inside the project.')
   try {
     const real = realpathSync(resolve(root, child))
-    const rel = relative(root, real)
-    if (!isAbsolute(rel) && !rel.startsWith('..' + sep) && statSync(real).isFile()) return real
+    if (insideProject(root, real) && statSync(real).isFile()) return real
   } catch {
     /* Missing or unreadable */
   }

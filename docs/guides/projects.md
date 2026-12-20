@@ -20,31 +20,31 @@ In **Browser, timeout & retention**, choose the initial viewport, per-run budget
 
 ## Command line
 
-Run these from the Chaos Lens workspace. Replace the directory, origin and filenames with your reviewed project. A path containing spaces must be quoted. `--trust` confirms that code review.
+Run these from the npm project where you installed Chaos Lens. Replace the directory, origin and filenames with your reviewed project. A path containing spaces must be quoted. `--trust` confirms that code review.
 
 ```sh
-pnpm chaos-lens projects add editor --name "Local Editor" --directory "../my-editor" --origin http://localhost:5173 --config playwright.config.ts --suite save=tests/save.spec.ts --trust
-pnpm chaos-lens projects list
-pnpm chaos-lens projects show editor
-pnpm chaos-lens suites list --project editor
-pnpm chaos-lens doctor --project editor
-pnpm chaos-lens run --project editor --suite save --baseline
-pnpm chaos-lens run --project editor --suite save --disrupted --profile upload
-pnpm chaos-lens run --project editor --suite save --compare --profile offline
-pnpm chaos-lens history --project editor
+npx --offline chaos-lens projects add editor --name "Local Editor" --directory "../my-editor" --origin http://localhost:5173 --config playwright.config.ts --suite save=tests/save.spec.ts --trust
+npx --offline chaos-lens projects list
+npx --offline chaos-lens projects show editor
+npx --offline chaos-lens suites list --project editor
+npx --offline chaos-lens doctor --project editor
+npx --offline chaos-lens run --project editor --suite save --baseline
+npx --offline chaos-lens run --project editor --suite save --disrupted --profile upload
+npx --offline chaos-lens run --project editor --suite save --compare --profile offline
+npx --offline chaos-lens history --project editor
 ```
 
 For multiple files use `--suite save=tests/save.spec.ts search=tests/search.spec.ts`. The first alias becomes the default. Each run selects one file. The following example replaces the full registration with a 60-second budget, 14-day retention and no request events. Supply every setting you want to keep.
 
 ```sh
-pnpm chaos-lens projects edit editor --name "Local Editor" --directory "../my-editor" --origin http://localhost:5173 --config playwright.config.ts --suite save=tests/save.spec.ts --timeout 60000 --retention 14 --no-details --trust
-pnpm chaos-lens projects validate editor
-pnpm chaos-lens projects select editor
-pnpm chaos-lens projects archive editor
-pnpm chaos-lens projects restore editor
+npx --offline chaos-lens projects edit editor --name "Local Editor" --directory "../my-editor" --origin http://localhost:5173 --config playwright.config.ts --suite save=tests/save.spec.ts --timeout 60000 --retention 14 --no-details --trust
+npx --offline chaos-lens projects validate editor
+npx --offline chaos-lens projects select editor
+npx --offline chaos-lens projects archive editor
+npx --offline chaos-lens projects restore editor
 ```
 
-New registrations become active. Archiving disables execution and keeps history. An edit, archive or restore creates a new revision. Earlier results remain in history, separate from the new settings. To delete a project and all its database results, archive it and use **Remove** in the dashboard, or explicitly run `pnpm chaos-lens projects remove editor --confirm`. The application directory is untouched.
+New registrations become active. Archiving disables execution and keeps history. An edit, archive or restore creates a new revision. Earlier results remain in history, separate from the new settings. To delete a project and all its database results, archive it and use **Remove** in the dashboard, or explicitly run `npx --offline chaos-lens projects remove editor --confirm`. The application directory is untouched.
 
 ## Supported Playwright contract
 
