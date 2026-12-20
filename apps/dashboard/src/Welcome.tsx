@@ -1,4 +1,4 @@
-import { started, sampleInfo } from './onboarding.ts'
+import { started, rememberSample } from './onboarding.ts'
 import { FlaskConical, FolderPlus, NotebookPen, ArrowRight, FolderOpen } from 'lucide-react'
 import { useState } from 'react'
 import type { Diagnostic, Inspection } from '../../../packages/shared/diagnostics.ts'
@@ -84,7 +84,7 @@ export function Welcome() {
                 'sample',
                 {},
               )
-              sampleInfo.write(JSON.stringify(sample))
+              rememberSample(sample)
               finish(sample.existing ? 'project/' + sample.existing : 'register//sample')
             } catch (e) {
               complain(e)
@@ -138,6 +138,8 @@ export function Inspect({
       const found = await api<Inspection>('inspect', directory)
       if (!input.isConnected || input.value !== directory) return
       set(found)
+      // Programmatic field assignments do not fire the form's change event.
+      if (found.name && (!field('name').value || !field('id').value)) onPick()
       if (!field('name').value)
         field('name').value = found.name.replace(/[^a-zA-Z0-9_. -]/g, ' ').trim()
       if (!field('id').value)

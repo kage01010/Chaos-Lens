@@ -360,8 +360,8 @@ export function Wizard({ data, initial }: { data: ProjectList; initial?: Project
                     min={3000}
                     max={300000}
                     required
-                    value={timeout ?? project.timeout}
-                    onChange={(e) => limit(+e.target.value)}
+                    value={Number.isNaN(timeout) ? '' : (timeout ?? project.timeout)}
+                    onChange={(e) => limit(e.target.valueAsNumber)}
                   />
                 </label>
                 <label className="consent">

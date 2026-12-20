@@ -21,4 +21,26 @@ function preference(area: 'localStorage' | 'sessionStorage', key: string) {
   }
 }
 export const started = preference('localStorage', 'lens-started')
-export const sampleInfo = preference('sessionStorage', 'lens-sample')
+const sampleInfo = preference('sessionStorage', 'lens-sample')
+
+export function rememberSample(value: unknown) {
+  sampleInfo.write(JSON.stringify(value))
+}
+export function cachedSample() {
+  try {
+    const sample = JSON.parse(sampleInfo.read() ?? 'null')
+    if (
+      typeof sample?.directory === 'string' &&
+      typeof sample.origin === 'string' &&
+      (sample.extension === 'ts' || sample.extension === 'js')
+    )
+      return {
+        directory: String(sample.directory),
+        origin: String(sample.origin),
+        extension: String(sample.extension),
+      }
+  } catch {
+    // A damaged entry must leave manual registration available.
+  }
+  return null
+}

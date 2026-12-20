@@ -159,3 +159,38 @@ test.each([
     expect(await selected.getAttribute('aria-pressed')).toBe('true')
   }),
 )
+
+test('inspection autofill revokes both consents before submission', () =>
+  visit(async (p, url) => {
+    await p.goto(url + '/#register//STAGING')
+    await p.locator('[name=directory]').fill('samples/field-notes')
+    const trust = p.locator('[name=trusted]'),
+      auth = p.locator('[name=authorized]')
+    await trust.check()
+    await auth.check()
+    await p.getByText('Inspect project', { exact: true }).click()
+    await p.locator('.detected').waitFor()
+    expect(await p.locator('[name=id]').inputValue()).toBe('field-notes')
+    expect(await trust.isChecked()).toBe(false)
+    expect(await auth.isChecked()).toBe(false)
+  }))
+test('wizard timeout can be rewritten from an empty draft', () =>
+  visit(async (p, url, db) => {
+    projectManager(db).add(notes())
+    await p.goto(url + '/#new/notes')
+    const timeout = p.getByLabel('Timeout per run')
+    await timeout.fill('')
+    expect(await timeout.inputValue()).toBe('')
+    expect(await timeout.evaluate((e) => e.matches(':invalid'))).toBe(true)
+    await timeout.fill('3000')
+    await p.getByRole('button', { name: 'Review experiment' }).click()
+    await p.getByText(/3 s per run/).waitFor()
+  }))
+test('a damaged sample cache does not prevent manual registration', () =>
+  visit(async (p, url) => {
+    await p.addInitScript(() => sessionStorage.setItem('lens-sample', '{'))
+    await p.goto(url + '/#register//sample')
+    await p.locator('.project-form').waitFor()
+    expect(await p.locator('[name=directory]').inputValue()).toBe('')
+    expect(await p.locator('[name=trusted]').isChecked()).toBe(false)
+  }))

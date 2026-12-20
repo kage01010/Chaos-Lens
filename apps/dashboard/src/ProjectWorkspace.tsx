@@ -1,4 +1,4 @@
-import { sampleInfo } from './onboarding.ts'
+import { cachedSample } from './onboarding.ts'
 import { browserNames, browserHints, engines } from '../../../packages/shared/compatibility.ts'
 import { Inspect, Checks } from './Welcome.tsx'
 import type { Availability } from '../../../packages/shared/projects.ts'
@@ -25,13 +25,7 @@ import { profiles } from '../../../packages/shared/profiles.ts'
 import type { Project, ProjectList, ProjectSummary } from '../../../packages/shared/projects.ts'
 
 function Registration({ project: p }: { project?: Project }) {
-  const sample = location.hash.endsWith('/sample')
-    ? (JSON.parse(sampleInfo.read() ?? 'null') as {
-        directory: string
-        origin: string
-        extension: string
-      } | null)
-    : null
+  const sample = location.hash.endsWith('/sample') ? cachedSample() : null
   const [report, show] = useState<Availability>()
   const [env, environment] = useState<Project['environment']>(
     p?.environment ?? (location.hash.endsWith('/STAGING') ? 'STAGING' : 'LOCAL'),
