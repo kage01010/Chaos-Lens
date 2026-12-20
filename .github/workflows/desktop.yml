@@ -41,6 +41,8 @@ jobs:
             throw 'Unexpected installer or packaged metadata'
           }
           Get-FileHash -Algorithm SHA256 -LiteralPath $installer.FullName | Select-Object Algorithm, Hash
+      - name: Verify desktop dependencies and packaged shell contents
+        run: node --test desktop/packaging.test.mjs
       - name: Exercise the packaged service in Node mode
         run: node desktop/smoke.mjs desktop/dist/build/win-unpacked/resources "desktop/dist/build/win-unpacked/Chaos Lens.exe"
       - name: Check native Electron startup, packaged window, preferences and relaunch

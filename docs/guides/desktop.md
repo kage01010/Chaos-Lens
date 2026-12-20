@@ -22,6 +22,8 @@ pnpm desktop:build
 pnpm desktop:smoke
 ```
 
+On Windows, run `node --test desktop/packaging.test.mjs` after building to check the actual app archive and build-tool resolution. The desktop lock scopes semver and minimatch overrides to the affected builder and universal packager consumers. Keep these aligned with the reviewed lockfiles and retest file filtering before changing them. The Windows packaging workflow checks both dependency resolution and the archived shell files.
+
 On a disposable Windows desktop with the matching browser installed, run `pnpm desktop:native` after building. The service smoke test runs a Field Notes comparison and reads its saved report after restart. The native test first asks the locked Electron runtime to open a local loading screen in an isolated profile. It then uses Playwright to exercise the unpacked executable with a fresh profile, check the preload bridge, change a preference, quit, verify both loopback listeners closed and check the preference after relaunch. This test uses local automation endpoints. Run it only on a trusted, isolated test machine.
 
 An exit before the entry marker means the control did not record its first JavaScript milestone. Keep the exact exit code and stage. The code alone cannot identify the cause. Keep Windows protections and renderer sandboxing enabled. A successful service test cannot establish window readiness.
