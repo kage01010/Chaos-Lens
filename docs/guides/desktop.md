@@ -22,6 +22,10 @@ pnpm desktop:build
 pnpm desktop:smoke
 ```
 
+On a disposable Windows desktop with the matching browser installed, run `pnpm desktop:native` after building. The service smoke test runs a Field Notes comparison and reads its saved report after restart. The native test first asks the locked Electron runtime to open a local loading screen in an isolated profile. It then uses Playwright to exercise the unpacked executable with a fresh profile, check the preload bridge, change a preference, quit, verify both loopback listeners closed and check the preference after relaunch. This test uses local automation endpoints. Run it only on a trusted, isolated test machine.
+
+An exit before the entry marker means the control did not record its first JavaScript milestone. Keep the exact exit code and stage. The code alone cannot identify the cause. Keep Windows protections and renderer sandboxing enabled. A successful service test cannot establish window readiness.
+
 The same command selects Windows NSIS, Linux AppImage or macOS DMG on the corresponding native host. Linux and macOS configurations have no verified artifacts here. Packaging tools or platform libraries may be required. To produce a portable ZIP on Windows, install 7-Zip with its command line on PATH. Start in the repository root with a new output filename and check the result before distributing it.
 
 ```powershell

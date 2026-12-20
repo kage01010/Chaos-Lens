@@ -14,34 +14,9 @@ Final artifact results and any stricter decision accompany the archives. Do not 
 ## Native Windows verification still required
 
 1. Use a disposable, standard-user Windows x64 VM with default protections. Snapshot it before testing. Never point at a real installation or data folder. The installer shares its application ID and previous-version detection with earlier releases. Changing destination alone cannot isolate an upgrade.
-2. Verify archive hashes, executable signatures and icon. With Node 24 and the prescribed managers run `pnpm setup:local`, `pnpm desktop:setup`, `pnpm desktop:build` and `pnpm desktop:smoke`. For an independent Electron check, put this in `desktop/ready.cjs` in a disposable checkout.
+2. Verify archive hashes, executable signatures and icon. With Node 24 and the prescribed managers run `pnpm setup:local`, `pnpm desktop:setup`, `pnpm desktop:build` and `pnpm desktop:smoke`. Run `pnpm desktop:native` for the independent Electron control and packaged window checks on this VM. The test uses a private temporary profile, records entry, lock, readiness, creation and load, and requires a clean control exit before exercising the packaged window. The parent enforces a deadline even if the control never reaches JavaScript.
 
-```js
-const { app, BrowserWindow } = require('electron')
-const fs = require('node:fs')
-const dir = fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'lens-qa-'))
-app.setPath('userData', dir)
-app.setPath('sessionData', dir)
-console.log('entry', app.requestSingleInstanceLock())
-const deadline = setTimeout(() => app.exit(2), 30000)
-app
-  .whenReady()
-  .then(async () => {
-    console.log('ready')
-    const win = new BrowserWindow({
-      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
-    })
-    console.log('created')
-    await win.loadFile(__dirname + '/loading.html')
-    console.log('loaded')
-    clearTimeout(deadline)
-    win.close()
-    app.quit()
-  })
-  .catch(() => app.exit(1))
-```
-
-3. From the root run `desktop\node_modules\.bin\electron.cmd desktop\ready.cjs`. Require all four messages and exit zero. Then set `$env:CHAOS_LENS_DIAGNOSTICS='1'` and launch the actual application in that VM. Use an external watchdog if the runtime never enters JavaScript. Capture stderr and stage names. Never bypass a trust warning. Verify Chromium detection for a clean profile, skip, no network, a failed cache location, an interrupted download, explicit retry and recovery. Require a successful tab before calling installation complete.
+3. Require both automated launches to pass. Then set `$env:CHAOS_LENS_DIAGNOSTICS='1'` and launch the actual application in that VM. Use an external watchdog if the runtime never enters JavaScript. Capture stderr and stage names. Never bypass a trust warning. Verify Chromium detection for a clean profile, skip, no network, a failed cache location, an interrupted download, explicit retry and recovery. Require a successful tab before calling installation complete.
 4. On separate snapshots test the full portable folder and assisted per-user installation. Check destination, app name, icon, version, Start menu and desktop shortcuts. Launch each way, launch twice, require one focused window, then close and relaunch. Test service failure, restart and monitor removal. Resize, reposition and check visible normal bounds under multiple DPI settings.
 5. Complete onboarding, change system, dark and light themes, register the independent sample, edit and archive a profile, and retain a passing pair and a cancellation. Check these values after restart. Save HTML, Markdown and JSON through native dialogs, reopen saved files offline and compare identifiers, timeline and verdicts. Cancel a dialog and induce a failed save to an unwritable test destination. Confirm useful feedback without deleting prior exports.
 6. Close idle, during execution, after cancellation and during failed browser startup. Check owned browser, helper and service processes, loopback listeners, temporary jobs and SQLite handles. Repeat after an upgrade from an earlier installed release with seeded history. Check path-dependent registrations and all preferences after migration.

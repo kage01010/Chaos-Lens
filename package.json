@@ -26,6 +26,7 @@
     "desktop:setup": "npm ci --prefix desktop --ignore-scripts && npm ci --prefix desktop/runtime --ignore-scripts && node desktop/node_modules/electron/install.js",
     "desktop:build": "pnpm build && node scripts/package.mjs && node desktop/build.mjs",
     "desktop:smoke": "node desktop/smoke.mjs",
+    "desktop:native": "node desktop/native-smoke.mjs",
     "demo": "node scripts/demo.mjs"
   },
   "devDependencies": {

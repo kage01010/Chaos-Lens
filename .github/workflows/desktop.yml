@@ -8,7 +8,7 @@ concurrency:
 
 jobs:
   package:
-    name: Unsigned Windows x64 installer and packaged service
+    name: Unsigned Windows x64 installer, service and native window
     runs-on: windows-latest
     timeout-minutes: 30
     env:
@@ -43,3 +43,6 @@ jobs:
           Get-FileHash -Algorithm SHA256 -LiteralPath $installer.FullName | Select-Object Algorithm, Hash
       - name: Exercise the packaged service in Node mode
         run: node desktop/smoke.mjs desktop/dist/build/win-unpacked/resources "desktop/dist/build/win-unpacked/Chaos Lens.exe"
+      - name: Check native Electron startup, packaged window, preferences and relaunch
+        timeout-minutes: 6
+        run: pnpm desktop:native
