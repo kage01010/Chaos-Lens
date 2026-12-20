@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { tmpdir } from 'node:os'
+import { mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import server from '../apps/server/package.json' with { type: 'json' }
 import playground from '../apps/playground/package.json' with { type: 'json' }
 import { rewriteAssets } from './package-assets.mjs'
@@ -14,6 +18,30 @@ test('both npm services pin the same patched Fastify 5 release', () => {
     minor > 12 || (minor === 12 && patch >= 10),
     'GHSA-7qrp-hgc9-5878 requires Fastify 5.12.10 or later',
   )
+})
+
+test('the installed verifier rejects a stale archive even if both services agree with it', (t) => {
+  const tmp = mkdtempDisposableSync(join(tmpdir(), 'lens-stale-'))
+  t.after(() => tmp.remove())
+  const modules = join(tmp.path, 'node_modules')
+  const pkg = join(modules, 'chaos-lens')
+  const fastify = join(modules, 'fastify')
+  mkdirSync(pkg, { recursive: true })
+  mkdirSync(fastify)
+  writeFileSync(
+    join(pkg, 'package.json'),
+    JSON.stringify({
+      name: 'chaos-lens',
+      license: 'Apache-2.0',
+      bin: { 'chaos-lens': 'never-run.js' },
+      dependencies: { fastify: '5.12.9' },
+    }),
+  )
+  writeFileSync(join(fastify, 'package.json'), JSON.stringify({ version: '5.12.9' }))
+  const verifier = fileURLToPath(new URL('./verify-installed.mjs', import.meta.url))
+  const result = spawnSync(process.execPath, [verifier], { cwd: tmp.path, encoding: 'utf8' })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /Expected the reviewed Fastify pin/)
 })
 
 test('a semantic fixture change or missing adapter asset stops packaging', () => {

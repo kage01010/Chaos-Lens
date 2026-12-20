@@ -21,7 +21,9 @@ The npm scope covers the engine, CLI, browser dashboard and CI integration. Nati
 
 ## Local data and access
 
-This pre-release is for one trusted local user. The control server has no account or password. It binds to 127.0.0.1, checks host and origin, requires a custom header for writes and serves its own assets. Do not expose it through forwarding, proxies or public interfaces. Other local processes may access data or submit jobs.
+This pre-release is for one trusted local user. The dashboard and playground explicitly disable HTTP/2 and pin Fastify 5.12.10. The [upstream advisory](https://github.com/fastify/fastify/security/advisories/GHSA-7qrp-hgc9-5878) concerns HTTP/2 stream resets. Check your archive checksum and run `npm ls fastify --all` to identify an older installation. Include the archive hash or Git revision when reporting a problem with a local build.
+
+The dashboard is a loopback service. The control server has no account or password. It binds to 127.0.0.1, checks host and origin, requires a custom header for writes and serves its own assets. Do not expose it through forwarding, proxies or public interfaces. Other local processes may access data or submit jobs.
 
 ## Registered projects
 

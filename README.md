@@ -16,11 +16,12 @@ Install with **npm** in a new directory. Use Node.js 24.x from 24.14.0. The test
 
 ### Local npm archive
 
-Copy the verified `chaos-lens-0.3.1-rc.2.tgz` into the directory and check its SHA-256 against the release handoff. This build is for local evaluation. Registry availability has not been confirmed.
+Use this candidate only for local evaluation. Multiple builds share the filename `chaos-lens-0.3.1-rc.2.tgz`. Check the SHA-256 against the handoff for the exact revision before installing. The current candidate requires Fastify 5.12.10. Avoid earlier archives that pin 5.12.9. Registry availability remains unconfirmed.
 
 ```sh
 npm init -y
 npm install --save-exact ./chaos-lens-0.3.1-rc.2.tgz
+npm ls fastify --all
 npx --offline playwright install chromium --only-shell
 npx --offline chaos-lens doctor
 npx --offline chaos-lens dashboard --port 0
@@ -56,6 +57,8 @@ npx --offline chaos-lens run --project editor --suite save --compare --profile o
 - **Track** [trends](docs/guides/trends.md) across runs. The CLI and dashboard share a local engine and SQLite store. [Architecture](ARCHITECTURE.md)
 
 ## Browser support
+
+These results describe earlier local RC runs. Recheck the matrix with the patched dependency before promoting the candidate.
 
 | Browser  | Verified locally on Windows x64                                         |
 | -------- | ----------------------------------------------------------------------- |

@@ -6,6 +6,7 @@ Evaluate the engine, CLI, installed browser dashboard, CI policies, registered s
 
 - Require a clean source build, type, lint, format and schema checks, the complete test suite, independent positive and negative controls and the [supported browser matrix](../guides/compatibility-matrix.md).
 - Install the exact archive outside the checkout. Check the CLI, dashboard, privacy, reports, notices, dependency graph and publish dry run. Build without the desktop tree as an isolation check.
+- Confirm the downloaded Fastify archive matches the frozen lock integrity. Resolve it from both services in the checkout and clean npm install. Check the consumer lock and run the checkout’s `scripts/verify-installed.mjs` with Node from the consumer directory after the strict offline sample. Rehearse the Windows junction escape with a physical link. A skipped junction case leaves that check open.
 - Review each reported code scanning alert against the release revision and check current runtime and build advisories separately. Record inaccessible evidence as unknown. Verify publication rights and the final versioned archive before distribution.
 
 The candidate handoff records pass and hold decisions. Hosted runs, Linux and macOS need their own evidence. Experimental Firefox is excluded. The desktop procedures below apply only to future native distribution.

@@ -8,6 +8,7 @@ The working version remains `0.3.1-rc.2`. This line targets a first public npm r
 - Keep CI arguments and arbitrary error messages out of CI diagnostics and summaries. Preserve fixed usage hints, separate exit policies and conservative comparison outcomes.
 - Validate report download names, formats and IDs. Check stored test completion before accepting a pass. Preserve trust resets when targets change and restrict dashboard content.
 - Explain invalid profiles, mismatched runner versions, failed root probes, missing browsers and first-tab failures. Check the Node minimum before loading SQLite.
+- Pin Fastify 5.12.10 for both loopback services, explicitly disable HTTP/2 and reject stale Fastify versions during installed-package verification. [Upstream advisory](https://github.com/fastify/fastify/security/advisories/GHSA-7qrp-hgc9-5878)
 - Retain schema 4 and the exact Playwright Test allowlist. Native desktop distribution, the Windows installer and Firefox qualification are deferred.
 
 ## v0.3.0 · Unpublished candidate

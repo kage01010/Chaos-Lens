@@ -2,6 +2,8 @@
 
 Windows x64, build 26300.10251, Node 24.24.0. VERIFIED means a local test produced the observation. UNSUPPORTED means deliberately excluded by the adapter. FAILED is an observed failure. ENVIRONMENT BLOCKED identifies a demonstrated host barrier. NOT TESTED means there is no result to rely on.
 
+These measurements predate the Fastify 5.12.10 pin. The release review tracks verification of each new archive separately.
+
 ## npm release scope
 
 Use Node 24.x from 24.14.0. Windows x64 with Node 24.24.0 is the measured environment. [Exact runner versions and browser builds](compatibility.md) apply to registered projects. Chromium covers ten playground scenarios and six registered disruptions. WebKit covers registered comparisons only. The browser dashboard runs from the local CLI without a native desktop host. Firefox is excluded from stable support. Its historical probe results below are retained for diagnosis.

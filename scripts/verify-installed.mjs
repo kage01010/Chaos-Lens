@@ -17,6 +17,11 @@ assert.equal(manifest.license, 'Apache-2.0')
 assert.equal(manifest.private, undefined)
 assert.equal(manifest.scripts, undefined)
 assert.equal(manifest.devDependencies, undefined)
+// A previous RC archive can have the same filename and a matching, vulnerable runtime.
+const pin = manifest.dependencies.fastify
+assert.match(pin, /^5\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+const [, minor, patch] = pin.split('.').map(Number)
+assert.ok(minor > 12 || (minor === 12 && patch >= 10), 'Expected the reviewed Fastify pin or later')
 for (const service of ['server', 'playground']) {
   const fromService = createRequire(resolve(pkg, 'apps', service, 'index.js'))
   assert.equal(fromService('fastify/package.json').version, manifest.dependencies.fastify)

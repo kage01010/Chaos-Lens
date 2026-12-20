@@ -1,6 +1,6 @@
 # CI integration
 
-Use an isolated, trusted job with Node 24.x and the reviewed npm project lockfile. Generate that lockfile during [setup](setup.md). If the lock references a tarball, provide the exact same file. Provision browser dependencies on the runner. No desktop setup is needed.
+Use an isolated, trusted job with Node 24.x and the reviewed npm project lockfile. Generate that lockfile during [setup](setup.md). If the lock references a tarball, provide the exact same file. Check its integrity against the reviewed archive before running the job. Several candidate builds share a version and filename. Provision browser dependencies on the runner. No desktop setup is needed.
 
 ```sh
 npm ci
@@ -31,7 +31,7 @@ The JSON status describes the evidence regardless of the selected exit policy. O
 
 ## Manual GitHub Actions
 
-All workflows require manual dispatch from a trusted revision. A push or pull request starts no jobs. Check included minutes and spending limits before starting a run.
+The workflows in this source tree require manual dispatch from a trusted revision. GitHub can run separately configured security checks. Check included minutes and spending limits before starting a run.
 
 - [Verify Chaos Lens](../../.github/workflows/ci.yml) checks source, Chromium, a separately installed CLI tarball and WebKit on Ubuntu, Windows and both macOS runner labels. Ubuntu skips dependency cache restoration.
 - [Experimental Firefox](../../.github/workflows/firefox.yml) runs the independent probe on those same platforms. A failed probe fails that job and prevents the integrated test.
