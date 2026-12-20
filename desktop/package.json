@@ -18,6 +18,12 @@
     },
     "@electron/universal": {
       "minimatch@^9.0.3": "11.0.13"
+    },
+    "@electron/asar@3.4.1": {
+      "glob": "file:../../../callback-glob"
+    },
+    "rimraf@2.6.3": {
+      "glob": "file:../../callback-glob"
     }
   }
 }
