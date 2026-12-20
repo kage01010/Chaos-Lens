@@ -120,7 +120,7 @@ test('native assertion failure and baseline classification never store raw devel
   try {
     const secret = 'private-text-934'
     l.custom(
-      `test('${secret}',async({page})=>{await page.goto('/#${secret}');console.log('${secret}');await page.evaluate(()=>console.error('${secret}'));expect('actual-${secret}').toBe('sensitive')})`,
+      `test('${secret}',async({page})=>{await page.goto('/#${secret}');await page.getByLabel('Observations').fill('typed-sentinel');await page.evaluate(()=>document.cookie='private=cookie-sentinel');console.log('${secret}');await page.evaluate(()=>console.error('${secret}'));expect('actual-${secret}').toBe('sensitive')})`,
     )
     const runs = await l.run('compare', 'cpu')
     expect(runs.map((r) => r.outcome)).toEqual(['BASELINE_FAILED', 'ASSERTION_FAILED'])
@@ -133,6 +133,10 @@ test('native assertion failure and baseline classification never store raw devel
       const report = projectReport(l.db, runs[1].id, format, runs[0].id)
       expect(report).toContain('INCONCLUSIVE')
       expect(report).not.toContain(secret)
+      expect(report).not.toMatch(
+        /typed-sentinel|cookie-sentinel|case\.spec|playwright\.config|127\.0\.0\.1/,
+      )
+      expect(report).not.toContain(new URL(l.app.origin).port + '/')
       expect(report).not.toContain(l.app.origin)
     }
     expect(JSON.stringify(runs)).not.toContain(secret)

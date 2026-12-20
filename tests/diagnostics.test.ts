@@ -135,6 +135,9 @@ test('registration, doctor and readiness disclose installed and accepted runner 
     const doctor = cli(dir, 'doctor', '--project', 'notes', '--json')
     expect(doctor.status).toBe(2)
     expect(preview.status).toBe('INVALID')
+    expect(JSON.parse(doctor.stdout).checks).toContainEqual(
+      expect.objectContaining({ field: 'node', level: 'Ready' }),
+    )
     for (const message of [
       add.stderr,
       JSON.parse(doctor.stdout).message,
