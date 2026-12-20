@@ -1,5 +1,5 @@
-import { browserHelp } from '../shared/compatibility.ts'
-import { inspectProject } from '../engine/inspect.ts'
+import { browserHelp, runnerWarning } from '../shared/compatibility.ts'
+import { inspectProject, installedRunner } from '../engine/inspect.ts'
 import type { Command } from 'commander'
 import type { Store } from '../storage/index.ts'
 import { diagnose, projectManager } from '../engine/projects.ts'
@@ -90,7 +90,10 @@ export function projectCommands(cli: Command, db: () => Store, json: () => boole
           trusted: o.trust,
           authorized: o.authorized,
         }
-        display(action === 'add' ? manager().add(input) : manager().edit(id, input))
+        const project = action === 'add' ? manager().add(input) : manager().edit(id, input)
+        const warning = runnerWarning(installedRunner(project.directory))
+        if (warning) console.error('CL-1002 · ' + warning)
+        display(project)
       })
   }
   for (const name of ['show', 'select', 'archive', 'restore', 'validate'] as const)

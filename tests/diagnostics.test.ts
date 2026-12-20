@@ -1,6 +1,9 @@
+import { projectManager } from '../packages/engine/projects.ts'
+import { store } from '../packages/storage/index.ts'
+import { notes } from './project-helper.ts'
 import { test, expect } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { diagnostic, errorDetail } from '../packages/shared/diagnostics.ts'
@@ -100,4 +103,48 @@ test('diagnostic detail is one bounded line without a filesystem path or parser 
   expect(
     errorDetail(Object.assign(Error("ENOENT: missing, open 'private'"), { path: 'private' })),
   ).toBe('ENOENT: missing')
+})
+test('registration, doctor and readiness disclose installed and accepted runner versions without importing code', async () => {
+  const dir = scratch()
+  const pkg = join(dir, 'node_modules', '@playwright', 'test')
+  const db = store(join(dir, '.chaos-lens'))
+  try {
+    mkdirSync(pkg, { recursive: true })
+    writeFileSync(join(pkg, 'package.json'), JSON.stringify({ version: '1.66.1' }))
+    for (const f of ['index.js', 'cli.js'])
+      writeFileSync(join(pkg, f), 'throw Error("never import")')
+    for (const f of ['playwright.config.ts', 'save.spec.ts', 'package.json'])
+      writeFileSync(join(dir, f), '{}')
+    const input = { ...notes(), directory: dir, suites: [{ id: 'save', file: 'save.spec.ts' }] }
+    const preview = await projectManager(db).preview(input)
+    const add = cli(
+      dir,
+      'projects',
+      'add',
+      'notes',
+      '--directory',
+      dir,
+      '--origin',
+      input.origin,
+      '--suite',
+      'save=save.spec.ts',
+      '--trust',
+    )
+    expect(add.status).toBe(0)
+    const doctor = cli(dir, 'doctor', '--project', 'notes', '--json')
+    expect(doctor.status).toBe(2)
+    expect(preview.status).toBe('INVALID')
+    for (const message of [
+      add.stderr,
+      JSON.parse(doctor.stdout).message,
+      preview.checks.find((x) => x.code === 'CL-1002')?.action,
+    ]) {
+      expect
+        .soft(message)
+        .toMatch(/1\.66\.1.*1\.64\.1, 1\.65\.2, 1\.66\.0.*npm i -D @playwright\/test@1\.66\.0/)
+    }
+  } finally {
+    db.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

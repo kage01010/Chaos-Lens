@@ -10,7 +10,7 @@ import { browserNames } from '../shared/compatibility.ts'
 import { chromium, firefox, webkit } from 'playwright'
 import type { Store } from '../storage/index.ts'
 import { projectInput, projectSchema, type Project, type Availability } from '../shared/projects.ts'
-import { compatibleVersion, verifiedVersions } from '../shared/compatibility.ts'
+import { compatibleVersion, verifiedVersions, RunnerMismatch } from '../shared/compatibility.ts'
 
 import { directory, file } from './paths.ts'
 export function loopback(origin: string) {
@@ -65,16 +65,18 @@ export function resolveSuite(p: Project, id: string) {
   const spec = file(p.directory, suite.file, 'test suite')
   const require = createRequire(resolve(p.directory, 'package.json'))
   const expected = verifiedVersions.join(', ')
-  let cli: string, entry: string, version: string
+  let cli: string, entry: string, version: string, local: boolean
   try {
     const pkg = JSON.parse(readFileSync(require.resolve('@playwright/test/package.json'), 'utf8'))
     version = pkg.version
+    local = compatibleVersion(version).local
     entry = require.resolve('@playwright/test')
     cli = require.resolve('@playwright/test/cli')
-  } catch {
+  } catch (e) {
+    if (e instanceof RunnerMismatch) throw e
     throw Error('Install @playwright/test ' + expected + ' in the trusted project first.')
   }
-  if (!compatibleVersion(version).local && p.browser.name !== 'chromium')
+  if (!local && p.browser.name !== 'chromium')
     throw Error('Use @playwright/test 1.66.0 with Firefox or WebKit.')
   const fingerprint = createHash('sha256')
     .update(readFileSync(config))
@@ -245,6 +247,7 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
     }
   } catch (error) {
     const issue = diagnostic(error)
+    if (error instanceof RunnerMismatch) issue.action = error.message
     checks.push(issue)
     return { status: 'INVALID', message: issue.title + '. ' + issue.action, checks }
   }

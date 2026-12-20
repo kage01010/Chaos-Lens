@@ -27,6 +27,14 @@ export function installed(b: typeof chromium) {
   const shell = b.name() === 'chromium' ? headlessShell(executable) : undefined
   return existsSync(shell ?? executable)
 }
+export function installedRunner(root: string): string | null {
+  try {
+    const path = createRequire(join(root, 'package.json')).resolve('@playwright/test/package.json')
+    return z.string().parse(JSON.parse(readFileSync(path, 'utf8')).version)
+  } catch {
+    return null
+  }
+}
 export function inspectProject(value: unknown): Inspection {
   const root = directory(z.string().trim().min(1).max(1024).parse(value))
   const pkg = file(root, 'package.json', 'package')
@@ -44,13 +52,7 @@ export function inspectProject(value: unknown): Inspection {
       .map((f, i) => (existsSync(join(root, f)) ? ['pnpm', 'npm', 'yarn', 'bun'][i] : null))
       .find(Boolean) ??
     'Undetected'
-  let version: string | null = null
-  try {
-    const path = createRequire(pkg).resolve('@playwright/test/package.json')
-    version = z.string().parse(JSON.parse(readFileSync(path, 'utf8')).version)
-  } catch {
-    version = null
-  }
+  const version = installedRunner(root)
   const specs: string[] = [],
     configs: string[] = []
   let remaining = 1500
