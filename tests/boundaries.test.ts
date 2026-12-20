@@ -59,6 +59,14 @@ test('only supported downloads reach the attachment header', async () => {
       expect(res.headers.has('content-disposition')).toBe(false)
       expect(res.headers.has('x-injected')).toBe(false)
     }
+    for (const format of ['html', 'md', 'spec.ts']) {
+      const res = await fetch(base + format)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('content-disposition')).toBe(
+        'attachment; filename="' + run.id + '.' + format + '"',
+      )
+      expect(await res.text()).toContain(run.id)
+    }
     const json = await fetch(base + 'json')
     expect(json.status).toBe(200)
     expect(json.headers.get('content-disposition')).toBe(

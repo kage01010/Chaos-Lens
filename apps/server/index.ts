@@ -305,7 +305,9 @@ export async function dashboard(
       return { ok: true }
     })
     api.get('/api/download/:id/:format', (req, reply) => {
-      const { id, format } = req.params as { id: string; format: string }
+      const { id, format } = z
+        .object({ id: z.uuid(), format: z.enum(['spec.ts', 'md', 'html', 'json']) })
+        .parse(req.params)
       const run = db.get(id)
       const body = format === 'spec.ts' ? regression(run) : report(run, format, db.list())
       return reply
