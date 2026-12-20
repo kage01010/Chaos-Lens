@@ -365,3 +365,67 @@ test('a deliberate failing document identifies the navigation without revealing 
     await l.close()
   }
 })
+
+test('a file containing only a statically skipped test stays inconclusive', async () => {
+  const l = await lab()
+  try {
+    l.custom("test.skip('skip',async({page})=>{await page.goto('/');expect(1).toBe(1)})")
+    const [r] = await l.run('baseline')
+    expect(r.outcome).toBe('INCONCLUSIVE')
+    expect(r.checks).toHaveLength(0)
+  } finally {
+    await l.close()
+  }
+})
+
+test('independent server receives only the two real saves across a baseline and outage', async () => {
+  const l = await lab()
+  const writes: string[] = []
+  const html = readFileSync('samples/field-notes/index.html', 'utf8')
+  const app = createServer((req, res) => {
+    if (req.url === '/notes' && req.method === 'POST') {
+      let body = ''
+      req.on('data', (chunk) => {
+        body += chunk
+      })
+      req.on('end', () => {
+        writes.push(body)
+        res.writeHead(204)
+        res.end()
+      })
+    } else if (req.url === '/') {
+      res.setHeader('Content-Type', 'text/html')
+      res.end(html)
+    } else {
+      res.writeHead(404)
+      res.end()
+    }
+  })
+  app.listen(0, '127.0.0.1')
+  await once(app, 'listening')
+  try {
+    const address = app.address()
+    if (!address || typeof address === 'string') throw Error('Missing port')
+    const origin = 'http://127.0.0.1:' + address.port
+    l.manager.edit('notes', notes(origin))
+    for (const mode of ['baseline', 'disrupted']) {
+      const [run] = await l.run(mode, 'offline')
+      expect(run.outcome, run.message).toBe('PASSED')
+      expect(writes).toHaveLength(mode === 'baseline' ? 1 : 2)
+      expect(JSON.parse(writes.at(-1)!)).toEqual({
+        site: 'Marsh',
+        text: 'Three swifts above the east bank.',
+      })
+      expect(run.checks).toHaveLength(mode === 'baseline' ? 5 : 7)
+      if (mode === 'disrupted') {
+        expect(run.reconnected && run.restored).toBe(true)
+        expect(run.recoveryMs).toBeTypeOf('number')
+      }
+      expect(JSON.stringify(l.db.projects.run(run.id))).not.toContain('Three swifts')
+    }
+  } finally {
+    app.close()
+    app.closeAllConnections()
+    await l.close()
+  }
+}, 60000)
