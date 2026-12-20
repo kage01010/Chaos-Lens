@@ -38,6 +38,7 @@ export type Notice = {
     | 'complete'
     | 'test'
     | 'navigation'
+  status?: number
   issue?: Outcome
   key?: string
   browser?: string

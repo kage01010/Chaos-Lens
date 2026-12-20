@@ -311,3 +311,57 @@ test('Field Notes rejects Saved and session storage without a write acknowledgem
     await l.close()
   }
 })
+test.each([
+  [
+    'swallowed mismatch',
+    'try {expect(1).toBe(2)}catch{};await expect(page).toHaveTitle("Field Notes")',
+    'INCONCLUSIVE',
+  ],
+  [
+    'expected failure',
+    'test.fail();await expect(page).toHaveTitle("Wrong",{timeout:300})',
+    'INCONCLUSIVE',
+  ],
+  [
+    'soft mismatch',
+    'expect.soft(1).toBe(2);await expect(page).toHaveTitle("Field Notes")',
+    'BASELINE_FAILED',
+  ],
+  [
+    'retried assertion',
+    'let n=0;await expect(()=>expect(++n).toBe(2)).toPass({timeout:2500})',
+    'INCONCLUSIVE',
+  ],
+  ['skipped', 'test.skip()', 'INCONCLUSIVE'],
+  ['honest pass', 'await expect(page).toHaveTitle("Field Notes")', 'PASSED'],
+  ['honest failure', 'expect(await page.title()).toBe("Wrong")', 'BASELINE_FAILED'],
+] as const)('native verdict for %s', async (_, body, outcome) => {
+  const l = await lab()
+  try {
+    l.custom("test('case',async({page})=>{await page.goto('/');" + body + '})')
+    const [r] = await l.run('baseline')
+    expect(r.outcome, JSON.stringify(r.events)).toBe(outcome)
+    expect(r.tests).toBe(1)
+    expect(l.db.projects.run(r.id).outcome).toBe(outcome)
+    if (outcome === 'PASSED') expect(r.checks.map((c) => c.pass)).toEqual([true])
+    if (outcome === 'BASELINE_FAILED') expect(r.checks.some((c) => !c.pass)).toBe(true)
+  } finally {
+    await l.close()
+  }
+})
+test('a deliberate failing document identifies the navigation without revealing the path', async () => {
+  const l = await lab()
+  try {
+    l.custom(
+      "test('expected 404',async({page})=>{await page.goto('/');const r=await page.goto('/private-route');expect(r.status()).toBe(404)})",
+    )
+    const [r] = await l.run('baseline')
+    expect(r.checks.map((c) => c.pass)).toEqual([true])
+    expect(r.outcome).toBe('ENVIRONMENT_UNAVAILABLE')
+    expect(r.message).toMatch(/navigation 2.*HTTP 404/)
+    for (const f of ['md', 'html', 'json'])
+      expect(projectReport(l.db, r.id, f)).not.toMatch(/private-route|case\.spec|127\.0\.0\.1/)
+  } finally {
+    await l.close()
+  }
+})

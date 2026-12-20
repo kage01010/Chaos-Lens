@@ -28,7 +28,7 @@ Use a loopback development origin and one built-in profile. `--timeout` applies 
 | Passing baseline, disrupted mismatch                             | 1      | 1          | 0           |
 | Inconclusive with a recorded mismatch, including failed baseline | 3      | 1          | 0           |
 | Other inconclusive                                               | 3      | 0          | 0           |
-| Infrastructure or usage error                                    | 2      | 2          | 2           |
+| Infrastructure or usage error (including a missing browser)      | 2      | 2          | 2           |
 | Cancellation                                                     | 130    | 130        | 130         |
 
 The JSON status describes the evidence regardless of the selected exit policy. A report-only pass is not a proof of correct application behavior. Invalid command syntax and unwritable destinations may prevent artifact creation.

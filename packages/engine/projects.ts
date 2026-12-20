@@ -85,18 +85,40 @@ export function resolveSuite(p: Project, id: string) {
     .digest('hex')
   return { config, spec, cli, entry, version, fingerprint }
 }
-export async function reachable(origin: string, signal?: AbortSignal) {
+export async function probeRoot(origin: string, signal?: AbortSignal) {
   const timeout = AbortSignal.timeout(3500)
   try {
-    const response = await fetch(origin, {
+    const url = new URL(origin)
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.pathname !== '/' ||
+      url.search ||
+      url.hash
+    )
+      return { ok: false, message: 'Use an HTTP or HTTPS origin only.' }
+    const response = await fetch(url, {
       redirect: 'manual',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
     await response.body?.cancel()
-    return response.ok
+    return {
+      ok: response.ok,
+      message:
+        'Root probe returned HTTP ' + response.status + '. Serve a 2xx document without redirects.',
+    }
   } catch {
-    return false
+    return {
+      ok: false,
+      message: timeout.aborted
+        ? 'Root probe exceeded 3.5 seconds. Wait for the server to start and retry.'
+        : 'The root probe failed. Check the approved origin and running server.',
+    }
   }
+}
+export async function reachable(origin: string, signal?: AbortSignal) {
+  return (await probeRoot(origin, signal)).ok
 }
 export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
   const checks: Diagnostic[] = []
@@ -220,7 +242,8 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
         checks,
       }
     }
-    if (await reachable(p.origin)) {
+    const probe = await probeRoot(p.origin)
+    if (probe.ok) {
       checks.push(
         note(
           1005,
@@ -239,10 +262,10 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
         }
       return { status: 'READY', message: 'The local origin responded.', checks }
     }
-    checks.push(diagnostic('origin'))
+    checks.push({ ...diagnostic('origin'), explanation: probe.message })
     return {
       status: 'UNAVAILABLE',
-      message: 'Start the development server. The root must return HTTP 2xx without a redirect.',
+      message: probe.message,
       checks,
     }
   } catch (error) {

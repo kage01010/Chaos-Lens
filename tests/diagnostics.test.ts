@@ -138,7 +138,7 @@ test('registration, doctor and readiness disclose installed and accepted runner 
     for (const message of [
       add.stderr,
       JSON.parse(doctor.stdout).message,
-      preview.checks.find((x) => x.code === 'CL-1002')?.action,
+      preview.checks?.find((x) => x.code === 'CL-1002')?.action,
     ]) {
       expect
         .soft(message)

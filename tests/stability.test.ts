@@ -75,7 +75,7 @@ test.each(['firefox', 'webkit'] as const)(
   },
 )
 
-test.each(['win64', 'linux64', 'mac-arm64', 'mac-x64'])(
+test.each(['win64', 'linux64', 'linux-arm64', 'mac-arm64', 'mac-x64'])(
   'resolves shell-only install for %s',
   (platform) => {
     const base = join('custom path', 'chromium-123', 'browser cache')

@@ -13,7 +13,7 @@ import {
 import type { Outcome } from '../shared/profiles.ts'
 import type { TraceEvent } from '../shared/model.ts'
 import type { Store } from '../storage/index.ts'
-import { resolveSuite, reachable } from './projects.ts'
+import { resolveSuite, probeRoot } from './projects.ts'
 import { runSuite } from './adapter/runner.ts'
 import type { Notice } from './adapter/events.ts'
 
@@ -161,6 +161,8 @@ async function executeOnce(
   const issues = new Set<Outcome>()
   let activation: number | undefined
   let observed = false
+  let navigation = 0,
+    unavailable: string | undefined
   let loaded: number | undefined
   let complete = false,
     active = 0,
@@ -173,7 +175,26 @@ async function executeOnce(
       run.browser = browserNames[p.browser.name] + ' ' + e.browser
     if (e.issue) issues.add(e.issue)
     switch (e.kind) {
+      case 'navigation':
+        navigation++
+        if (
+          e.issue === 'ENVIRONMENT_UNAVAILABLE' &&
+          e.status &&
+          Number.isInteger(e.status) &&
+          e.status >= 400 &&
+          e.status <= 599
+        )
+          unavailable ??=
+            'Test ' +
+            run.tests +
+            ', main-frame navigation ' +
+            navigation +
+            ' returned HTTP ' +
+            e.status +
+            '. Error documents cannot establish availability, even when expected.'
+        break
       case 'test':
+        navigation = 0
         if (run.tests > 0 && !observed) issues.add('INCONCLUSIVE')
         activation = undefined
         loaded = undefined
@@ -239,7 +260,11 @@ async function executeOnce(
     run.fingerprint = entry.fingerprint
     run.playwright = entry.version
     record('State', 'Checking approved origin')
-    if (!(await reachable(p.origin, signal))) return 'ENVIRONMENT_UNAVAILABLE'
+    const probe = await probeRoot(p.origin, signal)
+    if (!probe.ok) {
+      unavailable = probe.message
+      return 'ENVIRONMENT_UNAVAILABLE'
+    }
     record('State', 'Origin reachable')
     signal.throwIfAborted()
     failure = 'BROWSER_ERROR'
@@ -327,6 +352,7 @@ async function executeOnce(
       ' requires Chromium. Select viewport or offline for ' +
       browserNames[p.browser.name] +
       '.'
+  else if (run.outcome === 'ENVIRONMENT_UNAVAILABLE' && unavailable) run.message = unavailable
   else if (!run.message || run.outcome !== 'CONFIGURATION_ERROR')
     run.message = messages[run.outcome]
   run.state =

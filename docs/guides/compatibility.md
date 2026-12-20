@@ -19,3 +19,9 @@ Use your reviewed project's lockfile and its own browser install command, such a
 Choose a single reviewed config and explicit spec using the built-in page and Playwright expect. Use a root page returning 2xx, deterministic readiness checks and visible assertions after the change. A comparison runs the same code twice. Use public labels and disposable data. The runner uses one worker, zero retries and a bounded deadline. It does not reproduce every top-level config option. Multi-project matrices, webServer, global setup or teardown, configured launch or connect settings, proxies, repeated tests, extra windows, external origins, live reload and sockets are outside the supported contract. Check [registration details](projects.md).
 
 Browser controls cannot isolate executable Node code. Use a single-origin app without redirects. In particular, routing in secondary engines cannot confine a redirect chain. A detected out-of-scope request invalidates the result. Avoid services with real integrations or secrets. Chromium shell and Playwright WebKit are distinct from installed desktop Chrome and Safari. Linux, macOS and hosted Actions remain unverified. See [current verification and the independent browser probe](compatibility-matrix.md).
+
+## Root probes and HTTP error pages
+
+The readiness probe requires a 2xx response at the HTTP or HTTPS root within 3.5 seconds. It never follows a redirect, even to the same origin. Start the application first. Staging probes wait for an authorized run.
+
+A main-frame HTTP 4xx or 5xx response gives ENVIRONMENT_UNAVAILABLE even if the test deliberately asserts that status. The message identifies the test number, document response number within the test and HTTP status. Redirect responses count toward that number. The URL stays private. Run intentional error-page checks directly in Playwright.
