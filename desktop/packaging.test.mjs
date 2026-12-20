@@ -1,4 +1,8 @@
 // Run after building the unpacked Windows application with the pinned desktop tools.
+import { fork } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { once } from 'node:events'
+import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createRequire } from 'node:module'
@@ -88,4 +92,69 @@ test('both legacy consumers use the reviewed glob and preserve Windows path matc
   await promisify(require('rimraf'))(file)
   assert.equal(readFileSync(join(root, '.hidden'), 'utf8'), 'keep')
   assert.throws(() => readFileSync(file), { code: 'ENOENT' })
+})
+
+test('desktop tools resolve patched tar and preserve archive and header extraction', async (t) => {
+  const rebuild = createRequire(builder.resolve('@electron/rebuild'))
+  const gyp = createRequire(rebuild.resolve('node-gyp'))
+  for (const consumer of [builder, gyp]) {
+    assert.equal(consumer('tar/package.json').version, '8.1.10')
+  }
+  const root = mkdtempSync(join(tmpdir(), 'Lens tar Ω '))
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }))
+  const input = join(root, 'input')
+  const file = join(root, 'headers.tar.gz')
+  mkdirSync(input)
+  writeFileSync(join(input, 'node.h'), 'header')
+  writeFileSync(join(input, 'other.txt'), 'other')
+  await builder('tar').create({ file, gzip: true, cwd: input, portable: true, prefix: 'node' }, [
+    '.',
+  ])
+  const tools = join(root, 'tools')
+  mkdirSync(tools)
+  await builder('tar').extract({ file, cwd: tools, strip: 1 })
+  assert.equal(readFileSync(join(tools, 'other.txt'), 'utf8'), 'other')
+
+  // Exercise the actual rebuild worker, including node-gyp's streaming tar reader.
+  const headers = 'node-v24.24.0-headers.tar.gz'
+  const files = new Map([
+    [headers, readFileSync(file)],
+    ['win-x64/node.lib', Buffer.from('fixture')],
+  ])
+  const sums = Array.from(
+    files,
+    ([name, data]) => createHash('sha256').update(data).digest('hex') + '  ' + name,
+  ).join('\n')
+  files.set('SHASUMS256.txt', Buffer.from(sums))
+  const server = createServer((req, res) => {
+    const data = files.get(req.url.replace(/^\/v24\.24\.0\//, ''))
+    res.writeHead(data ? 200 : 404).end(data)
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const worker = fork(
+    join(dirname(builder.resolve('@electron/rebuild')), 'module-type/node-gyp/worker.js'),
+    {
+      timeout: 30000,
+      execArgv: [],
+    },
+  )
+  const exit = once(worker, 'exit')
+  worker.send({
+    devDir: join(root, 'dev'),
+    extraNodeGypArgs: [],
+    nodeGypArgs: [
+      'node',
+      'node-gyp',
+      'install',
+      '--target=24.24.0',
+      '--arch=x64',
+      '--dist-url=http://127.0.0.1:' + server.address().port,
+    ],
+  })
+  assert.deepEqual(await exit, [0, null])
+  const out = join(root, 'dev', '24.24.0')
+  assert.equal(readFileSync(join(out, 'node.h'), 'utf8'), 'header')
+  assert.throws(() => readFileSync(join(out, 'other.txt')), { code: 'ENOENT' })
 })
