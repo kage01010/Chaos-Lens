@@ -54,7 +54,7 @@ test('disrupted custom measurements survive profile changes, archive and deletio
   try {
     const m = projectManager(db)
     m.add(notes(app.origin))
-    const d = { ...builtin('offline'), value: 1200 }
+    const d = { ...builtin('offline'), name: 'Suite outage', value: 1200 }
     db.profiles.save(d)
     const run = () =>
       executeProject(
@@ -121,7 +121,22 @@ test('disrupted custom measurements survive profile changes, archive and deletio
         .run(r.id)
       expect(db.projects.history('notes')).toEqual({ runs: [], unreadable: [r.id] })
       expect(db.projects.run(r.id).outcome).toBe('PASSED')
+      expect(r.events.map((e) => e.label)).toEqual(
+        expect.arrayContaining(['Suite passed', 'Test 1 · passed']),
+      )
       for (const damaged of [
+        {
+          ...r,
+          events: r.events
+            .filter((e) => e.label !== 'Suite passed')
+            .map((e, seq) => ({ ...e, seq })),
+        },
+        {
+          ...r,
+          events: r.events.map((e) =>
+            e.label === 'Test 1 · passed' ? { ...e, label: 'Test 1 · skipped' } : e,
+          ),
+        },
         { ...r, checks: r.checks.slice(1) },
         { ...r, tests: 2 },
         {
