@@ -23,7 +23,10 @@ async function launch({
     focused = 0,
     saved
   const app = Object.assign(new EventEmitter(), {
-    requestSingleInstanceLock: () => lock,
+    requestSingleInstanceLock: () => {
+      if (lock instanceof Error) throw lock
+      return lock
+    },
     whenReady: async () => {},
     getPath: () => '/isolated',
     quit: () => {
@@ -73,7 +76,15 @@ async function launch({
     BrowserWindow,
     screen: { getDisplayMatching: display, getPrimaryDisplay: display },
     Menu: { setApplicationMenu() {}, buildFromTemplate() {} },
-    dialog: { showErrorBox: (t) => errors.push(t), showMessageBoxSync: () => choice },
+    dialog: {
+      showErrorBox: (t) => errors.push(t),
+      showMessageBoxSync: (_win, options) => {
+        // With neither Cancel nor No, Electron falls back to button zero.
+        if (choice === 'escape') return options.cancelId ?? 0
+        if (choice === 'enter') return options.defaultId ?? 0
+        return choice
+      },
+    },
     ipcMain: { handle() {} },
   }
   const modules = {
@@ -255,3 +266,19 @@ test('an unexpected service exit fails closed without a duplicate shutdown dialo
   l.win.webContents.emit('render-process-gone')
   assert.deepEqual(l.errors, ['Chaos Lens · CL-1012'])
 })
+
+test('an exception obtaining the instance lock reports startup failure without opening a window', async () => {
+  const l = await launch({ lock: Error('private profile path') })
+  assert.equal(l.forks, 0)
+  assert.equal(l.win, undefined)
+  assert.deepEqual(l.errors, ['Chaos Lens · CL-1012 · instance lock'])
+  assert.equal(l.counts().quits, 1)
+  assert.equal(l.timers.size, 0)
+})
+for (const choice of ['escape', 'enter'])
+  test(choice + ' on the browser prompt continues without a download', async () => {
+    const l = await launch({ choice })
+    l.worker.emit('message', { missing: true })
+    assert.deepEqual(l.sent, ['skip'])
+    assert.equal([...l.timers][0].ms, 60000)
+  })

@@ -128,3 +128,25 @@ test('a launch error and an early tab failure produce separate safe diagnostics'
     launch.mockRestore()
   }
 })
+
+test('readiness closes a stalled first tab and reports its stage', async () => {
+  const browser = await chromium.launch()
+  const launch = vi.spyOn(chromium, 'launch').mockResolvedValueOnce(browser)
+  const newPage = vi.spyOn(browser, 'newPage').mockImplementationOnce(() => new Promise(() => {}))
+  try {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const pending = diagnose()
+    await vi.waitFor(() => expect(newPage).toHaveBeenCalledOnce())
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+    vi.advanceTimersByTime(10001)
+    vi.useRealTimers()
+    const result = await pending
+    expect(result.status).toBe('INVALID')
+    expect(result.message).toContain('Chromium failed during first tab creation')
+    expect(browser.isConnected()).toBe(false)
+  } finally {
+    vi.useRealTimers()
+    launch.mockRestore()
+    await browser.close()
+  }
+}, 10000)

@@ -12,6 +12,9 @@ let id, comparison
 try {
   for (const mode of [
     'missing',
+    'probe-stop',
+    'probe-disconnect',
+    'probe-timeout',
     'skip',
     'install',
     'spawn-error',
@@ -27,9 +30,13 @@ try {
     const failedInstall = ['install', 'spawn-error', 'empty-install', 'download-error'].includes(
       mode,
     )
+    const stalled = mode.startsWith('probe-')
+    const closed = join(home, 'probe-closed')
+    if (stalled) rmSync(closed, { force: true })
+    const fixture = stalled ? './stalled-browser.mjs' : './interrupted-install.mjs'
     const child = fork(
-      failedInstall ? new URL('./interrupted-install.mjs', import.meta.url) : service,
-      failedInstall ? [service, mode] : [],
+      failedInstall || stalled ? new URL(fixture, import.meta.url) : service,
+      failedInstall || stalled ? [service, mode] : [],
       {
         cwd: home,
         execPath,
@@ -47,10 +54,34 @@ try {
     const timer = setTimeout(() => child.kill(), mode === 'field-notes' ? 105000 : 45000)
     const ended = once(child, 'exit')
     const messages = []
-    child.on('message', (m) => messages.push(m))
+    const dashboard = Promise.withResolvers()
+    child.on('message', (m) => {
+      messages.push(m)
+      if (m.url) dashboard.resolve(m.url)
+    })
     try {
       const [msg] = await Promise.race([once(child, 'message'), ended])
-      if (failedInstall) {
+      if (stalled) {
+        assert.deepEqual(msg, { probing: true })
+        const since = performance.now()
+        if (mode === 'probe-timeout') {
+          const url = await Promise.race([dashboard.promise, ended])
+          assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/)
+          assert.deepEqual(messages, [msg, { unavailable: true }, { url }])
+          assert.equal((await fetch(url + '/api/info')).status, 200)
+          child.send('stop')
+        } else {
+          if (mode === 'probe-stop') child.send('stop')
+          else child.disconnect()
+        }
+        assert.deepEqual(await ended, [0, null])
+        assert.equal(readFileSync(closed, 'utf8'), 'closed')
+        if (mode !== 'probe-timeout') {
+          assert.ok(performance.now() - since < 9000, 'shutdown waited for the tab deadline')
+          assert.deepEqual(messages, [msg])
+          assert.equal(existsSync(join(home, '.chaos-lens')), false)
+        }
+      } else if (failedInstall) {
         assert.equal(msg.missing, true)
         const warning = once(child, 'message')
         rmSync(join(home, 'installer-path'), { force: true })

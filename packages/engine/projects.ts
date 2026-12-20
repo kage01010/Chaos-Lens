@@ -1,5 +1,5 @@
 import { nodeProblem } from '../shared/runtime.ts'
-import { inspectProject, installed } from './inspect.ts'
+import { inspectProject, installed, openProbePage } from './inspect.ts'
 import { diagnostic, note, type Diagnostic } from '../shared/diagnostics.ts'
 import { accessSync, constants } from 'node:fs'
 import { dirname } from 'node:path'
@@ -230,7 +230,7 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
         const b = await type.launch({ timeout: 6000 })
         try {
           stage = 'first tab creation'
-          const tab = await b.newPage()
+          const tab = await openProbePage(b)
           stage = 'shutdown'
           await tab.close()
         } finally {
