@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { ciCommand } from './ci.ts'
-import { diagnostic } from '../shared/diagnostics.ts'
+import { diagnostic, errorDetail } from '../shared/diagnostics.ts'
 import release from '../../package.json' with { type: 'json' }
 import { executeProject } from '../engine/registered.ts'
 import { compareProjects, exitCode } from '../shared/project-comparison.ts'
@@ -450,13 +450,14 @@ try {
 } catch (e) {
   if (!(e instanceof CommanderError && e.exitCode === 0)) {
     const issue = diagnostic(e)
+    const detail = errorDetail(e)
     const message =
       e instanceof CommanderError
         ? e.message
         : issue.code + ' · ' + issue.title + '. ' + issue.action
     if (json() || process.argv.includes('--json'))
-      console.log(JSON.stringify({ error: message, issue }))
-    else if (!(e instanceof CommanderError)) console.error('Chaos Lens · ' + message)
+      console.log(JSON.stringify({ error: message, issue, detail }))
+    else if (!(e instanceof CommanderError)) console.error('Chaos Lens · ' + message + ' ' + detail)
     process.exitCode = ctrl.signal.aborted ? 130 : 2
   }
 } finally {

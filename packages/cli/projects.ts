@@ -64,6 +64,7 @@ export function projectCommands(cli: Command, db: () => Store, json: () => boole
       .option('--trust', 'I reviewed and trust this test code')
       .option('--authorized', 'I have staging authorization and use synthetic data')
       .action((id: string, o) => {
+        if (!o.trust) throw Error('Review the local code and confirm trust with --trust.')
         const suites = (o.suite as string[]).map((value) => {
           const i = value.indexOf('=')
           if (i < 1) throw Error('Use --suite editor=tests/editor.spec.ts')

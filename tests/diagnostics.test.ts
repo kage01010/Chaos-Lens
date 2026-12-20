@@ -1,0 +1,103 @@
+import { test, expect } from 'vitest'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { diagnostic, errorDetail } from '../packages/shared/diagnostics.ts'
+
+function cli(cwd: string, ...args: string[]) {
+  const result = spawnSync(process.execPath, [resolve('packages/cli/main.ts'), ...args], {
+    cwd,
+    encoding: 'utf8',
+    timeout: 15000,
+    env: { ...process.env, GITHUB_STEP_SUMMARY: undefined },
+  })
+  if (result.error) throw result.error
+  return result
+}
+function scratch() {
+  return mkdtempSync(join(tmpdir(), 'lens CLI Ω '))
+}
+test.each([
+  ['Profile changed. Review the current settings.', 1014],
+  ['Profile type changed. Review the profile.', 1014],
+  ['Project settings changed. Refresh and review before running.', 1014],
+  ['Registration changed. Review it again.', 1014],
+  ['Playwright version mismatch. Use @playwright/test 1.66.0', 1002],
+  ['Chromium browser missing', 1003],
+  ['Unknown preset: x', 1014],
+  ['Project not found', 1013],
+  ['Profile not found. Refresh the profile list.', 1013],
+] as const)('diagnoses %s', (message, code) => {
+  const issue = diagnostic(Error(message))
+  expect(issue.code).toBe('CL-' + code)
+  expect(issue.action).not.toMatch(/backup/i)
+})
+test.each([
+  [['run', 'does-not-exist'], 'Unknown preset: does-not-exist'],
+  [['run'], 'Choose a preset, YAML path or --all'],
+  [['run', 'interrupted-save', '--repeat', '500'], 'Repeat must be 1–100'],
+  [['run', '--project', 'nothere', '--suite', 'x'], 'Project not found'],
+  [['ci', '--sample', '--policy', 'banana'], 'Unknown CI policy'],
+  [['run', 'interrupted-save', '--timeout', '1'], 'timeout:'],
+] as const)('prints actionable text and structured failures for %j', (args, reason) => {
+  const cwd = scratch()
+  try {
+    const plain = cli(cwd, ...args)
+    expect(plain.status).toBe(2)
+    expect(plain.stderr).toMatch(/CL-\d{4}/)
+    expect(plain.stderr).toContain(reason)
+    const json = cli(cwd, '--json', ...args)
+    expect(json.status).toBe(2)
+    expect(JSON.parse(json.stdout)).toMatchObject({
+      detail: expect.stringContaining(reason),
+      issue: { code: expect.stringMatching(/^CL-/) },
+    })
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+test('CI identifies missing trust only on the terminal and keeps summaries sanitized', () => {
+  const cwd = scratch()
+  try {
+    const missing = cli(cwd, 'ci')
+    expect(missing.status).toBe(2)
+    expect(JSON.parse(missing.stdout)).toMatchObject({
+      status: 'infrastructure',
+      detail: 'Specify --directory, --origin and --suite, or choose --sample.',
+    })
+    for (const args of [[], ['--json']]) {
+      const r = cli(
+        cwd,
+        ...args,
+        'ci',
+        '--directory',
+        resolve('samples/field-notes'),
+        '--origin',
+        'http://127.0.0.1:9',
+        '--suite',
+        'tests/save.spec.ts',
+      )
+      expect(r.status).toBe(2)
+      expect(JSON.parse(r.stdout)).toMatchObject({
+        explanation: expect.stringContaining('CL-1014'),
+        detail: expect.stringContaining('--trust'),
+      })
+      for (const f of ['results.json', 'summary.md'])
+        expect(readFileSync(join(cwd, 'artifacts', f), 'utf8')).not.toMatch(
+          /--trust|save\.spec|127\.0\.0|field-notes|"detail"/,
+        )
+    }
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
+test('diagnostic detail is one bounded line without a filesystem path or parser excerpt', () => {
+  expect(errorDetail(Error('reason\nprivate'))).toBe('reason')
+  expect(errorDetail(Error('x'.repeat(400)))).toHaveLength(240)
+  expect(errorDetail(new SyntaxError('private input'))).not.toContain('private')
+  expect(
+    errorDetail(Object.assign(Error("ENOENT: missing, open 'private'"), { path: 'private' })),
+  ).toBe('ENOENT: missing')
+})

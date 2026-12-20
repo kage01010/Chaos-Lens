@@ -28,14 +28,17 @@ test('read-only CLI operations preserve expired evidence and a saved run applies
       expect(cli(dir, ...args).status).toBe(0)
       expect(db.list().map((r) => r.id)).toEqual([source.id])
     }
-    for (const args of [
-      ['unknown'],
-      ['run', 'interrupted-save', '--pair', '--baseline'],
-      ['run', 'unknown'],
+    for (const [reason, ...args] of [
+      ['unknown command', 'unknown'],
+      ['Choose --baseline or --pair', 'run', 'interrupted-save', '--pair', '--baseline'],
+      ['Unknown preset: unknown', 'run', 'unknown'],
     ]) {
       const misuse = cli(dir, '--json', ...args)
       expect(misuse.status).toBe(2)
-      expect(JSON.parse(misuse.stdout).error).toBeTruthy()
+      expect(JSON.parse(misuse.stdout)).toMatchObject({
+        error: expect.stringMatching(/CL-|unknown command/),
+        detail: expect.stringContaining(reason),
+      })
       expect(db.list().map((r) => r.id)).toEqual([source.id])
     }
     const command = cli(

@@ -9,7 +9,7 @@ import { executeProject } from '../engine/registered.ts'
 import { store } from '../storage/index.ts'
 import { compareProjects } from '../shared/project-comparison.ts'
 import type { ProjectRun } from '../shared/projects.ts'
-import { diagnostic } from '../shared/diagnostics.ts'
+import { diagnostic, errorDetail } from '../shared/diagnostics.ts'
 import type { Command } from 'commander'
 
 export function ciResult(runs: ProjectRun[], policy: string) {
@@ -82,11 +82,15 @@ export function ciCommand(cli: Command, signal: AbortSignal) {
       const root = mkdtempSync(join(tmpdir(), 'lens-ci-'))
       let db: ReturnType<typeof store> | undefined,
         app: Awaited<ReturnType<typeof start>> | undefined
-      let result
+      let result, detail: string | undefined
       try {
         db = store(root)
         if (o.sample && (o.directory || o.origin || o.suite))
           throw Error('Choose the sample or an existing suite.')
+        if (!o.sample && (!o.directory || !o.origin || !o.suite))
+          throw Error('Specify --directory, --origin and --suite, or choose --sample.')
+        if (!o.sample && !o.trust)
+          throw Error('Review the local code and confirm trust with --trust.')
         if (o.sample) app = await start(0)
         const ext = import.meta.url.endsWith('.ts') ? 'ts' : 'js'
         projectManager(db).add({
@@ -113,6 +117,7 @@ export function ciCommand(cli: Command, signal: AbortSignal) {
         result = ciResult(runs, o.policy)
       } catch (error) {
         const issue = diagnostic(error)
+        detail = errorDetail(error)
         result = {
           ...ciResult([], o.policy),
           explanation: issue.code + ' · ' + issue.title + '. ' + issue.action,
@@ -145,7 +150,7 @@ export function ciCommand(cli: Command, signal: AbortSignal) {
       writeFileSync(join(o.output, 'results.json'), json + '\n')
       writeFileSync(join(o.output, 'summary.md'), markdown)
       if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown)
-      console.log(json)
+      console.log(detail ? JSON.stringify({ ...result, detail }) : json)
       process.exitCode = result.code
     })
 }
