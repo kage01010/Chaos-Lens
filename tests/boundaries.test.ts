@@ -10,6 +10,30 @@ import { experiment } from '../packages/engine/index.ts'
 import { store } from '../packages/storage/index.ts'
 import { preset } from '../packages/scenarios/index.ts'
 
+test('dashboard and fixture assets are served over loopback HTTP/1.1', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lens-http-'))
+  const db = store(dir)
+  const server = await dashboard(db, 0, settings.parse({}))
+  try {
+    const { preview } = await (await fetch(server.url + '/api/info')).json()
+    for (const url of [server.url + '/', preview + '/fixture.js']) {
+      expect(new URL(url).hostname).toBe('127.0.0.1')
+      const response = await new Promise((resolve, reject) => {
+        get(url, { signal: AbortSignal.timeout(5000) }, (r) => {
+          r.on('error', reject)
+          r.on('end', () => resolve([r.statusCode, r.httpVersion, r.complete]))
+          r.resume()
+        }).on('error', reject)
+      })
+      expect(response).toEqual([200, '1.1', true])
+    }
+  } finally {
+    await server.close()
+    db.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('local services reject foreign authority, origin and unauthenticated dashboard writes', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'local test '))
   const db = store(dir)

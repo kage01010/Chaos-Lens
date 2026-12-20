@@ -1,6 +1,7 @@
 // Run from the clean install directory, with no source tree on the module path.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { resolve } from 'node:path'
@@ -16,6 +17,10 @@ assert.equal(manifest.license, 'Apache-2.0')
 assert.equal(manifest.private, undefined)
 assert.equal(manifest.scripts, undefined)
 assert.equal(manifest.devDependencies, undefined)
+for (const service of ['server', 'playground']) {
+  const fromService = createRequire(resolve(pkg, 'apps', service, 'index.js'))
+  assert.equal(fromService('fastify/package.json').version, manifest.dependencies.fastify)
+}
 for (const file of ['desktop', 'docs/guides/desktop.md', 'node_modules/electron']) {
   assert.equal(existsSync(resolve(pkg, file)), false)
 }

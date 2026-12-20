@@ -45,7 +45,7 @@ export async function dashboard(
 ) {
   const root = fileURLToPath(new URL('../dashboard/dist', import.meta.url))
   if (!existsSync(root)) throw Error('Build the dashboard first with pnpm build')
-  const api = Fastify({ bodyLimit: 128 * 1024, forceCloseConnections: true })
+  const api = Fastify({ http2: false, bodyLimit: 128 * 1024, forceCloseConnections: true })
   let prefs = initialSettings
   let clock: { batch: string; start: number; timeout: number } | undefined
   let closing: Promise<void> | undefined
