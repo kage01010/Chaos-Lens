@@ -17,7 +17,7 @@ Run npm release checks from clean tracked source with reviewed package managers.
 
 For each Dependabot alert, match the advisory, manifest, installed version, dependency path and relevant input to the actual release. Check the complete clean npm installation, the dashboard bundle, the workspace and the package managers themselves. An alert confined to desktop tooling can remain open when evidence shows that it cannot reach the shipped package or its build. Preserve the alert and document the residual risk. An unknown path still needs review. Check CodeQL separately.
 
-The desktop build lock still contains tar 7.5.24 and the separate desktop runtime lock still pins Fastify 5.12.9. Keep desktop packaging deferred until its tools and service dependencies are reviewed and the native checks below pass.
+The desktop build uses tar 8.1.10 for app-builder-lib and node-gyp. The scoped node-gyp 13.2.0 override under @electron/rebuild is required because node-gyp 12 uses the old streaming extraction API. Use Node 24.24.0 for desktop builds as in CI. Recheck both archive extraction and the rebuild worker before removing the overrides. The separate desktop runtime lock still pins Fastify 5.12.9. Keep desktop packaging deferred until its tools and service dependencies are reviewed and the native checks below pass.
 
 ## Native Windows verification still required
 
