@@ -33,9 +33,9 @@ The JSON status describes the evidence regardless of the selected exit policy. O
 
 The workflows in this source tree require manual dispatch from a trusted revision. GitHub can run separately configured security checks. Check included minutes and spending limits before starting a run.
 
-- [Verify Chaos Lens](../../.github/workflows/ci.yml) checks source, Chromium, a separately installed CLI tarball and WebKit on Ubuntu, Windows and both macOS runner labels. Ubuntu skips dependency cache restoration.
+- [Verify Chaos Lens](../../.github/workflows/ci.yml) checks source, Chromium, a separately installed CLI tarball and WebKit on Ubuntu, Windows and both macOS runner labels. The verification and desktop workflows both skip package-manager cache restoration and saving. They build in separate jobs and exchange no artifacts.
 - [Experimental Firefox](../../.github/workflows/firefox.yml) runs the independent probe on those same platforms. A failed probe fails that job and prevents the integrated test.
-- [Windows desktop packaging](../../.github/workflows/desktop.yml) generates an unsigned installer and tests the packaged service in Node mode. Native windows and installation require separate manual checks.
+- [Windows desktop packaging](../../.github/workflows/desktop.yml) is deferred. It uses separate npm locks for the native tools and service. The desktop service still pins Fastify 5.12.9, so its dependency check will stop packaging against the newer npm candidate. Do not use desktop build outputs for npm releases.
 
 The small [sample workflow](../../.github/workflows/reliability.yml) runs only the independent comparison on a single hosted Linux runner. It requests contents read access, pins actions to commits, disables persisted checkout credentials and requires no application secrets. The workflow is prepared only. Hosted execution remains unverified.
 

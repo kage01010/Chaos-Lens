@@ -11,6 +11,14 @@ Evaluate the engine, CLI, installed browser dashboard, CI policies, registered s
 
 The candidate handoff records pass and hold decisions. Hosted runs, Linux and macOS need their own evidence. Experimental Firefox is excluded. The desktop procedures below apply only to future native distribution.
 
+## Dependency and workflow boundaries
+
+Run npm release checks from clean tracked source with reviewed package managers. Do not reuse desktop job outputs, dependency directories or caches. The npm package includes the prebuilt browser dashboard and CLI. The installer, Electron and experimental Firefox qualification are deferred. The desktop lifecycle check uses test doubles and does not install the native toolchain.
+
+For each Dependabot alert, match the advisory, manifest, installed version, dependency path and relevant input to the actual release. Check the complete clean npm installation, the dashboard bundle, the workspace and the package managers themselves. An alert confined to desktop tooling can remain open when evidence shows that it cannot reach the shipped package or its build. Preserve the alert and document the residual risk. An unknown path still needs review. Check CodeQL separately.
+
+The desktop build lock still contains tar 7.5.24 and the separate desktop runtime lock still pins Fastify 5.12.9. Keep desktop packaging deferred until its tools and service dependencies are reviewed and the native checks below pass.
+
 ## Native Windows verification still required
 
 1. Use a disposable, standard-user Windows x64 VM with default protections. Snapshot it before testing. Never point at a real installation or data folder. The installer shares its application ID and previous-version detection with earlier releases. Changing destination alone cannot isolate an upgrade.

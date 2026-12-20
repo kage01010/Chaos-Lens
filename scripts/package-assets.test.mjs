@@ -3,7 +3,8 @@ import { strict as assert } from 'node:assert'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
-import { mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs'
+import { readFileSync, mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import server from '../apps/server/package.json' with { type: 'json' }
 import playground from '../apps/playground/package.json' with { type: 'json' }
@@ -62,4 +63,36 @@ test('a semantic fixture change or missing adapter asset stops packaging', () =>
     rewriteAssets(source, "stripTypeScriptTypes(asset('fixture.ts'))"),
     "asset('fixture.js')",
   )
+})
+
+test('npm verification and desktop packaging use isolated jobs without shared dependency caches', () => {
+  const load = createRequire(new URL('../packages/scenarios/package.json', import.meta.url))
+  const { parse } = load('yaml')
+  for (const name of ['ci', 'desktop']) {
+    const url = new URL('../.github/workflows/' + name + '.yml', import.meta.url)
+    const workflow = parse(readFileSync(url, 'utf8'))
+    assert.equal(workflow.on, 'workflow_dispatch')
+    assert.deepEqual(workflow.permissions, { contents: 'read' })
+    for (const job of Object.values(workflow.jobs)) {
+      assert.equal(job.permissions, undefined)
+      assert.ok(job.steps)
+      for (const step of job.steps) {
+        if (step.uses?.startsWith('pnpm/action-setup@')) assert.equal(step.with.cache, false)
+        if (step.uses?.startsWith('actions/setup-node@')) {
+          assert.equal(step.with['package-manager-cache'], false)
+          assert.equal(step.with.cache, undefined)
+        }
+        assert.doesNotMatch(
+          step.uses ?? '',
+          /^actions\/(?:cache|upload-artifact|download-artifact)(?:@|\/)/,
+        )
+        assert.doesNotMatch(step.run ?? '', /\b(?:npm|pnpm) publish\b|\bgh release create\b/)
+        if (name === 'ci')
+          assert.doesNotMatch(
+            step.run ?? '',
+            /desktop:|--prefix[= ]desktop|desktop\/(?:build|node_modules|runtime)/,
+          )
+      }
+    }
+  }
 })

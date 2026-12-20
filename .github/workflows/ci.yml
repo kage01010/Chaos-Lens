@@ -25,8 +25,8 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          # Read the exact pnpm version from package.json. Leave Ubuntu uncached.
-          cache: ${{ runner.os != 'Linux' }}
+          # Keep native build jobs and npm verification out of each other's pnpm store.
+          cache: false
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm schema --check
