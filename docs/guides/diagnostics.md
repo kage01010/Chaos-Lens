@@ -1,6 +1,6 @@
 # Setup and error reference
 
-Run `pnpm chaos-lens doctor` for browser and storage or add `--project notes` after registration. Inspect metadata with `pnpm chaos-lens projects inspect samples/field-notes`. In the form use **Inspect project**, review the suggested files, confirm trust and choose **Check readiness**. Changing the target clears consent. The scan ignores hidden and dependency folders, considers up to 1,500 entries, four directory levels and 100 candidate specs. Enter relative paths manually when needed.
+Run `npx --offline chaos-lens doctor` for browser and storage or add `--project notes` after registration. Inspect metadata with `npx --offline chaos-lens projects inspect node_modules/chaos-lens/samples/field-notes`. In the form use **Inspect project**, review the suggested files, confirm trust and choose **Check readiness**. Changing the target clears consent. The scan ignores hidden and dependency folders, considers up to 1,500 entries, four directory levels and 100 candidate specs. Enter relative paths manually when needed.
 
 Ready describes the named probe. Information and Warning can indicate a deferred check. Error and Unsupported require a correction. A file can be readable while the executable configuration remains incompatible. Run a baseline to check actual execution. Copy diagnostics exports codes, fields and actions. Inspect the text before sharing it.
 

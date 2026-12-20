@@ -17,7 +17,7 @@ import { resolveSuite, probeRoot } from './projects.ts'
 import { runSuite } from './adapter/runner.ts'
 import type { Notice } from './adapter/events.ts'
 
-const messages: Record<Outcome, string> = {
+export const outcomeMessages: Record<Outcome, string> = {
   PASSED: 'The test runner passed and recorded matching assertions.',
   BASELINE_FAILED:
     'An assertion failed without disruption. This baseline cannot establish a regression.',
@@ -80,7 +80,7 @@ export async function executeProject(
     if (signal.aborted && run.state === 'COMPLETED') {
       run.state = 'CANCELLED'
       run.outcome = 'CANCELLED'
-      run.message = messages.CANCELLED
+      run.message = outcomeMessages.CANCELLED
       const last = run.events.at(-1)!
       last.label = run.state
       last.detail = run.outcome
@@ -354,7 +354,7 @@ async function executeOnce(
       '.'
   else if (run.outcome === 'ENVIRONMENT_UNAVAILABLE' && unavailable) run.message = unavailable
   else if (!run.message || run.outcome !== 'CONFIGURATION_ERROR')
-    run.message = messages[run.outcome]
+    run.message = outcomeMessages[run.outcome]
   run.state =
     run.outcome === 'CANCELLED'
       ? 'CANCELLED'

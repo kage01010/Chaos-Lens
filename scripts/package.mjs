@@ -5,7 +5,18 @@ import { join, dirname } from 'node:path'
 import ts from 'typescript'
 const target = 'dist/package'
 const manifest = (dir) => JSON.parse(fs.readFileSync(join(dir, 'package.json'), 'utf8'))
-const { name, version, license, engines, devDependencies } = manifest('.')
+const {
+  name,
+  version,
+  description,
+  keywords,
+  repository,
+  homepage,
+  bugs,
+  license,
+  engines,
+  devDependencies,
+} = manifest('.')
 const dependencies = { '@playwright/test': devDependencies['@playwright/test'] }
 function copy(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -43,12 +54,17 @@ for (const dir of [
 }
 copy('examples')
 copy('samples/field-notes')
+const guides = fs
+  .readdirSync('docs/guides')
+  .filter((f) => f.endsWith('.md') && f !== 'desktop.md')
+  .map((f) => join('docs/guides', f))
 for (const f of [
   'samples/field-notes/package.json',
   'apps/dashboard/dist',
-  'docs/guides',
+  ...guides,
   'README.md',
   'SECURITY.md',
+  'CHANGELOG.md',
   'scripts/browser-probe.mjs',
   'samples/field-notes/README.md',
   'LICENSE',
@@ -56,11 +72,13 @@ for (const f of [
   fs.cpSync(f, join(target, f), { recursive: true })
 // The npm build ships runnable JS and text guides. Keep media and developer-only
 // references in the source archive without leaving broken links in the package.
-const guides = fs
-  .readdirSync('docs/guides')
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => join('docs/guides', f))
-for (const file of ['README.md', 'SECURITY.md', 'samples/field-notes/README.md', ...guides]) {
+for (const file of [
+  'README.md',
+  'CHANGELOG.md',
+  'SECURITY.md',
+  'samples/field-notes/README.md',
+  ...guides,
+]) {
   const dest = join(target, file)
   const content = fs
     .readFileSync(dest, 'utf8')
@@ -70,6 +88,7 @@ for (const file of ['README.md', 'SECURITY.md', 'samples/field-notes/README.md',
       const original = join(dirname(file), relative)
       if (!fs.existsSync(original))
         throw Error('Missing documentation target in ' + file + ': ' + href)
+      if (file === 'README.md' && (image || relative.endsWith('.webm'))) return ''
       if (fs.existsSync(join(target, original))) return match
       if (relative.endsWith('.ts') && fs.existsSync(join(target, original.replace(/\.ts$/, '.js'))))
         return match.replace(href, href.replace(/\.ts$/, '.js'))
@@ -77,11 +96,7 @@ for (const file of ['README.md', 'SECURITY.md', 'samples/field-notes/README.md',
         (image ? 'Image in source archive · ' : '') + label + (image ? '' : ' (source archive)')
       )
     })
-  const note =
-    file === 'README.md'
-      ? '> **Compiled npm package** · Start with [Local npm archive](#local-npm-archive). Use npx --offline chaos-lens for CLI examples. The pnpm build commands, media and source references require the matching source ZIP.\n\n'
-      : ''
-  fs.writeFileSync(dest, note + content)
+  fs.writeFileSync(dest, content.replace(/^\*\*\*\* · /gm, '').replace(/\n{3,}/g, '\n\n'))
 }
 const dashboard = createRequire(new URL('../apps/dashboard/package.json', import.meta.url))
 for (const font of ['inter', 'jetbrains-mono'])
@@ -102,6 +117,22 @@ const bin = { 'chaos-lens': 'packages/cli/launch.js' }
 fs.chmodSync(join(target, bin[name]), 0o755)
 fs.writeFileSync(
   join(target, 'package.json'),
-  JSON.stringify({ name, version, license, engines, type: 'module', bin, dependencies }, null, 2) +
-    '\n',
+  JSON.stringify(
+    {
+      name,
+      version,
+      description,
+      keywords,
+      repository,
+      homepage,
+      bugs,
+      license,
+      engines,
+      type: 'module',
+      bin,
+      dependencies,
+    },
+    null,
+    2,
+  ) + '\n',
 )

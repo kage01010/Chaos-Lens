@@ -1,6 +1,6 @@
 // Run from the clean install directory, with no source tree on the module path.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { resolve } from 'node:path'
@@ -11,6 +11,27 @@ const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const pkg = resolve('node_modules/chaos-lens')
 const manifest = read(resolve(pkg, 'package.json'))
 const bin = resolve(pkg, manifest.bin['chaos-lens'])
+assert.equal(manifest.name, 'chaos-lens')
+assert.equal(manifest.license, 'Apache-2.0')
+assert.equal(manifest.private, undefined)
+assert.equal(manifest.scripts, undefined)
+assert.equal(manifest.devDependencies, undefined)
+for (const file of ['desktop', 'docs/guides/desktop.md', 'node_modules/electron']) {
+  assert.equal(existsSync(resolve(pkg, file)), false)
+}
+for (const path of Object.keys(read('package-lock.json').packages)) {
+  assert.doesNotMatch(
+    path,
+    /node_modules\/(?:electron(?:-builder)?|@electron\/[^/]+|app-builder-lib|nsis)$/,
+  )
+}
+const rejected = spawnSync(process.execPath, [bin, '--json', 'ci', '--private=SECRET_MARKER'], {
+  encoding: 'utf8',
+  timeout: 10000,
+})
+assert.equal(rejected.status, 2)
+assert.doesNotMatch(rejected.stdout + rejected.stderr, /SECRET_MARKER/)
+assert.match(JSON.parse(rejected.stdout).detail, /ci --help/)
 const result = read('artifacts/results.json')
 assert.equal(result.status, 'success')
 assert.equal(result.policy, 'strict')

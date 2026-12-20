@@ -83,6 +83,13 @@ test('disrupted custom measurements survive profile changes, archive and deletio
     expect(ciResult([baseline, rows[3]], 'assertions').code).toBe(0)
     expect(ciResult([rows[5], r], 'assertions')).toMatchObject({ status: 'inconclusive', code: 1 })
     expect(ciResult([rows[5], r], 'report-only').code).toBe(0)
+    const failure = ciResult(
+      [{ ...r, outcome: 'CONFIGURATION_ERROR', message: 'PRIVATE_VERSION' }],
+      'strict',
+    )
+    expect(failure).toMatchObject({ code: 2, status: 'infrastructure' })
+    expect(failure.explanation).toContain('Check project dependencies')
+    expect(JSON.stringify(failure)).not.toContain('PRIVATE_VERSION')
     expect(groups([r, { ...r, custom: { ...d, value: 1300 } }], 'profile')).toHaveLength(2)
     expect(stats(rows)).toMatchObject({
       total: 6,

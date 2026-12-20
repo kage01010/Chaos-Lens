@@ -24,10 +24,10 @@ Save this declarative example as `field.json`. It contains no executable fields.
 ```
 
 ```sh
-pnpm chaos-lens profiles import field.json
-pnpm chaos-lens profiles list
-pnpm chaos-lens run --project notes --suite save --compare --custom field-outage
-pnpm chaos-lens profiles export field-outage exported.json
+npx --offline chaos-lens profiles import field.json
+npx --offline chaos-lens profiles list
+npx --offline chaos-lens run --project notes --suite save --compare --custom field-outage
+npx --offline chaos-lens profiles export field-outage exported.json
 ```
 
 Version 1 requires one condition. Only viewport accepts and requires `height`. IDs are unique, start with a lowercase letter and allow lowercase letters, digits and hyphens up to 48 characters. Names are limited to 64 characters and descriptions to 180. Use public labels. Unknown fields and invalid ranges are rejected. Dashboard imports are limited to 16 KiB.

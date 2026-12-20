@@ -68,3 +68,7 @@ export function documentHtml(
     '<footer>Chaos Lens · Local experiment record · Times in milliseconds</footer></main></html>'
   )
 }
+
+export const cliInvocation = import.meta.url.endsWith('.ts')
+  ? 'pnpm chaos-lens'
+  : 'npx --offline chaos-lens'

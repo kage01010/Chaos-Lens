@@ -2,7 +2,7 @@
 
 ## Registered applications
 
-Start with `pnpm chaos-lens doctor --project notes` using your ID. If it reports `READY`, run a baseline. The diagnostic cannot test code it avoids loading. Inspect private runner errors by running the spec directly in the trusted project.
+Start with `npx --offline chaos-lens doctor --project notes` using your ID. If it reports `READY`, run a baseline. The diagnostic cannot test code it avoids loading. Inspect private runner errors by running the spec directly in the trusted project.
 
 | Symptom                                 | First check                                                                                                                                                                             |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,29 +23,29 @@ Run these individually at the workspace root. The first three commands need no b
 
 ```sh
 node --version
-pnpm --version
-pnpm chaos-lens scenarios list
-pnpm chaos-lens run interrupted-save --mode corrected
+npm --version
+npx --offline chaos-lens scenarios list
+npx --offline chaos-lens run interrupted-save --mode corrected
 ```
 
-Use Node 24.x at least 24.14 and pnpm 10.34.10. Expect ten presets and a corrected run with two passing checks. Record the UUID. If the command succeeds but the UI fails, start with the dashboard section.
+Use Node 24.x at least 24.14 and npm. Source builds need pnpm 10.34.10. Expect ten presets and a corrected run with two passing checks. Record the UUID. If the command succeeds but the UI fails, start with the dashboard section.
 
 ## Installation and startup
 
-| Symptom                                                              | What to do                                                                                                                                                                                                 |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm` is unavailable                                                | Install the pinned version with `npm install --global pnpm@10.34.10` and reopen the terminal. If PowerShell blocks the script launcher, use `pnpm.cmd` for these commands.                                 |
-| Unknown `.ts` extension, unsupported syntax or missing `node:sqlite` | Check the executable in this terminal with `node -p "process.execPath"`. Select the supported Node 24 runtime.                                                                                             |
-| Missing workspace packages or frozen lockfile mismatch               | Run `pnpm install --frozen-lockfile` next to `pnpm-workspace.yaml`. Check that the source and lockfile came from the same revision. A new machine needs access to the packages, or a populated pnpm store. |
-| Chromium executable missing after installation                       | Run `pnpm exec playwright install chromium --only-shell` in the same environment. Check whether `PLAYWRIGHT_BROWSERS_PATH` or the user account changed. The project launches Playwright's matching shell.  |
-| Linux reports missing browser libraries                              | Use `pnpm exec playwright install --with-deps chromium --only-shell` on a machine where installing system dependencies is allowed.                                                                         |
-| Windows file path or access errors                                   | Extract to a short, writable local directory and start there. Close other processes holding files before replacing a checkout.                                                                             |
-| Node experimental API warning or Lucide client directive warning     | The fixture uses Node's TypeScript stripper and the dashboard is a client-only bundle. These warnings appeared on the verified build. Check the exit code and any separate errors.                         |
+| Symptom                                                              | What to do                                                                                                                                                                                                    |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm` is unavailable                                                | Install the pinned version with `npm install --global pnpm@10.34.10` and reopen the terminal. If PowerShell blocks the script launcher, use `pnpm.cmd` for these commands.                                    |
+| Unknown `.ts` extension, unsupported syntax or missing `node:sqlite` | Check the executable in this terminal with `node -p "process.execPath"`. Select the supported Node 24 runtime.                                                                                                |
+| Missing workspace packages or frozen lockfile mismatch               | Run `pnpm install --frozen-lockfile` next to `pnpm-workspace.yaml`. Check that the source and lockfile came from the same revision. A new machine needs access to the packages, or a populated pnpm store.    |
+| Chromium executable missing after installation                       | Run `npx --offline playwright install chromium --only-shell` in the same environment. Check whether `PLAYWRIGHT_BROWSERS_PATH` or the user account changed. The project launches Playwright's matching shell. |
+| Linux reports missing browser libraries                              | Use `npx --offline playwright install --with-deps chromium --only-shell` on a machine where installing system dependencies is allowed.                                                                        |
+| Windows file path or access errors                                   | Extract to a short, writable local directory and start there. Close other processes holding files before replacing a checkout.                                                                                |
+| Node experimental API warning or Lucide client directive warning     | The fixture uses Node's TypeScript stripper and the dashboard is a client-only bundle. These warnings appeared on the verified build. Check the exit code and any separate errors.                            |
 
 ## Dashboard and playground
 
-- **Missing assets or stale UI.** Run `pnpm build`, restart `pnpm start` and reload the printed URL. Browser integration tests also use the built files.
-- **Address already in use.** Choose `pnpm chaos-lens dashboard --port 4190`. The standalone playground uses a different port. A dashboard already has its own preview service.
+- **Missing assets or stale UI.** Reinstall the verified archive in a clean directory. For source builds run `pnpm build`, restart `pnpm start` and reload the printed URL. Browser integration tests also use the built files.
+- **Address already in use.** Choose `npx --offline chaos-lens dashboard --port 4190`. The standalone playground uses a different port. A dashboard already has its own preview service.
 - **403 or a disconnected dashboard.** Open the printed `http://127.0.0.1` address directly. The server checks host and origin. After a restart reload the whole page so it gets the new preview address.
 - **My manual edit disappeared.** The preview is independent of the runner. Change the YAML in **Scenarios** to change the recorded input. Each run opens a clean context.
 - **Runs are missing.** Check **Settings → Local storage** and compare it with the current directory for the CLI. Check retention and any active history filters. An ID from a screenshot or another checkout will not resolve in a new database.
@@ -61,7 +61,7 @@ Use Node 24.x at least 24.14 and pnpm 10.34.10. Expect ten presets and a correct
 | Inconsistent results on a busy host                 | Run the same seed with `--pair`, then `--repeat 3`. Inspect actual request spans and the final observation. Use `within` for an eventual match or a final snapshot for stale updates. Raising the run timeout alone does not extend a fixed wait. |
 | Recovery shows Unobserved                           | Check for the first Online event, a matching post-reconnect HTTP success and the corresponding completion state. A Saved label alone does not qualify.                                                                                            |
 | Generated test fails to load or passes unexpectedly | Keep the spec directly in `regressions/` and run from the workspace root. Check `CHAOS_MODE` and whether the source was a baseline. Exports default to corrected mode.                                                                            |
-| JSON parser fails                                   | Use `pnpm --silent chaos-lens ... --json` and read only stdout. Keep stderr separate. `run` returns an array and `replay` returns one object.                                                                                                     |
+| JSON parser fails                                   | Use `npx --offline chaos-lens ... --json` and read only stdout. Keep stderr separate. `run` returns an array and `replay` returns one object.                                                                                                     |
 
 ## Local evidence
 
@@ -73,4 +73,4 @@ When reporting a defect, include the command, OS, Node and pnpm versions, browse
 
 ## 0.3.0 checks
 
-Use the [code reference](diagnostics.md) for configuration, port conflicts, conflicting preferences and storage issues. After restarting the dashboard, choose Get started → Try Independent Sample to restart Field Notes. Matching registrations are reused. Keep port 4399 free. For installation and recovery see the [desktop guide](desktop.md) and [database guide](migration.md).
+Use the [code reference](diagnostics.md) for configuration, port conflicts, conflicting preferences and storage issues. After restarting the dashboard, choose Get started → Try Independent Sample to restart Field Notes. Matching registrations are reused. Keep port 4399 free. For installation and recovery see the [setup guide](setup.md) and [database guide](migration.md).

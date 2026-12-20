@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased · proposed 0.3.1
+
+The working version remains `0.3.1-rc.2`. This line targets a first public npm release with matching GitHub source. [Draft notes](docs/releases/npm-stable.md)
+
+- Ship the CLI, engine, browser dashboard, Field Notes and ten playground scenarios together. Use npm to install the archive. Use the installed CLI to replay reports.
+- Keep CI arguments and arbitrary error messages out of CI diagnostics and summaries. Preserve fixed usage hints, separate exit policies and conservative comparison outcomes.
+- Validate report download names, formats and IDs. Check stored test completion before accepting a pass. Preserve trust resets when targets change and restrict dashboard content.
+- Explain invalid profiles, mismatched runner versions, failed root probes, missing browsers and first-tab failures. Check the Node minimum before loading SQLite.
+- Retain schema 4 and the exact Playwright Test allowlist. Native desktop distribution, the Windows installer and Firefox qualification are deferred.
+
 ## v0.3.0 · Unpublished candidate
 
 [Release notes](docs/releases/v0.3.0.md) · [Upgrade](docs/guides/migration.md) · [Audit](docs/audits/AUDIT-0.3.0.md)

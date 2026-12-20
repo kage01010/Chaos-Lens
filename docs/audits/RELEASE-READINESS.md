@@ -1,15 +1,14 @@
-# Release readiness · 0.3.1-rc.2
+# Release readiness · npm and GitHub
 
 ## Decisions
 
-| Deliverable       | Recommendation                            | Conditions                                                                                                                                                                                                       |
-| ----------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source            | Candidate evaluation only                 | Restrict claims to the [verified matrix](../guides/compatibility-matrix.md). Gate any public prerelease on a clean extracted-tree verification, expected controls and documentation checks. No stable promotion. |
-| CLI               | Candidate evaluation from a local tarball | Require a clean install outside the repository, doctor, real strict comparisons, correct negative controls and generated spec. No registry publication in this cycle.                                            |
-| Windows portable  | Hold public release                       | Unsigned. Node-mode service and component tests cannot qualify the window, native exports or packaged app lifecycle.                                                                                             |
-| Windows installer | Hold public release                       | Unsigned. No disposable Windows VM was available. Installation, upgrade and removal need separate native evidence.                                                                                               |
+Evaluate the engine, CLI, installed browser dashboard, CI policies, registered suites and ten playground scenarios together. Keep `0.3.1-rc.2` during evaluation. The proposed stable number is `0.3.1`, subject to maintainer approval and registry checks. Earlier 0.3.0 notes describe an unpublished candidate. This stabilization preserves the schema, command names, exact runner allowlist and verdict meanings.
 
-Final artifact results and any stricter decision accompany the archives. Do not transfer historical native passes to this build. Hosted Actions, Linux and macOS await actual execution. Firefox remains experimental and failed here. Source and CLI with Chromium can be assessed independently.
+- Require a clean source build, type, lint, format and schema checks, the complete test suite, independent positive and negative controls and the [supported browser matrix](../guides/compatibility-matrix.md).
+- Install the exact archive outside the checkout. Check the CLI, dashboard, privacy, reports, notices, dependency graph and publish dry run. Build without the desktop tree as an isolation check.
+- Review each reported code scanning alert against the release revision and check current runtime and build advisories separately. Record inaccessible evidence as unknown. Verify publication rights and the final versioned archive before distribution.
+
+The candidate handoff records pass and hold decisions. Hosted runs, Linux and macOS need their own evidence. Experimental Firefox is excluded. The desktop procedures below apply only to future native distribution.
 
 ## Native Windows verification still required
 
@@ -22,4 +21,4 @@ Final artifact results and any stricter decision accompany the archives. Do not 
 6. Close idle, during execution, after cancellation and during failed browser startup. Check owned browser, helper and service processes, loopback listeners, temporary jobs and SQLite handles. Repeat after an upgrade from an earlier installed release with seeded history. Check path-dependent registrations and all preferences after migration.
 7. Uninstall normally. Check shortcut and executable removal, absence of running helpers and retention of expected user data. Reinstall and reopen the same records. Restore the VM snapshot. Verify signed release files using the [desktop signing procedure](../guides/desktop.md).
 
-No code-signing keys were supplied or requested. A passing signature check and an actual native lifecycle run remain independent release requirements.
+No code-signing keys were supplied or requested. A passing signature check and an actual native lifecycle run remain independent native release requirements.

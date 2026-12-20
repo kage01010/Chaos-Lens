@@ -2,6 +2,10 @@
 
 Windows x64, build 26300.10251, Node 24.24.0. VERIFIED means a local test produced the observation. UNSUPPORTED means deliberately excluded by the adapter. FAILED is an observed failure. ENVIRONMENT BLOCKED identifies a demonstrated host barrier. NOT TESTED means there is no result to rely on.
 
+## npm release scope
+
+Use Node 24.x from 24.14.0. Windows x64 with Node 24.24.0 is the measured environment. [Exact runner versions and browser builds](compatibility.md) apply to registered projects. Chromium covers ten playground scenarios and six registered disruptions. WebKit covers registered comparisons only. The browser dashboard runs from the local CLI without a native desktop host. Firefox is excluded from stable support. Its historical probe results below are retained for diagnosis.
+
 ## Playwright 1.66.0 on Windows
 
 | Check                                    | Chromium 160.0.8195.19 | WebKit 27.2 | Firefox 162.0 |
@@ -22,7 +26,7 @@ The standalone probe checks a PNG from the raw browser. Registered projects omit
 
 Only Chromium is allowed with Playwright Test 1.64.1 and 1.65.2. Each project's own matching Chromium (156.0.8078.4 and 159.0.8154.6 respectively) passed the baseline and all six profiles. Doctor defers their browser check to the trusted execution process. Do not infer another patch or platform. The versions, hints and capabilities used by the UI, service and CLI live in `packages/shared/compatibility.ts`. Experimental Firefox remains selectable for diagnosis only. Use a single reviewed, local origin without redirects. WebKit routing cannot guarantee redirect containment. A rejected result does not undo network activity.
 
-## Reproduce with a new browser cache
+## Deferred Firefox investigation with a new browser cache
 
 In an empty directory install the official Playwright distribution. Copy `scripts/browser-probe.mjs` here from the release. It imports no Chaos Lens code. Use a fresh cache path for each installation.
 
@@ -45,11 +49,10 @@ On 17 December 2026 the local Windows probes again passed for Chromium and WebKi
 
 ## Platform scope
 
-| Platform    | Node source and CLI            | Native desktop                       | Hosted CI  |
-| ----------- | ------------------------------ | ------------------------------------ | ---------- |
-| Windows x64 | VERIFIED for the Chromium path | ENVIRONMENT BLOCKED before readiness | NOT TESTED |
-| Ubuntu x64  | NOT TESTED                     | NOT TESTED                           | NOT TESTED |
-| macOS ARM64 | NOT TESTED                     | NOT TESTED                           | NOT TESTED |
-| macOS x64   | NOT TESTED                     | NOT TESTED                           | NOT TESTED |
+| Platform            | npm CLI and browser dashboard             | Hosted jobs |
+| ------------------- | ----------------------------------------- | ----------- |
+| Windows x64         | Locally verified within the runner matrix | NOT TESTED  |
+| Ubuntu x64          | NOT TESTED                                | NOT TESTED  |
+| macOS ARM64 and x64 | NOT TESTED                                | NOT TESTED  |
 
-The manual source and experimental Firefox workflows use four runner labels from the [hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). The shell path tests are string fixtures on Windows. Linux and both macOS builds need native execution, permission checks and process cleanup checks. No Linux or macOS binary is supplied.
+Hosted workflows are manual. Native process cleanup and filesystem behavior need separate checks on each additional OS. Desktop and installer qualification are deferred.

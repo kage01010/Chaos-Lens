@@ -220,7 +220,7 @@ export async function diagnose(p?: Project, db?: Store): Promise<Availability> {
         return invalid(
           name + ' executable missing',
           'The matching browser was not found in the configured cache.',
-          'Run pnpm exec playwright install ' +
+          'Run npx --offline playwright install ' +
             engine +
             (engine === 'chromium' ? ' --only-shell' : '') +
             ' in the reviewed workspace.',

@@ -97,6 +97,64 @@ test('CI identifies missing trust only on the terminal and keeps summaries sanit
   }
 })
 
+test.each([
+  ['--json', 'ci', '--private=SENSITIVE_TOKEN'],
+  ['ci', '--private=SENSITIVE_TOKEN'],
+  ['ci', '--sample', 'SENSITIVE_TOKEN', '--json'],
+])('CI rejects malformed arguments without echoing them (case %#)', (...args) => {
+  const cwd = scratch()
+  try {
+    const result = cli(cwd, ...args)
+    expect(result.status).toBe(2)
+    expect(result.stderr + result.stdout).not.toContain('SENSITIVE_TOKEN')
+    const detail = args.includes('--json') ? JSON.parse(result.stdout).detail : result.stderr
+    expect(detail).toContain('ci --help')
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
+test('CI omits project validation details from stdout and all three summaries', () => {
+  const cwd = scratch()
+  try {
+    const summary = join(cwd, 'job.md')
+    const result = spawnSync(
+      process.execPath,
+      [
+        resolve('packages/cli/main.ts'),
+        'ci',
+        '--directory',
+        'PRIVATE_DIRECTORY',
+        '--suite',
+        'PRIVATE_FILE.spec.ts',
+        '--origin',
+        'http://localhost:8090',
+        '--trust',
+      ],
+      {
+        cwd,
+        encoding: 'utf8',
+        timeout: 15000,
+        env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+      },
+    )
+    expect(result.status).toBe(2)
+    const json = JSON.parse(result.stdout)
+    expect(json).toMatchObject({
+      status: 'infrastructure',
+      code: 2,
+      explanation: expect.stringMatching(/^CL-/),
+    })
+    expect(json).not.toHaveProperty('detail')
+    expect(json).toEqual(JSON.parse(readFileSync(join(cwd, 'artifacts/results.json'), 'utf8')))
+    const markdown = readFileSync(summary, 'utf8')
+    expect(markdown).toEqual(readFileSync(join(cwd, 'artifacts/summary.md'), 'utf8'))
+    expect(result.stdout + result.stderr + markdown).not.toMatch(/PRIVATE_|localhost|8090/)
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
 test('diagnostic detail is one bounded line without a filesystem path or parser excerpt', () => {
   expect(errorDetail(Error('reason\nprivate'))).toBe('reason')
   expect(errorDetail(Error('x'.repeat(400)))).toHaveLength(240)

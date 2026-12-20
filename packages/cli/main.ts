@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { ciCommand } from './ci.ts'
+import { ciCommand, CiUsageError } from './ci.ts'
 import { diagnostic, errorDetail } from '../shared/diagnostics.ts'
 import release from '../../package.json' with { type: 'json' }
 import { executeProject } from '../engine/registered.ts'
@@ -28,6 +28,7 @@ import { report, regression } from '../reporter/index.ts'
 import { config, saveConfig, type Settings } from '../engine/settings.ts'
 import { playground } from '../../apps/playground/index.ts'
 
+let inCi = false
 const cli = new Command('chaos-lens')
   .description(
     'Compare trusted Playwright suites under browser disruptions or explore the playground.',
@@ -36,14 +37,14 @@ const cli = new Command('chaos-lens')
     'after',
     `
 Check a registered project:
-  pnpm chaos-lens projects list
-  pnpm chaos-lens doctor --project notes
-  pnpm chaos-lens run --project notes --suite save --compare --profile offline
+  npx --offline chaos-lens projects list
+  npx --offline chaos-lens doctor --project notes
+  npx --offline chaos-lens run --project notes --suite save --compare --profile offline
 
 Try a local experiment:
-  pnpm chaos-lens run interrupted-save --mode buggy --pair
-  pnpm chaos-lens run interrupted-save --mode corrected
-  pnpm chaos-lens history
+  npx --offline chaos-lens run interrupted-save --mode buggy --pair
+  npx --offline chaos-lens run interrupted-save --mode corrected
+  npx --offline chaos-lens history
 
 Run exits 0 for success, 1 for a mismatch, 2 for execution or usage errors and 130 for cancellation.
 Strict CI also exits 3 for inconclusive comparisons. Other CI policies can exit 0 without a pass.
@@ -51,6 +52,9 @@ See docs/guides/cli.md for replay, reporting and automation.`,
   )
   .version(release.version)
   .exitOverride()
+  .hook('preSubcommand', (_, command) => {
+    inCi = command.name() === 'ci'
+  })
   .option('--json', 'machine-readable output')
 const json = () => !!cli.opts().json
 const print = (obj: unknown) => console.log(json() ? JSON.stringify(obj) : obj)
@@ -450,14 +454,21 @@ try {
 } catch (e) {
   if (!(e instanceof CommanderError && e.exitCode === 0)) {
     const issue = diagnostic(e)
-    const detail = errorDetail(e)
+    const detail = !inCi
+      ? errorDetail(e)
+      : e instanceof CiUsageError
+        ? e.message
+        : e instanceof CommanderError
+          ? 'Invalid CI arguments. Run chaos-lens ci --help.'
+          : 'Check the temporary directory and summary output permissions.'
     const message =
-      e instanceof CommanderError
+      !inCi && e instanceof CommanderError
         ? e.message
         : issue.code + ' · ' + issue.title + '. ' + issue.action
     if (json() || process.argv.includes('--json'))
       console.log(JSON.stringify({ error: message, issue, detail }))
-    else if (!(e instanceof CommanderError)) console.error('Chaos Lens · ' + message + ' ' + detail)
+    else if (inCi || !(e instanceof CommanderError))
+      console.error('Chaos Lens · ' + message + ' ' + detail)
     process.exitCode = ctrl.signal.aborted ? 130 : 2
   }
 } finally {

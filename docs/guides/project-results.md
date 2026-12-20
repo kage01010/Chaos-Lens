@@ -20,10 +20,10 @@ All six were exercised in headless Chromium. Bandwidth and latency are emulation
 With [the sample registered](../../README.md#try-field-notes), try these individually.
 
 ```sh
-pnpm chaos-lens run --project notes --suite save --baseline
-pnpm chaos-lens run --project notes --suite save --disrupted --profile cpu
-pnpm --silent chaos-lens run --project notes --suite save --compare --profile offline --json
-pnpm chaos-lens history --project notes
+npx --offline chaos-lens run --project notes --suite save --baseline
+npx --offline chaos-lens run --project notes --suite save --disrupted --profile cpu
+npx --offline chaos-lens run --project notes --suite save --compare --profile offline --json
+npx --offline chaos-lens history --project notes
 ```
 
 The default mode is compare, using latency when no profile is specified. Budget per run is 3,000–300,000 ms, including setup. `--summary-only` drops individual request events. Use **Cancel** on a dashboard run or Ctrl+C for the active CLI process. Forced cancellation may preempt test teardown. Browser closure discards the isolated context. A missing restoration event remains unconfirmed.
@@ -56,10 +56,10 @@ Page errors count uncaught page exceptions. A passing test can still have page e
 Use **HTML**, **MD** or **JSON** above a single result or compatible pair. For CLI exports, substitute complete UUIDs from project history.
 
 ```sh
-pnpm chaos-lens compare BASELINE_ID DISRUPTED_ID
-pnpm chaos-lens report BASELINE_ID --with DISRUPTED_ID --format html
-pnpm chaos-lens report DISRUPTED_ID --format md
-pnpm chaos-lens report DISRUPTED_ID --format json
+npx --offline chaos-lens compare BASELINE_ID DISRUPTED_ID
+npx --offline chaos-lens report BASELINE_ID --with DISRUPTED_ID --format html
+npx --offline chaos-lens report DISRUPTED_ID --format md
+npx --offline chaos-lens report DISRUPTED_ID --format json
 ```
 
 HTML opens offline. JSON includes structured runs, the optional comparison and reproduction commands. Markdown and HTML include the recorded timeline, outcomes, checks, environment, measurements, limitations and command lines. Files land in the configured store. Move a previous export before requesting the same filename again. Keep the original registration and verify the fingerprint before reproducing. The recipient needs a compatible trusted checkout and authorization to run the commands.
