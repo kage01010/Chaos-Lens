@@ -14,7 +14,18 @@ import {
   CircleX,
   CircleCheck,
 } from 'lucide-react'
-import { api, compare, outcome, complain, useLab, go, time, seconds, type Run } from './session.ts'
+import {
+  errorMessage,
+  api,
+  compare,
+  outcome,
+  complain,
+  useLab,
+  go,
+  time,
+  seconds,
+  type Run,
+} from './session.ts'
 import { matchingRuns } from '../../../packages/shared/metrics.ts'
 import { Timeline } from './Timeline.tsx'
 import { Loading, LoadError } from './Status.tsx'
@@ -33,7 +44,7 @@ function useRun(id?: string) {
           if (live) set(r)
         })
         .catch((error) => {
-          if (live) fail(String(error))
+          if (live) fail(errorMessage(error))
         })
     return () => {
       live = false

@@ -1,3 +1,5 @@
+import '../../../packages/shared/dashboard-validation.ts'
+import { started } from './onboarding.ts'
 import { Boundary } from './Boundary.tsx'
 import { Trends } from './Trends.tsx'
 import { ChartNoAxesCombined } from 'lucide-react'
@@ -70,7 +72,7 @@ function App() {
   }, [info?.settings.appearance])
   const [routeName, id = '', other = ''] = hash.split('/')
   const page = !routeName
-    ? localStorage.getItem('lens-started')
+    ? started.read()
       ? 'overview'
       : 'welcome'
     : routeName === 'run' && !id

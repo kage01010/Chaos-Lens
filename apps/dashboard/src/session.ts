@@ -73,7 +73,8 @@ export const useLab = create<State>((set, get) => ({
           pair: get().pair.filter((id) => snapshot.runs.some((r) => r.id === id)),
         })
     } catch (error) {
-      if (version === snapshotVersion) set({ connected: false, connectionError: String(error) })
+      if (version === snapshotVersion)
+        set({ connected: false, connectionError: errorMessage(error) })
     }
   },
   async reload() {
@@ -82,7 +83,7 @@ export const useLab = create<State>((set, get) => ({
       set({ info })
       await get().poll()
     } catch (e) {
-      set({ connected: false, connectionError: String(e) })
+      set({ connected: false, connectionError: errorMessage(e) })
     }
   },
   async launch(o) {
@@ -93,14 +94,14 @@ export const useLab = create<State>((set, get) => ({
       await get().reload()
       go('run/' + id)
     } catch (e) {
-      set({ error: String(e) })
+      set({ error: errorMessage(e) })
     } finally {
       set({ busy: false })
     }
   },
 }))
 export function complain(e: unknown) {
-  useLab.setState({ error: String(e) })
+  useLab.setState({ error: errorMessage(e) })
 }
 export const seconds = (ms: number) => (ms / 1000).toFixed(2) + 's'
 export const time = (iso: string) =>
@@ -111,3 +112,7 @@ export const time = (iso: string) =>
     minute: '2-digit',
     second: '2-digit',
   })
+
+export function errorMessage(value: unknown) {
+  return value instanceof Error ? value.message : String(value)
+}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Copy, Plus, Upload, Download } from 'lucide-react'
-import { api, complain } from './session.ts'
+import { errorMessage, api, complain } from './session.ts'
 import { profiles, type Profile } from '../../../packages/shared/profiles.ts'
 import {
   builtin,
@@ -42,7 +42,7 @@ export function Profiles() {
       change(undefined)
       await load()
     } catch (e) {
-      fail(String(e))
+      fail(errorMessage(e))
     } finally {
       wait(false)
     }

@@ -1,3 +1,4 @@
+import { sampleInfo } from './onboarding.ts'
 import { browserNames, browserHints, engines } from '../../../packages/shared/compatibility.ts'
 import { Inspect, Checks } from './Welcome.tsx'
 import type { Availability } from '../../../packages/shared/projects.ts'
@@ -16,7 +17,7 @@ import {
   Settings2,
   Trash2,
 } from 'lucide-react'
-import { api, go, complain, time, seconds } from './session.ts'
+import { errorMessage, api, go, complain, time, seconds } from './session.ts'
 import { Loading } from './Status.tsx'
 import { Wizard } from './Wizard.tsx'
 import { AvailabilityCheck, ResultBadge } from './ProjectStatus.tsx'
@@ -25,7 +26,7 @@ import type { Project, ProjectList, ProjectSummary } from '../../../packages/sha
 
 function Registration({ project: p }: { project?: Project }) {
   const sample = location.hash.endsWith('/sample')
-    ? (JSON.parse(sessionStorage.getItem('lens-sample') ?? 'null') as {
+    ? (JSON.parse(sampleInfo.read() ?? 'null') as {
         directory: string
         origin: string
         extension: string
@@ -114,6 +115,18 @@ function Registration({ project: p }: { project?: Project }) {
               if (request === generation.current) show(status)
               return
             }
+            if (
+              p &&
+              input.retentionDays > 0 &&
+              (!p.retentionDays || input.retentionDays < p.retentionDays) &&
+              !confirm(
+                'Delete runs older than ' +
+                  input.retentionDays +
+                  (input.retentionDays === 1 ? ' day' : ' days') +
+                  ' and save project settings?',
+              )
+            )
+              return
             const saved = await api<Project>(
               p ? 'projects/' + p.id : 'projects',
               p ? { input, revision: p.revision } : input,
@@ -121,7 +134,7 @@ function Registration({ project: p }: { project?: Project }) {
             )
             go('project/' + saved.id)
           } catch (e) {
-            fail(String(e))
+            fail(errorMessage(e))
           } finally {
             wait(false)
           }
@@ -422,7 +435,7 @@ export function ProjectWorkspace({ page, id }: { page: string; id: string }) {
         if (live) set(d)
       })
       .catch((e) => {
-        if (live) fail(String(e))
+        if (live) fail(errorMessage(e))
       })
     return () => {
       live = false

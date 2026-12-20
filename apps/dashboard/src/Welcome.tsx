@@ -1,7 +1,8 @@
+import { started, sampleInfo } from './onboarding.ts'
 import { FlaskConical, FolderPlus, NotebookPen, ArrowRight, FolderOpen } from 'lucide-react'
 import { useState } from 'react'
 import type { Diagnostic, Inspection } from '../../../packages/shared/diagnostics.ts'
-import { api, complain, go } from './session.ts'
+import { errorMessage, api, complain, go } from './session.ts'
 
 declare global {
   interface Window {
@@ -52,7 +53,7 @@ export function Checks({ rows }: { rows: Diagnostic[] }) {
 export function Welcome() {
   const [starting, set] = useState(false)
   const finish = (next: string) => {
-    localStorage.setItem('lens-started', '1')
+    started.write('1')
     go(next)
   }
   return (
@@ -83,7 +84,7 @@ export function Welcome() {
                 'sample',
                 {},
               )
-              sessionStorage.setItem('lens-sample', JSON.stringify(sample))
+              sampleInfo.write(JSON.stringify(sample))
               finish(sample.existing ? 'project/' + sample.existing : 'register//sample')
             } catch (e) {
               complain(e)
@@ -146,7 +147,7 @@ export function Inspect({
           .replace(/[^a-z0-9-]+/g, '-')
           .slice(0, 48)
     } catch (e) {
-      fail(String(e))
+      fail(errorMessage(e))
     } finally {
       wait(false)
     }

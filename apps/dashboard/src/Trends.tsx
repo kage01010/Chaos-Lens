@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { api } from './session.ts'
+import { errorMessage, api } from './session.ts'
 import {
   facets,
   groups,
@@ -33,7 +33,7 @@ export function Trends() {
         if (live) set(d)
       })
       .catch((e) => {
-        if (live) fail(String(e))
+        if (live) fail(errorMessage(e))
       })
     return () => {
       live = false
