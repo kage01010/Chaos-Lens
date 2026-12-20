@@ -221,7 +221,8 @@ else {
   app.on('window-all-closed', () => app.quit())
   app.on('before-quit', (e) => {
     clearTimeout(timer)
-    if (!worker) {
+    // A failed spawn has no PID and can emit error and close without ever emitting exit.
+    if (!worker?.pid) {
       quitting = true
       return
     }
