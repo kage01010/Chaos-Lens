@@ -1,16 +1,16 @@
 # Chaos Lens
 
-**Does your app save the draft when the connection comes back?** Chaos Lens runs a Playwright test twice, once under normal conditions and once with a disruption. Compare requests, assertions and recovery on a shared timeline in your browser or check the result in CI.
+**Run the same Playwright test twice. See what breaks when the network drops.**
 
-**0.3.1** · [CLI reference](docs/guides/cli.md) · [Apache-2.0](LICENSE)
+Chaos Lens compares a baseline run with a disrupted run. The local dashboard puts requests, assertions and recovery on one timeline. The CLI runs the same comparison in CI.
 
-![Field Notes records five baseline checks and seven outage checks. The save returns HTTP 204 after reconnection.](docs/images/field-notes-recovery.png)
+**v0.3.1** · [Quick start](#get-started) · [Your first comparison](#try-field-notes) · [Connect a project](#test-your-own-app) · [CLI reference](docs/guides/cli.md) · [Apache-2.0](LICENSE)
 
-[Watch the 73-second demo](docs/images/field-notes-save.webm)
+![Field Notes compares five baseline checks with seven outage checks. The selected save request returned HTTP 204 after reconnection.](docs/images/field-notes-recovery.png)
 
 ## Get started
 
-Use Git, Node.js 24.x (24.14.0 or later) and pnpm 10.34.10. From a terminal, clone the repository and start the dashboard.
+Use **Node.js 24.x** (24.14.0 or later), **pnpm 10.34.10** and Git. Run these commands from a terminal.
 
 ```sh
 git clone https://github.com/kage01010/Chaos-Lens.git
@@ -19,11 +19,12 @@ pnpm setup:local
 pnpm start
 ```
 
-Setup installs the locked dependencies and Chromium, builds the dashboard and checks your environment. Open the printed loopback URL. Keep the terminal running and press Ctrl+C to stop. For a separate npm project, [build and install the local package](docs/guides/setup.md#quick-start-with-npm).
+Setup installs the locked dependencies and Chromium, builds the dashboard and checks your environment. Open the printed loopback URL. Press Ctrl+C to stop the server.
 
-### Using the installed npm package
+<details>
+<summary>Use a local npm package instead</summary>
 
-From the directory where you installed the archive, run the following commands. For the rest of this guide, replace `pnpm chaos-lens` with `npx --offline chaos-lens`.
+[Build and install the archive](docs/guides/setup.md#quick-start-with-npm), then run these commands in the installation directory.
 
 ```sh
 npx --offline playwright install chromium --only-shell
@@ -31,25 +32,38 @@ npx --offline chaos-lens doctor
 npx --offline chaos-lens dashboard --port 0
 ```
 
+For the examples below, replace `pnpm chaos-lens` with `npx --offline chaos-lens`.
+
+</details>
+
 ## Try Field Notes
 
-The sample editor queues a save while offline. A restored draft can look right even when the server never received it. The [sample test](samples/field-notes/tests/save.spec.ts) checks the actual write and response.
+**Did the server actually get the save?** A draft can survive a reload in session storage even when the write never reached the server. The [Field Notes test](samples/field-notes/tests/save.spec.ts) checks the request and its response.
 
 1. Choose **Get started → Try Independent Sample**. Review the [configuration](samples/field-notes/playwright.config.ts) and test.
 2. Select **Inspect project**, confirm trust, then **Check readiness → Register project**.
-3. Choose **Run experiment → Temporary outage → Review experiment → Run comparison**. Find the POST after reconnection and check for HTTP 204.
+3. Choose **Run experiment → Temporary outage → Review experiment → Run comparison**.
 
-For the same comparison from the checkout, run the following command. It starts and stops its own sample server.
+| Run              | What to look for                                           | Expected result |
+| ---------------- | ---------------------------------------------------------- | --------------- |
+| Baseline         | The editor sends the save immediately.                     | 5 checks pass   |
+| Temporary outage | The editor queues the save and retries after reconnection. | 7 checks pass   |
+
+Select the POST after the **Online** event. HTTP 204 confirms the sample acknowledged the request. [See how a missing write changes the result](docs/guides/missing-write.md).
+
+### Run the comparison in CI
 
 ```sh
 pnpm chaos-lens ci --sample --profile offline --policy strict
 ```
 
-Expect five baseline checks and seven outage checks. Open `artifacts/summary.md` for the summary or use `artifacts/results.json` in [CI](docs/guides/ci.md). [See how the test catches a missing save](docs/guides/missing-write.md).
+This command starts and stops its own sample server. Read `artifacts/summary.md` or parse `artifacts/results.json`. Strict mode returns a nonzero exit code for mismatches, inconclusive results and execution errors. [CI policies and exit codes](docs/guides/ci.md)
 
 ## Test your own app
 
-Start your app separately. Replace the directory, origin, config and spec below with yours. **Review the project first. Its code runs with your permissions.** Use a trusted development environment and synthetic data. [Project setup](docs/guides/projects.md) · [Security policy](SECURITY.md)
+Start your app separately. Replace the directory, origin, config and spec below with yours.
+
+> **Review the project before using `--trust`.** Its code runs with your permissions. Use synthetic data in a development environment you control. [Security policy](SECURITY.md)
 
 ```sh
 pnpm chaos-lens projects inspect "../my-editor"
@@ -60,11 +74,16 @@ pnpm chaos-lens run --project editor --suite save --compare --profile offline
 
 The dashboard accepts projects inside its launch directory, the bundled sample and active registered roots. Register outside projects with the CLI first.
 
+[Registration guide](docs/guides/projects.md) · [Profiles](docs/guides/profiles.md) · [Troubleshooting](docs/guides/troubleshooting.md)
+
 ## Explore the results
 
-- **Reproduce** a failure with a [browser profile](docs/guides/profiles.md) or try ten [playground scenarios](docs/scenarios/README.md) with buggy and corrected implementations.
-- **Inspect** requests, assertions and recovery on a [shared timeline](docs/guides/timeline.md). Export [offline reports](docs/guides/reports.md) in HTML, Markdown or JSON.
-- **Track** [trends](docs/guides/trends.md) across runs. The CLI and dashboard share a local engine and SQLite store. [Architecture](ARCHITECTURE.md)
+| Goal                          | Where to start                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| Practice with a known failure | [Ten playground scenarios](docs/scenarios/README.md) with buggy and corrected implementations |
+| Find the first difference     | [Timeline](docs/guides/timeline.md) with requests, assertions and recovery events             |
+| Share a reproduction          | [Offline reports](docs/guides/reports.md) in HTML, Markdown or JSON                           |
+| Compare recent results        | [Run history and trends](docs/guides/trends.md) in the local SQLite store                     |
 
 ## Browser support
 
@@ -73,7 +92,7 @@ The dashboard accepts projects inside its launch directory, the bundled sample a
 | Chromium | 1.64.1, 1.65.2, 1.66.0 | Offline, viewport, latency, CPU, download and upload |
 | WebKit   | 1.66.0                 | Offline and viewport                                 |
 
-Install the matching browser for your project. Use one tab, one approved origin and the standard page fixture. The playground uses Chromium. [Compatibility guide](docs/guides/compatibility.md) · [Troubleshooting](docs/guides/troubleshooting.md)
+Install the matching browser for your project. Use one tab, one approved origin and the standard page fixture. The playground uses Chromium. [Compatibility guide](docs/guides/compatibility.md)
 
 ## Contribute
 

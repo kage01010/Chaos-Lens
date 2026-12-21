@@ -20,8 +20,6 @@ Open **Projects → Add project**. Enter a public display name and a stable lowe
 
 In **Browser, timeout & retention**, choose the initial viewport, per-run budget, retention and request detail. The defaults are 1280 × 800, 45,000 ms, 30 days and sanitized request events. Supply a public version label when comparing builds. Confirm trust and choose **Register project**. Run **Check**, then **Run experiment → Baseline only → Review experiment → Start experiment**. If the baseline passes, try a [comparison](project-results.md).
 
-![Registered project with verified availability and stored baseline and outage results](../images/project-history.png)
-
 ## Command line
 
 Run these from the npm project where you installed Chaos Lens. Replace the directory, origin and filenames with your reviewed project. A path containing spaces must be quoted. `--trust` confirms that code review.

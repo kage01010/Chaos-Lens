@@ -1,14 +1,12 @@
 # Chaos Lens playground
 
-The screenshots and one-minute walkthrough on this page were recorded with 0.1.0. [Return to project testing](../../README.md).
+This walkthrough covers the original playground. [Return to project testing](../../README.md).
 
 **Reproduce a browser reliability bug, inspect its timeline, and turn the failure into a Playwright test.**
 
 A document editor reports **Saved**. The text box is empty. A test that checks the success message passes. Chaos Lens puts the failed HTTP request, the offline interval and both assertions on the same clock.
 
-[Watch the 60-second demo](../images/chaos-lens.webm) · [Try it yourself](demo.md) · [Read the v0.1.0 release notes](../releases/v0.1.0.md)
-
-![Interrupted Save recorded locally. Both editors say Saved. Only the corrected editor retains the document.](../images/comparison.png)
+[Try it yourself](demo.md) · [Read the v0.1.0 release notes](../releases/v0.1.0.md)
 
 Chaos Lens runs **five bundled synthetic apps** in headless Chromium on your machine. Each has a deliberately buggy implementation and a corrected one. You can change the workflow and disruptions with YAML. The playground accepts fixture targets only. Use [registered projects](projects.md) for your own application.
 
@@ -64,13 +62,9 @@ pnpm exec playwright test interrupted-save.spec.ts
 
 ## Read the evidence
 
-![Chaos timeline showing a disconnected save inside an offline interval and a later editor mismatch](../images/timeline.png)
-
 - **Inspect a run.** Select the failed request, jump to a mismatch, or search the log. Drag the ruler and zoom to separate close events. Both panes in a comparison share a playhead. [Timeline controls](timeline.md)
 - **Change the failure.** Schedule offline periods, bandwidth limits, CPU slowdown, freezes, reloads, response reordering and other conditions. Start with [Interrupted Save](../../examples/interrupted-save.yaml), [Interrupted Upload](../../examples/interrupted-upload.yaml) or [Stale Search Results](../../examples/stale-search-results.yaml). [All ten presets](../scenarios/README.md) · [YAML reference](scenarios.md) · [Editor schema](../../schema.json)
 - **Keep a reproduction.** Replay a stored configuration, reduce a failing workflow against two controls, or export a self-contained HTML report, Markdown, JSON or a Playwright test. Exported tests use the engine in this checkout. [Recorded experiments and limitations](../../research/README.md)
-
-[Overview](../images/overview.png) · [Scenario editor](../images/scenarios.png) · [Phone layout](../images/phone.png)
 
 ## How it works
 

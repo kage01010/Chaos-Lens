@@ -11,8 +11,6 @@ The Windows x64 installer and portable ZIP are **unsigned local candidates**. Wi
 3. Use Ctrl+O for Projects, Ctrl+N for a new experiment and Ctrl+, for preferences. **Browse folders** opens the native picker. Choose an export from a result to request a save location.
 4. Use **View → Open data folder** to locate settings, bounds and history. Back up the entire directory with the app closed before an upgrade or uninstall. The installer is configured to preserve user data. The portable app also uses per-user storage.
 
-![Historical 0.3.0 Windows desktop first launch](../images/desktop-03.jpg)
-
 ## Building
 
 Start from a source archive with Node 24, npm and pnpm 10.34.10. Run on the OS you intend to target. The desktop build uses separate npm lockfiles and the compiled service. Browser downloads and Electron packaging resources require network access on an empty cache.

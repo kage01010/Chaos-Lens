@@ -2,8 +2,6 @@
 
 A single-page synthetic survey journal. It runs independently with Node, its own package, a loopback server and a native Playwright test. No playground registration or Chaos Lens import is used.
 
-![A synthetic marsh observation saved in the running journal](../../docs/images/project-field-notes.png)
-
 ## Run on its own
 
 Use Node 24.14+ and pnpm 10.34.10. From this directory in a standalone copy run the following. In the full Chaos Lens workspace use the root frozen installation instead.
