@@ -1,8 +1,8 @@
 # A save across an outage
 
-[Watch the 75-second recording](../images/chaos-lens-0.2.webm) · [Inspect the sample](../../samples/field-notes/README.md) · [Read the spec](../../samples/field-notes/tests/save.spec.ts)
+[Inspect the sample](../../samples/field-notes/README.md) · [Read the spec](../../samples/field-notes/tests/save.spec.ts)
 
-The recording uses the production dashboard, a fresh local store, real headless Chromium runs and an independent Field Notes listener on an ephemeral loopback port. Captions and a pointer guide the viewer. The local directory is blurred during review. Other screenshots come from separate executions, so ports, IDs and timings differ.
+This walkthrough follows the 0.2.0 dashboard. For the current flow, see [Try Field Notes](../../README.md#try-field-notes).
 
 ## Reproduce in about a minute
 

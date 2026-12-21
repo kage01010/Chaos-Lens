@@ -4,13 +4,11 @@
 
 Open a stored result in **Projects** or **Experiments → Project history**. Use **Compare with** to add the opposite mode for a matching revision. The global **Comparison** page is for playground traces. In the paired view, select the colored condition span, then inspect recorded events on either side. Use **Filter tracks** to isolate requests or assertions. The running clock includes the server probe and browser startup. Test steps use ordinals to avoid exposing private titles.
 
-Look for the approved document load, activation and restoration events. An **Online** marker records the browser event. Compare it with the next request status and the expectations from your own spec. A missing request track can mean detail capture was disabled. Individual request recording is capped at the first 300 requests per test. [Interpret outcomes](project-results.md) · [Phone comparison](../images/project-pair-phone.png)
+Look for the approved document load, activation and restoration events. An **Online** marker records the browser event. Compare it with the next request status and the expectations from your own spec. A missing request track can mean detail capture was disabled. Individual request recording is capped at the first 300 requests per test. [Interpret outcomes](project-results.md)
 
 ## Playground
 
 Open a run from **Experiments** or select a point in the overview's duration chart. The playhead starts at the first observed failure, falling back to an assertion or the last event. Milliseconds are measured from experiment creation. Browser preparation is included.
-
-![A failed browser save with its recorded request error and the later assertion mismatch](../images/inspect.png)
 
 In this recorded Interrupted Save run, the save request began at 403 ms, inside the shaded offline interval. Chromium reported a disconnection. The editor still displayed Saved. At 1417 ms the preservation check observed an empty string. Select **1 failure** to return to the mismatch after inspecting the request. The 1014 ms difference between starts does not establish causality.
 
@@ -36,4 +34,4 @@ Tab to the **Chaos timeline** region. Use the left and right arrows to step thro
 
 Choose two records in **Experiments** and select **Compare**. Both charts use the longer duration and share a cursor, horizontal scroll and zoom. Diagonal hatching beyond a run's end marks time with no further recording. The inspector identifies the selected run. Narrow screens stack the charts. The offline bands still refer to each individual run.
 
-[Interrupted Upload](../images/upload.png) shows several attempts while offline. [The phone layout](../images/phone.png) shows how to inspect a short trace without horizontal scrolling at 1×.
+Interrupted Upload shows several attempts while offline. On a phone, inspect one attempt at a time by selecting its marker.
