@@ -70,15 +70,8 @@ for (const f of [
   'LICENSE',
 ])
   fs.cpSync(f, join(target, f), { recursive: true })
-// The npm build ships runnable JS and text guides. Keep media and developer-only
-// references in the source archive without leaving broken links in the package.
-for (const file of [
-  'README.md',
-  'CHANGELOG.md',
-  'SECURITY.md',
-  'samples/field-notes/README.md',
-  ...guides,
-]) {
+// Keep the root README identical on GitHub and npm. Adapt only the offline guides.
+for (const file of ['CHANGELOG.md', 'SECURITY.md', 'samples/field-notes/README.md', ...guides]) {
   const dest = join(target, file)
   const content = fs
     .readFileSync(dest, 'utf8')
@@ -88,7 +81,6 @@ for (const file of [
       const original = join(dirname(file), relative)
       if (!fs.existsSync(original))
         throw Error('Missing documentation target in ' + file + ': ' + href)
-      if (file === 'README.md' && (image || relative.endsWith('.webm'))) return ''
       if (fs.existsSync(join(target, original))) return match
       if (relative.endsWith('.ts') && fs.existsSync(join(target, original.replace(/\.ts$/, '.js'))))
         return match.replace(href, href.replace(/\.ts$/, '.js'))

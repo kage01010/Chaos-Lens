@@ -35,6 +35,15 @@ for (const path of Object.keys(read('package-lock.json').packages)) {
     /node_modules\/(?:electron(?:-builder)?|@electron\/[^/]+|app-builder-lib|nsis)$/,
   )
 }
+const readme = readFileSync(resolve(pkg, 'README.md'), 'utf8')
+assert.match(readme, /npm install --save-exact chaos-lens\s/)
+assert.match(
+  readme,
+  /!\[.*\]\(https:\/\/raw\.githubusercontent\.com\/.*field-notes-recovery\.png\)/,
+)
+for (const [, href] of readme.matchAll(/\]\(([^)]+)\)/g)) {
+  assert.match(href, /^(https:\/\/|#)/, 'README link requires a repository checkout: ' + href)
+}
 const rejected = spawnSync(process.execPath, [bin, '--json', 'ci', '--private=SECRET_MARKER'], {
   encoding: 'utf8',
   timeout: 10000,

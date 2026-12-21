@@ -1,3 +1,5 @@
+# Avoid dependency symlinks on Windows hosts that restrict their creation.
+nodeLinker: hoisted
 packages:
   - apps/*
   - packages/*
