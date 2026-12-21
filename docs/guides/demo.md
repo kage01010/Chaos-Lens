@@ -6,7 +6,7 @@
 
 ## Before the minute starts
 
-Complete the [installation](../../README.md#get-started), run `pnpm start` and open the printed URL. In **Playground**, select **Interrupted Save**, **Buggy**, one repeat, with **Baseline** off. Keep final screenshots enabled. Have a second terminal open in the workspace root with `CHAOS_MODE` unset. Use an unused filename for the downloaded spec.
+Complete the [installation](setup.md#one-command-checkout-setup), run `pnpm start` and open the printed URL. In **Playground**, select **Interrupted Save**, **Buggy**, one repeat, with **Baseline** off. Keep final screenshots enabled. Have a second terminal open in the workspace root with `CHAOS_MODE` unset. Use an unused filename for the downloaded spec.
 
 ## Run the experiment
 

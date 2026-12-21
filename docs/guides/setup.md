@@ -4,11 +4,11 @@ Use Node.js 24.x from 24.14.0. For the shortest path to the dashboard, follow [G
 
 ## Quick start with npm
 
-To install the CLI in a separate project, first build the archive in a [configured checkout](#one-command-checkout-setup) with `pnpm pack:local`. Copy `dist/chaos-lens-0.3.1.tgz` into an empty directory and run these commands there. Keep using that directory for the same settings and history.
+Use a new directory for the [npm package](https://www.npmjs.com/package/chaos-lens/v/0.3.1). Keep using that directory for the same settings and history.
 
 ```sh
 npm init -y
-npm install --save-exact ./chaos-lens-0.3.1.tgz
+npm install --save-exact chaos-lens@0.3.1
 npm ls fastify --all
 npx --offline playwright install chromium --only-shell
 npx --offline chaos-lens doctor
@@ -18,9 +18,22 @@ npx --offline chaos-lens dashboard --port 0
 
 Look for five passing baseline checks and seven passing outage checks. Open the printed loopback address in a browser. The dashboard ships prebuilt. No global CLI, pnpm, Electron or Windows installer is needed. Stop it with Ctrl+C. To use WebKit with Playwright Test 1.66.0, also run `npx --offline playwright install webkit`. [Supported combinations](compatibility.md)
 
+## Install from an archive
+
+Download `chaos-lens-0.3.1.tgz` and `SHA256SUMS` from [GitHub Releases](https://github.com/kage01010/Chaos-Lens/releases/tag/v0.3.1). Compare the archive hash with the checksum using `Get-FileHash ./chaos-lens-0.3.1.tgz -Algorithm SHA256` in PowerShell or `sha256sum -c SHA256SUMS` on Linux. If they match, follow the npm steps above using `npm install --save-exact ./chaos-lens-0.3.1.tgz` in place of the registry install.
+
 ## One-command checkout setup
 
-Contributors need a source checkout, Node 24.x and pnpm 10.34.10. Use a short writable path on Windows. From the repository root run `pnpm setup:local` for the frozen install, Chromium shell, UI build and doctor. Run `pnpm start` for the dashboard or `pnpm dev` during development. Rebuild after editing dashboard assets. To prepare an archive run `pnpm pack:local` and copy `dist/chaos-lens-0.3.1.tgz` to the separate directory above. Source commands use `pnpm chaos-lens` in place of `npx --offline chaos-lens`.
+Use Git, Node.js 24.x and pnpm 10.34.10. Choose a short writable path on Windows.
+
+```sh
+git clone https://github.com/kage01010/Chaos-Lens.git
+cd Chaos-Lens
+pnpm setup:local
+pnpm start
+```
+
+If you already have a checkout, start with `pnpm setup:local` at the repository root. This installs locked dependencies and Chromium, builds the dashboard and runs doctor. Use `pnpm dev` for development and rebuild after editing dashboard assets. Source commands use `pnpm chaos-lens` in place of `npx --offline chaos-lens`. To test a local build, run `pnpm pack:local` and install the resulting archive from `dist/` in a separate directory.
 
 ## Check registered projects
 

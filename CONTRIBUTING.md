@@ -4,7 +4,7 @@ Start with a specific user-visible failure or a small documentation improvement.
 
 ## Set up a working tree
 
-Follow [the installation steps](README.md#get-started) from the repository root. The project uses native TypeScript execution in Node and a production Vite build for the dashboard. There is no package publishing step.
+Follow [the installation steps](docs/guides/setup.md#one-command-checkout-setup) from the repository root. The project uses native TypeScript execution in Node and a production Vite build for the dashboard. There is no package publishing step.
 
 ```sh
 pnpm build

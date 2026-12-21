@@ -4,7 +4,7 @@ Use this mode only for a developer-controlled, non-production QA environment wit
 
 ## Rehearse on loopback
 
-Start Field Notes with `pnpm --dir samples/field-notes start` after [installation](../../README.md#get-started). Use a distinct ID so the local and staging rehearsals have separate histories.
+Start Field Notes with `pnpm --dir samples/field-notes start` after [installation](setup.md#one-command-checkout-setup). Use a distinct ID so the local and staging rehearsals have separate histories.
 
 ```sh
 npx --offline chaos-lens projects add notes-qa --name "Field Notes QA" --environment STAGING --directory samples/field-notes --origin http://127.0.0.1:4399 --suite save=tests/save.spec.ts --trust --authorized
