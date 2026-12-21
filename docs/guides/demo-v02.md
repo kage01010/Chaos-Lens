@@ -6,7 +6,7 @@ This walkthrough follows the 0.2.0 dashboard. For the current flow, see [Try Fie
 
 ## Reproduce in about a minute
 
-Complete [installation](../../README.md#get-started). Start the dashboard and, in another terminal, run `pnpm --dir samples/field-notes start`. Review the test and config before granting trust. Use a new ID if a registration already exists.
+Complete [installation](setup.md#one-command-checkout-setup). Start the dashboard and, in another terminal, run `pnpm --dir samples/field-notes start`. Review the test and config before granting trust. Use a new ID if a registration already exists.
 
 | Seconds | Action and evidence                                                                                                                                                                                                                                         |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

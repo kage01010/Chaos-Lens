@@ -1,10 +1,10 @@
 # Chaos Lens 0.3.1
 
-Compare a Playwright baseline with a disrupted run from the CLI or browser dashboard. [Start from source](../../README.md#get-started) or [build a local npm archive](../guides/setup.md#quick-start-with-npm).
+Compare a Playwright baseline with a disrupted run from the CLI or browser dashboard. [Install from npm](../../README.md#get-started) or [use the release archive](../guides/setup.md#install-from-an-archive).
 
 ## Start with a local outage
 
-From the configured checkout, run `pnpm chaos-lens ci --sample --profile offline --policy strict`. The sample verifies a queued save after reconnection and writes results to `artifacts/`.
+From the installation directory, run `npx --offline chaos-lens ci --sample --profile offline --policy strict`. The sample verifies a queued save after reconnection and writes results to `artifacts/`.
 
 ## Security and workflow changes
 

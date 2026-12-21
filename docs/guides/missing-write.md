@@ -18,7 +18,7 @@ The counts come from Playwright assertions and a loopback request counter. The s
 
 ## Reproduce locally
 
-After [setup](../../README.md#get-started), run the [negative control](../../tests/registered.test.ts) from the source root. It serves an in-memory copy with the request replaced by a resolved promise. It leaves the real sample files untouched.
+After [setup](setup.md#one-command-checkout-setup), run the [negative control](../../tests/registered.test.ts) from the source root. It serves an in-memory copy with the request replaced by a resolved promise. It leaves the real sample files untouched.
 
 ```sh
 pnpm test tests/registered.test.ts -t "Field Notes rejects Saved"
