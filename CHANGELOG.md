@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Ship the same npm-first README on GitHub and npm, including the dashboard screenshot and links to the guides.
+- Use a hoisted pnpm workspace so Windows contributors can install dependencies without symlink privileges.
+
 ## 0.3.1
 
 [Release notes](docs/releases/npm-stable.md) · [Upgrade guide](docs/guides/migration.md)

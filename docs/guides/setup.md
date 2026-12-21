@@ -4,11 +4,11 @@ Use Node.js 24.x from 24.14.0. For the shortest path to the dashboard, follow [G
 
 ## Quick start with npm
 
-Use a new directory for the [npm package](https://www.npmjs.com/package/chaos-lens/v/0.3.1). Keep using that directory for the same settings and history.
+Use a new directory for the [npm package](https://www.npmjs.com/package/chaos-lens). Keep using that directory for the same settings and history.
 
 ```sh
 npm init -y
-npm install --save-exact chaos-lens@0.3.1
+npm install --save-exact chaos-lens
 npm ls fastify --all
 npx --offline playwright install chromium --only-shell
 npx --offline chaos-lens doctor
@@ -20,11 +20,11 @@ Look for five passing baseline checks and seven passing outage checks. Open the 
 
 ## Install from an archive
 
-Download `chaos-lens-0.3.1.tgz` and `SHA256SUMS` from [GitHub Releases](https://github.com/kage01010/Chaos-Lens/releases/tag/v0.3.1). Compare the archive hash with the checksum using `Get-FileHash ./chaos-lens-0.3.1.tgz -Algorithm SHA256` in PowerShell or `sha256sum -c SHA256SUMS` on Linux. If they match, follow the npm steps above using `npm install --save-exact ./chaos-lens-0.3.1.tgz` in place of the registry install.
+For the 0.3.1 release, download `chaos-lens-0.3.1.tgz` and `SHA256SUMS` from [GitHub Releases](https://github.com/kage01010/Chaos-Lens/releases/tag/v0.3.1). Compare the archive hash with the checksum using `Get-FileHash ./chaos-lens-0.3.1.tgz -Algorithm SHA256` in PowerShell or `sha256sum -c SHA256SUMS` on Linux. If they match, follow the npm steps above using `npm install --save-exact ./chaos-lens-0.3.1.tgz` in place of the registry install.
 
 ## One-command checkout setup
 
-Use Git, Node.js 24.x and pnpm 10.34.10. Choose a short writable path on Windows.
+Use Git, Node.js 24.x and pnpm 10.34.10. Choose a short writable path on Windows. The workspace uses pnpm’s hoisted layout so setup works without permission to create dependency symlinks. If an earlier install stopped with `EPERM` while creating a symlink, start in a fresh checkout to avoid mixing layouts.
 
 ```sh
 git clone https://github.com/kage01010/Chaos-Lens.git

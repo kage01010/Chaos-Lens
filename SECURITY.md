@@ -17,7 +17,7 @@ Keep follow-up discussion in the private channel. The maintainer can confirm the
 
 ## Supported versions
 
-The npm scope covers the engine, CLI, browser dashboard and CI integration. Native desktop code and installer tooling are separate and deferred. Security fixes target 0.3.1 and the current main branch. Older snapshots and unsigned desktop previews have no separate maintenance branch. Reports about older builds are welcome, especially when the behavior also occurs on `main`.
+The npm scope covers the engine, CLI, browser dashboard and CI integration. Native desktop code and installer tooling are separate and deferred. Security fixes target the latest npm release and the current main branch. Older snapshots and unsigned desktop previews have no separate maintenance branch. Reports about older builds are welcome, especially when the behavior also occurs on `main`.
 
 ## Local data and access
 
