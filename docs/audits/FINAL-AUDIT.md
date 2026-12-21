@@ -1,5 +1,7 @@
 # Independent engineering audit · 0.3.1-rc.2
 
+> Historical verification record. For 0.3.1, see the [release notes](../releases/npm-stable.md) and [verification runs](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml).
+
 ## Decision
 
 Keep this candidate separate from the stable line. Scope source evaluation to trusted single-origin tests and verified browser combinations. Do not promote desktop builds based on service execution. See [release gates](RELEASE-READINESS.md), [compatibility](../guides/compatibility-matrix.md) and [method](STABILIZATION.md). The companion verification evidence contains the final run counts and artifact results.

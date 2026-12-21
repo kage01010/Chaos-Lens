@@ -1,6 +1,6 @@
 # CI integration
 
-Use an isolated, trusted job with Node 24.x and the reviewed npm project lockfile. Generate that lockfile during [setup](setup.md). If the lock references a tarball, provide the exact same file. Check its integrity against the reviewed archive before running the job. Several candidate builds share a version and filename. Provision browser dependencies on the runner. No desktop setup is needed.
+Use an isolated, trusted job with Node 24.x and the reviewed npm project lockfile. Generate that lockfile during [setup](setup.md). If the lock references a tarball, provide the exact same file. Check its integrity against the reviewed archive before running the job. Provision browser dependencies on the runner. No desktop setup is needed.
 
 ```sh
 npm ci
@@ -29,14 +29,14 @@ Use a loopback development origin and one built-in profile. `--timeout` applies 
 
 The JSON status describes the evidence regardless of the selected exit policy. Only `status=success` indicates a compatible passing comparison. Invalid command syntax and unwritable destinations may prevent artifact creation.
 
-## Manual GitHub Actions
+## GitHub Actions
 
-The workflows in this source tree require manual dispatch from a trusted revision. GitHub can run separately configured security checks. Check included minutes and spending limits before starting a run.
+Verify Chaos Lens runs on pull requests targeting main and supports manual dispatch. Other repository workflows are manual. GitHub can run separately configured security checks. Check included minutes and spending limits before starting a run.
 
 - [Verify Chaos Lens](../../.github/workflows/ci.yml) checks source, Chromium, a separately installed CLI tarball and WebKit on Ubuntu, Windows and both macOS runner labels. The verification and desktop workflows both skip package-manager cache restoration and saving. They build in separate jobs and exchange no artifacts.
 - [Experimental Firefox](../../.github/workflows/firefox.yml) runs the independent probe on those same platforms. A failed probe fails that job and prevents the integrated test.
-- [Windows desktop packaging](../../.github/workflows/desktop.yml) is deferred. It uses separate npm locks for the native tools and service. The desktop service still pins Fastify 5.12.9, so its dependency check will stop packaging against the newer npm candidate. Do not use desktop build outputs for npm releases.
+- [Windows desktop packaging](../../.github/workflows/desktop.yml) is deferred. It uses separate npm locks for the native tools and service. The desktop service still pins Fastify 5.12.9, so its dependency check will stop packaging against the 0.3.1 npm package. Do not use desktop build outputs for npm releases.
 
-The small [sample workflow](../../.github/workflows/reliability.yml) runs only the independent comparison on a single hosted Linux runner. It requests contents read access, pins actions to commits, disables persisted checkout credentials and requires no application secrets. The workflow is prepared only. Hosted execution remains unverified.
+The small [sample workflow](../../.github/workflows/reliability.yml) runs only the independent comparison on a single hosted Linux runner. It requests contents read access, pins actions to commits, disables persisted checkout credentials and requires no application secrets.
 
-Firefox and desktop workflows are separate from npm qualification. Runner labels describe planned coverage. Only local Windows x64 has been exercised here.
+Firefox and desktop workflows are separate from npm qualification. Check the [workflow history](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml) for results by commit and platform.

@@ -1,7 +1,7 @@
 {
   "name": "chaos-lens-desktop",
   "productName": "Chaos Lens",
-  "version": "0.3.1-rc.2",
+  "version": "0.3.1",
   "description": "Compare trusted browser tests under controlled disruptions",
   "author": "Chaos Lens contributors",
   "license": "Apache-2.0",

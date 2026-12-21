@@ -1,5 +1,7 @@
 # Release readiness · npm and GitHub
 
+> Historical verification record. For 0.3.1, see the [release notes](../releases/npm-stable.md) and [verification runs](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml).
+
 ## Decisions
 
 Evaluate the engine, CLI, installed browser dashboard, CI policies, registered suites and ten playground scenarios together. Keep `0.3.1-rc.2` during evaluation. The proposed stable number is `0.3.1`, subject to maintainer approval and registry checks. Earlier 0.3.0 notes describe an unpublished candidate. This stabilization preserves the schema, command names, exact runner allowlist and verdict meanings.

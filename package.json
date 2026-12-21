@@ -1,6 +1,6 @@
 {
   "name": "chaos-lens",
-  "version": "0.3.1-rc.2",
+  "version": "0.3.1",
   "private": true,
   "description": "Compare trusted Playwright tests before and during browser disruptions with a local dashboard, CLI and CI reports.",
   "keywords": [

@@ -1,5 +1,7 @@
 # Verification · Chaos Lens 0.3.0
 
+> Historical verification record. For 0.3.1, see the [release notes](../releases/npm-stable.md) and [verification runs](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml).
+
 Windows x64 on 16 December 2026. All application traffic in verification uses local fixtures. Unexecuted checks remain explicitly unverified.
 
 **Final local status** · The phase log is chronological. Later checks supersede earlier interim results. The [release notes](../releases/v0.3.0.md) and [open checks](AUDIT-0.3.0.md#open-release-checks) describe the remaining scope before public distribution.

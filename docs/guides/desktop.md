@@ -1,6 +1,8 @@
-# Windows desktop preview
+# Windows desktop preview archive
 
-The per-user installation observations below apply to 0.3.0. The corrected 0.3.1-rc.2 remains a local preview. Smoke tests simulate browser installer failures and verify temporary file cleanup. The separate [stabilization exercise](../audits/STABILIZATION.md) interrupted a live download. The packaged smoke suite simulates installer events and interrupts a local experiment. Native prompts, full upgrades and recovery still need manual checks.
+> Native desktop distribution is deferred. The commands and filenames below document earlier local builds. Use the [browser dashboard](../../README.md#get-started) for 0.3.1.
+
+The per-user installation observations below apply to 0.3.0. The 0.3.1-rc.2 builds were local previews. Smoke tests simulate browser installer failures and verify temporary file cleanup. The separate [stabilization exercise](../audits/STABILIZATION.md) interrupted a live download. The packaged smoke suite simulates installer events and interrupts a local experiment. Native prompts, full upgrades and recovery still need manual checks.
 
 The Windows x64 installer and portable ZIP are **unsigned local candidates**. Windows may warn or block execution. Do not bypass trust warnings. Use [the source route](setup.md) if your machine requires signed software. Earlier native observations belong to 0.3.0 only. No native installation, shortcut, launch or export pass is claimed for rc.2. See the [release gates](../audits/RELEASE-READINESS.md).
 

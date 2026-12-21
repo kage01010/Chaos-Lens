@@ -17,7 +17,7 @@ Keep follow-up discussion in the private channel. The maintainer can confirm the
 
 ## Supported versions
 
-The npm scope covers the engine, CLI, browser dashboard and CI integration. Native desktop code and installer tooling are separate and deferred. Security fixes target the current development line. Older snapshots and unsigned desktop previews have no separate maintenance branch. Reports about older builds are welcome, especially when the behavior also occurs on `main`.
+The npm scope covers the engine, CLI, browser dashboard and CI integration. Native desktop code and installer tooling are separate and deferred. Security fixes target 0.3.1 and the current main branch. Older snapshots and unsigned desktop previews have no separate maintenance branch. Reports about older builds are welcome, especially when the behavior also occurs on `main`.
 
 ## Local data and access
 
@@ -51,4 +51,4 @@ Keep secrets out of command arguments. A workflow can log the command before Cha
 
 The deferred native app is absent from the npm package. Its source loads local assets with renderer sandboxing and context isolation enabled. Node integration is disabled. The bridge exposes a directory picker to the main frame only. The local service and selected project run with the user's privileges. The unsigned build is for local evaluation. Respect OS trust warnings. No automatic updater or remote dashboard is included.
 
-Secondary browser interception is best effort for single-origin applications without redirects. Browser rules cannot secure untrusted code. Do not grant sensitive environment variables or repository write permissions to a test job. Run [manual workflows](docs/guides/ci.md) only on reviewed code. Inspect exported metadata before sharing. Profiles contain declarative values only. Treat names and descriptions as public. Browser cache downloads contact package or browser vendors explicitly during setup.
+Secondary browser interception is best effort for single-origin applications without redirects. Browser rules cannot secure untrusted code. Do not grant sensitive environment variables or repository write permissions to a test job. Keep [pull request checks](docs/guides/ci.md) read-only and run optional manual workflows only on reviewed code. Inspect exported metadata before sharing. Profiles contain declarative values only. Treat names and descriptions as public. Browser cache downloads contact package or browser vendors explicitly during setup.

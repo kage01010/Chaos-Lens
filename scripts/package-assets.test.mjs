@@ -71,7 +71,12 @@ test('npm verification and desktop packaging use isolated jobs without shared de
   for (const name of ['ci', 'desktop']) {
     const url = new URL('../.github/workflows/' + name + '.yml', import.meta.url)
     const workflow = parse(readFileSync(url, 'utf8'))
-    assert.equal(workflow.on, 'workflow_dispatch')
+    if (name === 'ci')
+      assert.deepEqual(workflow.on, {
+        workflow_dispatch: null,
+        pull_request: { branches: ['main'] },
+      })
+    else assert.equal(workflow.on, 'workflow_dispatch')
     assert.deepEqual(workflow.permissions, { contents: 'read' })
     for (const job of Object.values(workflow.jobs)) {
       assert.equal(job.permissions, undefined)
