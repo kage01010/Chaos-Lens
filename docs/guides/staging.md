@@ -18,7 +18,7 @@ The registration and each execution require separate confirmations. In the dashb
 
 ## Operational limits
 
-Staging requires HTTPS except for loopback rehearsal. Register a single approved origin and one or more reviewed local specs. The product cannot determine legal authorization, the production status of a hostname or whether you used synthetic data. Never use this mode for production, discovery, security testing, credential checks or load testing. No additional origins are discovered.
+Staging requires HTTPS except for loopback rehearsal. The readiness request accepts only public staging addresses. It checks all resolved addresses before connecting to a single checked address with the registered TLS hostname. Private, link-local and reserved networks are unsupported for remote staging probes. Local rehearsals use localhost, 127.0.0.1 or [::1]. These restrictions apply to the readiness request. They do not isolate your browser or test code. Register a single approved origin and one or more reviewed local specs. The product cannot determine legal authorization, the production status of a hostname or whether you used synthetic data. Never use this mode for production, discovery, security testing, credential checks or load testing. No additional origins are discovered.
 
 The adapter controls the instrumented Chromium page. Code running in Node, browser extensions, independent contexts and app backends are outside its network controls. Use a suitably restricted QA environment. Keep synthetic sign-in and cleanup in your existing test arrangements. Browser conditions affect the page, never system-wide networking.
 

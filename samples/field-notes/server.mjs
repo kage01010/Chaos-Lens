@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { once } from 'node:events'
 
+// The bundled fixture is immutable for the lifetime of the dashboard.
+const html = readFileSync(new URL('index.html', import.meta.url))
+
 export async function start(port = 4399) {
-  const html = readFileSync(new URL('index.html', import.meta.url))
   const server = createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     if (req.method === 'GET' && req.url === '/') {

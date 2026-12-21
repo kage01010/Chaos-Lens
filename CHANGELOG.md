@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased · proposed 0.3.1
+## 0.3.1
 
-The working version remains `0.3.1-rc.2`. This line targets a first public npm release with matching GitHub source. [Draft notes](docs/releases/npm-stable.md)
+[Release notes](docs/releases/npm-stable.md) · [Upgrade guide](docs/guides/migration.md)
 
+- Limit dashboard project selection to the workspace and registered roots, bound directory scans and throttle setup requests.
+- Restrict readiness requests to approved origins, validate remote staging addresses and preserve TLS identity.
+- Escape reflected JSON fields, constrain fixture previews and enforce run deadlines.
 - Ship the CLI, engine, browser dashboard, Field Notes and ten playground scenarios together. Use npm to install the archive. Use the installed CLI to replay reports.
 - Keep CI arguments and arbitrary error messages out of CI diagnostics and summaries. Preserve fixed usage hints, separate exit policies and conservative comparison outcomes.
 - Validate report download names, formats and IDs. Check stored test completion before accepting a pass. Preserve trust resets when targets change and restrict dashboard content.

@@ -1,6 +1,6 @@
 {
   "name": "lens-runtime",
-  "version": "0.3.1-rc.2",
+  "version": "0.3.1",
   "private": true,
   "dependencies": {
     "@playwright/test": "1.66.0",

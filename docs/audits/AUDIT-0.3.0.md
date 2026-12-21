@@ -1,5 +1,7 @@
 # Engineering review · 0.3.0
 
+> Historical verification record. For 0.3.1, see the [release notes](../releases/npm-stable.md) and [verification runs](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml).
+
 16 December 2026 · Windows x64 · local candidate
 
 Three independent read-only reviews covered engine and storage, UI and service, and distribution and reporting. Findings were consolidated before editing. High denotes potential data loss, wrong verdict, stale authority or a release blocker. Medium denotes incorrect workflow or misleading interpretation. Low covers presentation defects. The verification log records the environment, individual limitations and final run. No severity label grants permission to run an untrusted suite.

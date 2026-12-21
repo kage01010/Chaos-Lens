@@ -2,6 +2,10 @@
 
 First complete [setup](../../README.md#get-started). Start your development server with its usual command in another terminal. Chaos Lens does not start that server or edit your application. If you need a known working test, follow [Field Notes](../../samples/field-notes/README.md).
 
+## Choose a workspace
+
+Start the dashboard from a trusted project directory. It accepts projects under that directory, the included sample and exact active registrations. Register a sibling project with the CLI first. Filesystem roots and network shares are excluded. Setup requests share a burst allowance of eight. If you receive HTTP 429, wait a second before retrying.
+
 ## Review before you run
 
 1. Review your local project, dependency tree, config, imports, fixtures and selected spec. They run with your user permissions and inherit the local process environment. Use a low-privilege development environment and synthetic data. Recheck after pulling changes. [Trust boundary](../../SECURITY.md)

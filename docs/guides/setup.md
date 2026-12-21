@@ -1,12 +1,14 @@
 # Install Chaos Lens
 
+Use Node.js 24.x from 24.14.0. For the shortest path to the dashboard, follow [Get started](../../README.md#get-started).
+
 ## Quick start with npm
 
-Use a new npm project on Windows x64. Use Node 24.x from 24.14.0 and the [local candidate](../../README.md#local-npm-archive). Compare the archive checksum with the handoff before installing. On Windows, run `Get-FileHash ./chaos-lens-0.3.1-rc.2.tgz -Algorithm SHA256` in PowerShell. Stop if the hash differs or the installed Fastify version differs from 5.12.10. Use the project directory for every command so settings and history stay together.
+To install the CLI in a separate project, first build the archive in a [configured checkout](#one-command-checkout-setup) with `pnpm pack:local`. Copy `dist/chaos-lens-0.3.1.tgz` into an empty directory and run these commands there. Keep using that directory for the same settings and history.
 
 ```sh
 npm init -y
-npm install --save-exact ./chaos-lens-0.3.1-rc.2.tgz
+npm install --save-exact ./chaos-lens-0.3.1.tgz
 npm ls fastify --all
 npx --offline playwright install chromium --only-shell
 npx --offline chaos-lens doctor
@@ -18,7 +20,7 @@ Look for five passing baseline checks and seven passing outage checks. Open the 
 
 ## One-command checkout setup
 
-Contributors need a source checkout, Node 24.x and pnpm 10.34.10. Use a short writable path on Windows. From the repository root run `pnpm setup:local` for the frozen install, Chromium shell, UI build and doctor. Run `pnpm start` for the dashboard or `pnpm dev` during development. Rebuild after editing dashboard assets. To prepare an archive run `pnpm pack:local` and copy `dist/chaos-lens-0.3.1-rc.2.tgz` to the separate directory above. Source commands use `pnpm chaos-lens` in place of `npx --offline chaos-lens`.
+Contributors need a source checkout, Node 24.x and pnpm 10.34.10. Use a short writable path on Windows. From the repository root run `pnpm setup:local` for the frozen install, Chromium shell, UI build and doctor. Run `pnpm start` for the dashboard or `pnpm dev` during development. Rebuild after editing dashboard assets. To prepare an archive run `pnpm pack:local` and copy `dist/chaos-lens-0.3.1.tgz` to the separate directory above. Source commands use `pnpm chaos-lens` in place of `npx --offline chaos-lens`.
 
 ## Check registered projects
 

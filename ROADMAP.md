@@ -1,14 +1,12 @@
 # Roadmap
 
-## 0.3.0 · local release candidate
+See [0.3.1 release notes](docs/releases/npm-stable.md) for the current CLI and browser dashboard.
 
-See the [audit](docs/audits/AUDIT-0.3.0.md) and [verification log](docs/audits/VERIFICATION-0.3.0.md) for evidence.
+## Under evaluation
 
-## Before public release
+- Expand the Playwright compatibility matrix as new versions pass the comparison suite.
+- Qualify Firefox on supported hosts, including launch, navigation, recovery and cleanup.
+- Verify native desktop packaging, signing and Windows installation independently of the npm package.
+- Extend assistive technology and storage failure testing.
 
-- Exercise hosted Windows, Linux and macOS CI on reviewed code. Keep runtime claims scoped to successful matrices.
-- Test a signed Windows installer in a disposable account, including offline behavior, upgrades, shortcuts, native downloads and user-data preservation.
-- Investigate Firefox page creation on an additional host. Retain explicit browser capability gates.
-- Complete assistive technology and physical storage failure checks. Recheck license notices and verify package ownership before publishing.
-
-Publication, distribution signing and deployment require separate release authorization.
+These items have no scheduled release date.

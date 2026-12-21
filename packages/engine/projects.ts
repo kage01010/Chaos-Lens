@@ -1,3 +1,4 @@
+import { rootStatus } from './probe.ts'
 import { nodeProblem } from '../shared/runtime.ts'
 import { inspectProject, installed, openProbePage } from './inspect.ts'
 import { diagnostic, note, type Diagnostic } from '../shared/diagnostics.ts'
@@ -86,28 +87,29 @@ export function resolveSuite(p: Project, id: string) {
     .digest('hex')
   return { config, spec, cli, entry, version, fingerprint }
 }
-export async function probeRoot(origin: string, signal?: AbortSignal) {
+export function probeRoot(origin: string, signal?: AbortSignal) {
+  return probe(origin, false, signal)
+}
+
+export function probeRun(project: Project, authorized: boolean, signal: AbortSignal) {
+  const staging = project.environment === 'STAGING'
+  if (!project.trusted || (staging && !(project.authorized && authorized)))
+    throw Error('Confirm trust and authorization before contacting the project.')
+  return probe(project.origin, staging, signal)
+}
+
+async function probe(origin: string, staging: boolean, signal?: AbortSignal) {
   const timeout = AbortSignal.timeout(3500)
   try {
-    const url = new URL(origin)
-    if (
-      !['http:', 'https:'].includes(url.protocol) ||
-      url.username ||
-      url.password ||
-      url.pathname !== '/' ||
-      url.search ||
-      url.hash
+    const url = new URL(approved(origin, staging ? 'STAGING' : 'LOCAL', staging))
+    const status = await rootStatus(
+      url,
+      staging,
+      signal ? AbortSignal.any([signal, timeout]) : timeout,
     )
-      return { ok: false, message: 'Use an HTTP or HTTPS origin only.' }
-    const response = await fetch(url, {
-      redirect: 'manual',
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    })
-    await response.body?.cancel()
     return {
-      ok: response.ok,
-      message:
-        'Root probe returned HTTP ' + response.status + '. Serve a 2xx document without redirects.',
+      ok: status >= 200 && status < 300,
+      message: 'Root probe returned HTTP ' + status + '. Serve a 2xx document without redirects.',
     }
   } catch {
     return {

@@ -1,5 +1,7 @@
 # Stabilization · 0.3.1-rc.2
 
+> Historical verification record. For 0.3.1, see the [release notes](../releases/npm-stable.md) and [verification runs](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml).
+
 All seven rc.1 files matched the prior SHA-256 list. Isolated extraction of source 05b8215bc8223e385db3f22c548eb6cd05e80bd0c4f71424d789440b156cdeb7. Frozen setup, schema, format, lint, typecheck and build passed. Vitest ran 118 tests in 177.77 s with 116 passed and 2 failed. The unsupported config case reported BROWSER_ERROR and the cleanup abort returned 2. The separately executed ten catalog specs passed in 22.2 s and both sets of ten controls matched.
 
 ## Baseline and isolation
@@ -32,4 +34,4 @@ The first working-tree verification completed in 294.53 seconds. Ten buggy contr
 
 ## Reproduction
 
-In a clean checkout use pnpm setup:local, pnpm verify and pnpm exec playwright test. Then run pnpm chaos-lens ci --sample --profile offline --policy strict, followed by pnpm pack:local and the [independent package steps](../../README.md#local-npm-archive). Use [the browser probe](../guides/compatibility-matrix.md) for secondary engines. The Windows build and smoke commands are in the [desktop guide](../guides/desktop.md). Package-manager deprecations, Node type stripping and Vite directive warnings were observed. They did not prevent builds.
+In a clean checkout use pnpm setup:local, pnpm verify and pnpm exec playwright test. Then run pnpm chaos-lens ci --sample --profile offline --policy strict, followed by pnpm pack:local and the [independent package steps](../guides/setup.md#quick-start-with-npm). Use [the browser probe](../guides/compatibility-matrix.md) for secondary engines. The Windows build and smoke commands are in the [desktop guide](../guides/desktop.md). Package-manager deprecations, Node type stripping and Vite directive warnings were observed. They did not prevent builds.

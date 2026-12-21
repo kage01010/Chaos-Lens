@@ -20,6 +20,12 @@ import {
   type Scenario,
   type Settings,
 } from './session.ts'
+function fixturePreview(origin: string, fixture: Scenario['fixture'], mode: Mode) {
+  if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(origin)) return undefined
+  if (!['document-editor', 'search', 'upload', 'form', 'tasks'].includes(fixture)) return undefined
+  return origin + '/' + fixture + (mode === 'corrected' ? '?mode=corrected' : '?mode=buggy')
+}
+
 export function Controls({ preview = false }: { preview?: boolean }) {
   const { info, launch, busy, connected, progress } = useLab()
   const { presets, settings } = info!
@@ -96,7 +102,7 @@ export function Controls({ preview = false }: { preview?: boolean }) {
             <select
               aria-label="Implementation"
               value={mode}
-              onChange={(e) => setMode(e.target.value as Mode)}
+              onChange={(e) => setMode(e.target.value === 'corrected' ? 'corrected' : 'buggy')}
             >
               <option value="buggy">Buggy</option>
               <option value="corrected">Corrected</option>
@@ -130,7 +136,7 @@ export function Controls({ preview = false }: { preview?: boolean }) {
             <iframe
               title="Local fixture preview"
               key={mode + s.fixture}
-              src={info!.preview + '/' + s.fixture + '?mode=' + mode}
+              src={fixturePreview(info!.preview, s.fixture, mode)}
             />
           ) : (
             <>

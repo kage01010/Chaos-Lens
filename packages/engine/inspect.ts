@@ -1,10 +1,10 @@
-import { accessSync, constants, existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, opendirSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { type Browser, chromium, firefox, webkit } from 'playwright'
 import type { Inspection } from '../shared/diagnostics.ts'
 import { z } from 'zod'
-import { directory, file } from './paths.ts'
+import { directory, file, insideProject } from './paths.ts'
 
 // Playwright 1.66 installs headless shell separately from the full browser.
 export function headlessShell(executable: string) {
@@ -65,34 +65,49 @@ export function inspectProject(value: unknown): Inspection {
   } catch {
     throw Error('Check the project package file. Expected valid JSON metadata.')
   }
-  const manager =
-    data.packageManager?.split('@')[0] ??
-    ['pnpm-lock.yaml', 'package-lock.json', 'yarn.lock', 'bun.lock']
-      .map((f, i) => (existsSync(join(root, f)) ? ['pnpm', 'npm', 'yarn', 'bun'][i] : null))
-      .find(Boolean) ??
-    'Undetected'
+  const rootFiles = new Set<string>()
   const version = installedRunner(root)
   const specs: string[] = [],
     configs: string[] = []
   let remaining = 1500
   function scan(base: string, depth: number) {
-    for (const ent of readdirSync(join(root, base), { withFileTypes: true })) {
-      if (--remaining < 0) return
-      if (ent.name.startsWith('.') || ent.isSymbolicLink()) continue
-      const rel = base + ent.name
-      if (
-        ent.isDirectory() &&
-        depth < 4 &&
-        !['node_modules', 'dist', 'build', 'coverage', 'test-results', 'vendor'].includes(ent.name)
-      )
-        scan(rel + '/', depth + 1)
-      if (!ent.isFile()) continue
-      if (/^playwright[\w.-]*\.config\.[cm]?[tj]s$/.test(ent.name)) configs.push(rel)
-      if (/\.(test|spec)\.[cm]?[jt]s$/.test(ent.name) && specs.length < 100) specs.push(rel)
+    const folder = realpathSync(join(root, base))
+    if (base ? !insideProject(root, folder) : folder !== root)
+      throw Error('Directory changed during inspection.')
+    const handle = opendirSync(folder)
+    try {
+      while (remaining > 0) {
+        const ent = handle.readSync()
+        if (!ent) break
+        remaining--
+        if (ent.name.startsWith('.') || ent.isSymbolicLink()) continue
+        const rel = base + ent.name
+        if (
+          ent.isDirectory() &&
+          depth < 4 &&
+          !['node_modules', 'dist', 'build', 'coverage', 'test-results', 'vendor'].includes(
+            ent.name,
+          )
+        )
+          scan(rel + '/', depth + 1)
+        if (!ent.isFile()) continue
+        if (!base) rootFiles.add(ent.name)
+        if (/^playwright[\w.-]*\.config\.[cm]?[tj]s$/.test(ent.name)) configs.push(rel)
+        if (/\.(test|spec)\.[cm]?[jt]s$/.test(ent.name) && specs.length < 100) specs.push(rel)
+      }
+    } finally {
+      handle.closeSync()
     }
   }
-  accessSync(root, constants.R_OK)
   scan('', 0)
+  const manager =
+    data.packageManager?.split('@')[0] ??
+    ['pnpm-lock.yaml', 'package-lock.json', 'yarn.lock', 'bun.lock']
+      .map((f, i) => (rootFiles.has(f) ? ['pnpm', 'npm', 'yarn', 'bun'][i] : null))
+      .find(Boolean) ??
+    'Undetected'
+  configs.sort()
+  specs.sort()
   const browsers = [chromium, firefox, webkit].filter(installed).map((b) => b.name())
   return { name: data.name ?? '', manager, version, configs, specs, browsers }
 }

@@ -1,5 +1,8 @@
 name: Verify Chaos Lens
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 concurrency:

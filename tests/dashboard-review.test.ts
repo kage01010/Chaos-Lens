@@ -194,3 +194,16 @@ test('a damaged sample cache does not prevent manual registration', () =>
     expect(await p.locator('[name=directory]').inputValue()).toBe('')
     expect(await p.locator('[name=trusted]').isChecked()).toBe(false)
   }))
+
+test('playground preview switches between fixed local fixture URLs', () =>
+  visit(async (p, url) => {
+    await p.goto(url)
+    await p.getByText('Explore Playground').click()
+    const frame = p.locator('iframe[title="Local fixture preview"]')
+    await frame.waitFor()
+    const original = await frame.getAttribute('src')
+    expect(original).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/[a-z-]+\?mode=buggy$/)
+    await p.getByLabel('Implementation').selectOption('corrected')
+    await p.locator('iframe[src$="?mode=corrected"]').waitFor()
+    expect(await frame.getAttribute('src')).toBe(original?.replace('buggy', 'corrected'))
+  }))

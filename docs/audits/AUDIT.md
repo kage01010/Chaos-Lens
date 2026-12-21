@@ -1,5 +1,7 @@
 # Engineering audit
 
+> Historical verification record. For 0.3.1, see the [release notes](../releases/npm-stable.md) and [verification runs](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml).
+
 ## 0.2.0 follow-up · 16 December 2026
 
 | Severity | Finding                                                                                                                                                                                                                                                     | Resolution and verification                                                                                                                                                                                                                                |

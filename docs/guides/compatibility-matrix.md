@@ -1,8 +1,8 @@
-# Chaos Lens 0.3.1-rc.2 compatibility
+# Chaos Lens 0.3.1 compatibility
 
 Windows x64, build 26300.10251, Node 24.24.0. VERIFIED means a local test produced the observation. UNSUPPORTED means deliberately excluded by the adapter. FAILED is an observed failure. ENVIRONMENT BLOCKED identifies a demonstrated host barrier. NOT TESTED means there is no result to rely on.
 
-These measurements predate the Fastify 5.12.10 pin. The release review tracks verification of each new archive separately.
+The 0.3.1 verification with Fastify 5.12.10 covered 21 Chromium runs and three WebKit runs. Firefox observations below are historical.
 
 ## npm release scope
 
@@ -47,7 +47,7 @@ The same stage failed with a second temporary root and a second binary location.
 
 ## Repository verification
 
-On 17 December 2026 the local Windows probes again passed for Chromium and WebKit. Both integrated comparisons recorded 5 baseline and 7 disrupted checks, HTTP 204, reconnection, matching stored timelines, three report formats and browser closure. Firefox launched, created a context and crashed at the first empty page. The independent probe returned failure. The integrated Firefox check was skipped on this pass. No hosted result is available.
+On 17 December 2026 the local Windows probes again passed for Chromium and WebKit. Both integrated comparisons recorded 5 baseline and 7 disrupted checks, HTTP 204, reconnection, matching stored timelines, three report formats and browser closure. Firefox launched, created a context and crashed at the first empty page. The independent probe returned failure. The integrated Firefox check was skipped on this pass. That local probe did not exercise hosted runners.
 
 ## Platform scope
 
@@ -57,4 +57,4 @@ On 17 December 2026 the local Windows probes again passed for Chromium and WebKi
 | Ubuntu x64          | NOT TESTED                                | NOT TESTED  |
 | macOS ARM64 and x64 | NOT TESTED                                | NOT TESTED  |
 
-Hosted workflows are manual. Native process cleanup and filesystem behavior need separate checks on each additional OS. Desktop and installer qualification are deferred.
+This table records local testing. For hosted results on a specific revision, see [Verify Chaos Lens](https://github.com/kage01010/Chaos-Lens/actions/workflows/ci.yml). Desktop and installer qualification are deferred.

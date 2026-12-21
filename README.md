@@ -1,56 +1,66 @@
 # Chaos Lens
 
-**Break it before your users do.** Chaos Lens runs your Playwright test locally, first under normal conditions and then with a disruption such as a network outage. Compare the timelines to see what failed and whether the app recovered.
+**Does your app save the draft when the connection comes back?** Chaos Lens runs a Playwright test twice, once under normal conditions and once with a disruption. Compare requests, assertions and recovery on a shared timeline in your browser or check the result in CI.
 
-**npm and GitHub candidate · 0.3.1-rc.2** · [Apache-2.0](LICENSE)
+**0.3.1** · [CLI reference](docs/guides/cli.md) · [Apache-2.0](LICENSE)
 
-**[Watch the 73-second demo](docs/images/field-notes-save.webm)** · [Get started](#get-started) · [Connect a project](docs/guides/projects.md) · [Browser support](#browser-support)
+![Field Notes records five baseline checks and seven outage checks. The save returns HTTP 204 after reconnection.](docs/images/field-notes-recovery.png)
 
-![Chaos Lens showing five baseline checks and seven outage checks. The selected POST returned HTTP 204 after reconnection.](docs/images/field-notes-recovery.png)
-
-**Would your test catch a missing save?** Our old Field Notes test passed even when we disabled the write in a local copy. Reloading restored the draft from session storage. The corrected test checks the actual request and response. [See the failing trace and reproduce the fix](docs/guides/missing-write.md).
+[Watch the 73-second demo](docs/images/field-notes-save.webm)
 
 ## Get started
 
-Install with **npm** in a new directory. Use Node.js 24.x from 24.14.0. The tested environment is Windows x64 with Node 24.24.0. The package includes the CLI, engine and built browser dashboard. **No Electron app or Windows installer is required.**
-
-### Local npm archive
-
-Use this candidate only for local evaluation. Multiple builds share the filename `chaos-lens-0.3.1-rc.2.tgz`. Check the SHA-256 against the handoff for the exact revision before installing. The current candidate requires Fastify 5.12.10. Avoid earlier archives that pin 5.12.9. Registry availability remains unconfirmed.
+Use Git, Node.js 24.x (24.14.0 or later) and pnpm 10.34.10. From a terminal, clone the repository and start the dashboard.
 
 ```sh
-npm init -y
-npm install --save-exact ./chaos-lens-0.3.1-rc.2.tgz
-npm ls fastify --all
+git clone https://github.com/kage01010/Chaos-Lens.git
+cd Chaos-Lens
+pnpm setup:local
+pnpm start
+```
+
+Setup installs the locked dependencies and Chromium, builds the dashboard and checks your environment. Open the printed loopback URL. Keep the terminal running and press Ctrl+C to stop. For a separate npm project, [build and install the local package](docs/guides/setup.md#quick-start-with-npm).
+
+### Using the installed npm package
+
+From the directory where you installed the archive, run the following commands. For the rest of this guide, replace `pnpm chaos-lens` with `npx --offline chaos-lens`.
+
+```sh
 npx --offline playwright install chromium --only-shell
 npx --offline chaos-lens doctor
 npx --offline chaos-lens dashboard --port 0
 ```
 
-Open the printed `http://127.0.0.1` address in a browser. Keep the terminal running and use Ctrl+C to stop. The `--offline` flag prevents npx from fetching a missing CLI. Playwright can still download its matching browser. Once a stable version is approved and published, replace the archive install with `npm install --save-exact chaos-lens@0.3.1` if that version is confirmed. [Setup and source builds](docs/guides/setup.md) · [Troubleshooting](docs/guides/troubleshooting.md)
-
 ## Try Field Notes
 
-1. Choose **Try Independent Sample** under **Get started**. Review the [spec](samples/field-notes/tests/save.spec.ts) and [configuration](samples/field-notes/playwright.config.ts).
-2. Select **Inspect project**, confirm trust after review, then **Check readiness** and **Register project**.
-3. Choose **Run experiment → Temporary outage → Review experiment → Run comparison**. Follow the outage, reconnection and save on the timeline. [Dashboard walkthrough](docs/guides/demo-v03.md)
+The sample editor queues a save while offline. A restored draft can look right even when the server never received it. The [sample test](samples/field-notes/tests/save.spec.ts) checks the actual write and response.
 
-For a terminal-only check, run this after setup. It starts a temporary sample, writes JSON and Markdown summaries under `artifacts/`, then closes the server. Strict mode returns a nonzero exit code for failed or inconclusive comparisons.
+1. Choose **Get started → Try Independent Sample**. Review the [configuration](samples/field-notes/playwright.config.ts) and test.
+2. Select **Inspect project**, confirm trust, then **Check readiness → Register project**.
+3. Choose **Run experiment → Temporary outage → Review experiment → Run comparison**. Find the POST after reconnection and check for HTTP 204.
+
+For the same comparison from the checkout, run the following command. It starts and stops its own sample server.
 
 ```sh
-npx --offline chaos-lens ci --sample --profile offline --policy strict
+pnpm chaos-lens ci --sample --profile offline --policy strict
 ```
+
+Expect five baseline checks and seven outage checks. Open `artifacts/summary.md` for the summary or use `artifacts/results.json` in [CI](docs/guides/ci.md). [See how the test catches a missing save](docs/guides/missing-write.md).
 
 ## Test your own app
 
-Start your local app separately. Review its dependencies, configuration and specs before granting trust. **Project code runs with your user permissions.** Use synthetic data and a single approved origin. Never target production. [Security policy](SECURITY.md)
+Start your app separately. Replace the directory, origin, config and spec below with yours. **Review the project first. Its code runs with your permissions.** Use a trusted development environment and synthetic data. [Project setup](docs/guides/projects.md) · [Security policy](SECURITY.md)
 
 ```sh
-npx --offline chaos-lens projects inspect "../my-editor"
-npx --offline chaos-lens projects add editor --directory "../my-editor" --origin http://127.0.0.1:5173 --config playwright.config.ts --suite save=tests/save.spec.ts --trust
-npx --offline chaos-lens doctor --project editor
-npx --offline chaos-lens run --project editor --suite save --compare --profile offline
+pnpm chaos-lens projects inspect "../my-editor"
+pnpm chaos-lens projects add editor --directory "../my-editor" --origin http://127.0.0.1:5173 --config playwright.config.ts --suite save=tests/save.spec.ts --trust
+pnpm chaos-lens doctor --project editor
+pnpm chaos-lens run --project editor --suite save --compare --profile offline
 ```
+
+The dashboard accepts projects inside its launch directory, the bundled sample and active registered roots. Register outside projects with the CLI first.
+
+## Explore the results
 
 - **Reproduce** a failure with a [browser profile](docs/guides/profiles.md) or try ten [playground scenarios](docs/scenarios/README.md) with buggy and corrected implementations.
 - **Inspect** requests, assertions and recovery on a [shared timeline](docs/guides/timeline.md). Export [offline reports](docs/guides/reports.md) in HTML, Markdown or JSON.
@@ -58,20 +68,13 @@ npx --offline chaos-lens run --project editor --suite save --compare --profile o
 
 ## Browser support
 
-These results describe earlier local RC runs. Recheck the matrix with the patched dependency before promoting the candidate.
+| Browser  | Playwright Test        | Registered project controls                          |
+| -------- | ---------------------- | ---------------------------------------------------- |
+| Chromium | 1.64.1, 1.65.2, 1.66.0 | Offline, viewport, latency, CPU, download and upload |
+| WebKit   | 1.66.0                 | Offline and viewport                                 |
 
-| Browser  | Verified locally on Windows x64                                         |
-| -------- | ----------------------------------------------------------------------- |
-| Chromium | Baseline, offline, viewport, latency, CPU, download and upload controls |
-| WebKit   | Baseline, offline and viewport with Playwright Test 1.66.0              |
-| Firefox  | Experimental. The first blank page crashed before navigation.           |
-
-Use Playwright Test 1.66.0 for the current integration. Versions 1.65.2 and 1.64.1 require their matching Chromium. The adapter supports one tab, a standard page fixture and a single configuration. [Compatibility and limits](docs/guides/compatibility-matrix.md)
-
-Linux, macOS and hosted jobs remain unverified. Firefox qualification and native desktop distribution are deferred. [CI usage and exit policies](docs/guides/ci.md)
+Install the matching browser for your project. Use one tab, one approved origin and the standard page fixture. The playground uses Chromium. [Compatibility guide](docs/guides/compatibility.md) · [Troubleshooting](docs/guides/troubleshooting.md)
 
 ## Contribute
 
-In a source checkout, [set up the workspace](docs/guides/setup.md#one-command-checkout-setup) and run `pnpm verify`. It checks schema, formatting, lint, types, build, tests and both regression controls. [Manual GitHub Actions](docs/guides/ci.md) require a separate dispatch.
-
-[Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md#report-a-vulnerability) · [CLI reference](docs/guides/cli.md) · [Draft release notes](docs/releases/npm-stable.md) · [Release checklist](docs/audits/RELEASE-READINESS.md) · [Apache-2.0](LICENSE)
+Run `pnpm verify` from the checkout. Read [Contributing](CONTRIBUTING.md), [Architecture](ARCHITECTURE.md) and the [changelog](CHANGELOG.md). Please [report security issues privately](SECURITY.md#report-a-vulnerability).
