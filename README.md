@@ -35,6 +35,8 @@ Open the printed `http://127.0.0.1` address in a browser. Keep the terminal runn
 2. Select **Inspect project**, confirm trust after review, then **Check readiness** and **Register project**.
 3. Choose **Run experiment → Temporary outage → Review experiment → Run comparison**. Follow the outage, reconnection and save on the timeline. [Dashboard walkthrough](docs/guides/demo-v03.md)
 
+The dashboard can inspect projects under its launch directory, the bundled sample and previously registered project roots. Start it from a trusted workspace, not a drive root. For projects elsewhere, register them with the CLI first. Setup requests share a burst limit of eight, with one request restored per second.
+
 For a terminal-only check, run this after setup. It starts a temporary sample, writes JSON and Markdown summaries under `artifacts/`, then closes the server. Strict mode returns a nonzero exit code for failed or inconclusive comparisons.
 
 ```sh

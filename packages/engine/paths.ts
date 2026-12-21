@@ -1,9 +1,11 @@
 import { realpathSync, statSync } from 'node:fs'
-import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { isAbsolute, parse, relative, resolve, sep } from 'node:path'
 export function directory(path: string) {
   if (/^[/\\]{2}/.test(path)) throw Error('Use a local project directory.')
   try {
+    if (!path.trim() || path.includes('\0')) throw Error()
     const real = realpathSync(path)
+    if (!isAbsolute(real) || /^[/\\]{2}/.test(real) || real === parse(real).root) throw Error()
     if (statSync(real).isDirectory()) return real
   } catch {
     /* Give one actionable diagnostic without reflecting a path. */

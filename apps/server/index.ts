@@ -1,10 +1,13 @@
 import { customSchema, InvalidProfile } from '../../packages/shared/custom.ts'
 import { realpathSync } from 'node:fs'
+import { parse, resolve, sep } from 'node:path'
+import { projectInput } from '../../packages/shared/projects.ts'
+import { directory } from '../../packages/engine/paths.ts'
 import { diagnostic } from '../../packages/shared/diagnostics.ts'
 import { inspectProject } from '../../packages/engine/inspect.ts'
 import { start as startSample } from '../../samples/field-notes/server.mjs'
 import { randomUUID } from 'node:crypto'
-import Fastify from 'fastify'
+import Fastify, { type FastifyReply } from 'fastify'
 import assets from '@fastify/static'
 import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
@@ -24,6 +27,15 @@ import {
 import { projectReport } from '../../packages/reporter/projects.ts'
 import { report, regression } from '../../packages/reporter/index.ts'
 import type { Store } from '../../packages/storage/index.ts'
+
+// Keep reflected project fields as JSON data even if a client embeds the response.
+function sendJson(reply: FastifyReply, data: object) {
+  const json = JSON.stringify(data)
+    .replace(/&/g, '\\u0026')
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+  return reply.type('application/json; charset=utf-8').send(json)
+}
 
 const request = z
   .strictObject({
@@ -52,6 +64,47 @@ export async function dashboard(
   let current: AbortController | undefined, active: Promise<unknown> | undefined
   let progress = ''
   let sample: ReturnType<typeof startSample> | undefined
+  // One local dashboard, one budget. Client-controlled headers cannot reset it.
+  let tokens = 8
+  let lastRefill = performance.now()
+  async function limitSetup(_: unknown, reply: FastifyReply) {
+    const now = performance.now()
+    tokens = Math.min(8, tokens + (now - lastRefill) / 1000)
+    lastRefill = now
+    if (tokens < 1)
+      return reply
+        .header('Retry-After', '1')
+        .code(429)
+        .send({ message: 'Please retry setup in a second.' })
+    tokens--
+  }
+  const workspace = realpathSync(process.cwd())
+  const sampleRoot = fileURLToPath(new URL('../../samples/field-notes/', import.meta.url))
+  const canonical = realpathSync(sampleRoot)
+  // Browser requests may select projects in the launch directory. Elsewhere,
+  // allow only the bundled sample or exact roots registered locally by CLI.
+  function selectDirectory(input: string) {
+    if (/^[/\\]{2}/.test(input)) throw Error('Use a local project directory.')
+    const path = resolve(input)
+    if (path === resolve(sampleRoot)) return canonical
+    if (
+      workspace !== parse(workspace).root &&
+      (path === workspace || path.startsWith(workspace + sep))
+    ) {
+      const real = realpathSync(path)
+      if (real === workspace) return workspace
+      if (real.startsWith(workspace + sep)) return directory(real)
+    }
+    const saved = db.projects
+      .list()
+      .find((project) => project.directory === path && !project.archived)
+    if (saved && directory(saved.directory) === saved.directory) return saved.directory
+    throw Error('Choose a project directory under the dashboard workspace or register it by CLI.')
+  }
+  function dashboardProject(input: unknown) {
+    const { directory: requested, ...fields } = projectInput.parse(input)
+    return { ...fields, directory: selectDirectory(requested) }
+  }
   const preview = await playground()
   try {
     api.addHook('onRequest', async (req, reply) => {
@@ -70,6 +123,7 @@ export async function dashboard(
             "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
         )
         .header('Cache-Control', 'no-store')
+        .header('X-Content-Type-Options', 'nosniff')
     })
     api.setErrorHandler((error, req, reply) => {
       if (error instanceof Error && /^(Project|Profile) changed/.test(error.message))
@@ -106,13 +160,15 @@ export async function dashboard(
             ";const scheme=matchMedia('(prefers-color-scheme:light)');function sync(){document.documentElement.toggleAttribute('data-light',scheme.matches)}sync();scheme.addEventListener('change',sync)",
         ),
     )
-    api.post('/api/inspect', (req) => inspectProject(req.body))
-    api.post('/api/readiness', (req) => manager.preview(req.body))
-    api.post('/api/sample', async () => {
+    api.post('/api/inspect', { onRequest: limitSetup }, (req) =>
+      inspectProject(selectDirectory(z.string().trim().min(1).max(1024).parse(req.body))),
+    )
+    api.post('/api/readiness', { onRequest: limitSetup }, (req) =>
+      manager.preview(dashboardProject(req.body)),
+    )
+    api.post('/api/sample', { onRequest: limitSetup }, async () => {
       // Never lose the handle to a listening server if registration lookup fails.
       const projects = db.projects.list()
-      const root = fileURLToPath(new URL('../../samples/field-notes/', import.meta.url))
-      const canonical = realpathSync(root)
       sample ??= startSample(options.samplePort ?? 4399).catch((error) => {
         sample = undefined
         throw error
@@ -120,7 +176,7 @@ export async function dashboard(
       const app = await sample
       return {
         origin: app.origin,
-        directory: root,
+        directory: sampleRoot,
         existing: projects.find(
           (p) => p.directory === canonical && p.origin === app.origin && p.environment === 'LOCAL',
         )?.id,
@@ -150,19 +206,25 @@ export async function dashboard(
     const revisionOf = (req: { body: unknown }) =>
       z.strictObject({ revision: z.uuid() }).parse(req.body).revision
     api.get('/api/projects', () => manager.list())
-    api.post('/api/projects', (req) => manager.add(req.body))
-    api.put('/api/projects/:id', (req, reply) => {
+    api.post('/api/projects', { onRequest: limitSetup }, (req, reply) =>
+      sendJson(reply, manager.add(dashboardProject(req.body))),
+    )
+    api.put('/api/projects/:id', { onRequest: limitSetup }, (req, reply) => {
       if (current)
         return reply.code(409).send({ message: 'Wait for the active run before editing.' })
       const data = z.strictObject({ input: z.unknown(), revision: z.uuid() }).parse(req.body)
-      return manager.edit(idOf(req), data.input, data.revision)
+      return sendJson(reply, manager.edit(idOf(req), dashboardProject(data.input), data.revision))
     })
     api.post('/api/projects/:id/:action', async (req, reply) => {
       const id = idOf(req)
       const { action } = z
         .object({ action: z.enum(['archive', 'restore', 'select', 'validate']) })
         .parse(req.params)
-      if (action === 'validate') return manager.validate(id)
+      if (action === 'validate') {
+        await limitSetup(req, reply)
+        if (reply.sent) return reply
+        return manager.validate(id)
+      }
       if (action === 'select') return manager.select(id)
       if (current)
         return reply.code(409).send({ message: 'Wait for the active run before archiving.' })
@@ -253,7 +315,7 @@ export async function dashboard(
       const changed = value.retentionDays !== prefs.retentionDays
       prefs = saveConfig(value, false, options.preferences)
       if (changed) db.prune(prefs.retentionDays)
-      return prefs
+      return sendJson(reply, prefs)
     })
     api.post('/api/run', async (req, reply) => {
       if (closing) return reply.code(503).send({ message: 'Dashboard shutting down' })

@@ -13,7 +13,7 @@ import {
 import type { Outcome } from '../shared/profiles.ts'
 import type { TraceEvent } from '../shared/model.ts'
 import type { Store } from '../storage/index.ts'
-import { resolveSuite, probeRoot } from './projects.ts'
+import { resolveSuite, probeRun } from './projects.ts'
 import { runSuite } from './adapter/runner.ts'
 import type { Notice } from './adapter/events.ts'
 
@@ -240,6 +240,7 @@ async function executeOnce(
     record(e.track, e.label, ms, e.detail, e.duration)
   }
   const deadline = new AbortController()
+  if (timeout > 300000 || timeout < 3000) throw Error('Invalid project timeout.')
   const timer = setTimeout(() => deadline.abort(), timeout)
   const signal = AbortSignal.any([external, deadline.signal])
   let browser:
@@ -260,7 +261,7 @@ async function executeOnce(
     run.fingerprint = entry.fingerprint
     run.playwright = entry.version
     record('State', 'Checking approved origin')
-    const probe = await probeRoot(p.origin, signal)
+    const probe = await probeRun(p, opts.authorized, signal)
     if (!probe.ok) {
       unavailable = probe.message
       return 'ENVIRONMENT_UNAVAILABLE'

@@ -42,7 +42,9 @@ export async function experiment(input: Scenario, mode: Mode, options: Options =
   }
   const trace = recorder(run, options.notify)
   const deadline = new AbortController()
-  const timer = setTimeout(() => deadline.abort(), scenario.timeout)
+  const timeout = scenario.timeout
+  if (timeout > 120000 || timeout < 500) throw Error('Invalid scenario timeout.')
+  const timer = setTimeout(() => deadline.abort(), timeout)
   const fault = new AbortController()
   const signal = AbortSignal.any([
     deadline.signal,
