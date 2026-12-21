@@ -2,9 +2,11 @@
 
 **Does your app save the draft when the connection comes back?** Chaos Lens runs a Playwright test twice, once under normal conditions and once with a disruption. Compare requests, assertions and recovery on a shared timeline in your browser or check the result in CI.
 
-**0.3.1** · [Watch the demo](docs/images/field-notes-save.webm) · [CLI reference](docs/guides/cli.md) · [Apache-2.0](LICENSE)
+**0.3.1** · [CLI reference](docs/guides/cli.md) · [Apache-2.0](LICENSE)
 
 ![Field Notes records five baseline checks and seven outage checks. The save returns HTTP 204 after reconnection.](docs/images/field-notes-recovery.png)
+
+[Watch the 73-second demo](docs/images/field-notes-save.webm)
 
 ## Get started
 
@@ -18,6 +20,16 @@ pnpm start
 ```
 
 Setup installs the locked dependencies and Chromium, builds the dashboard and checks your environment. Open the printed loopback URL. Keep the terminal running and press Ctrl+C to stop. For a separate npm project, [build and install the local package](docs/guides/setup.md#quick-start-with-npm).
+
+### Using the installed npm package
+
+From the directory where you installed the archive, run the following commands. For the rest of this guide, replace `pnpm chaos-lens` with `npx --offline chaos-lens`.
+
+```sh
+npx --offline playwright install chromium --only-shell
+npx --offline chaos-lens doctor
+npx --offline chaos-lens dashboard --port 0
+```
 
 ## Try Field Notes
 
