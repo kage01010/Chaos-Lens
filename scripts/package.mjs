@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module'
 import { rewriteAssets } from './package-assets.mjs'
 import fs from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -90,21 +89,6 @@ for (const file of ['CHANGELOG.md', 'SECURITY.md', 'samples/field-notes/README.m
     })
   fs.writeFileSync(dest, content.replace(/^\*\*\*\* · /gm, '').replace(/\n{3,}/g, '\n\n'))
 }
-const dashboard = createRequire(new URL('../apps/dashboard/package.json', import.meta.url))
-for (const font of ['inter', 'jetbrains-mono'])
-  fs.appendFileSync(
-    join(target, 'apps/dashboard/dist/THIRD-PARTY.md'),
-    '\n## ' +
-      font +
-      '\n\n' +
-      fs.readFileSync(
-        join(
-          dirname(dashboard.resolve('@fontsource-variable/' + font + '/package.json')),
-          'LICENSE',
-        ),
-        'utf8',
-      ),
-  )
 const bin = { 'chaos-lens': 'packages/cli/launch.js' }
 fs.chmodSync(join(target, bin[name]), 0o755)
 fs.writeFileSync(

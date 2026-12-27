@@ -35,6 +35,28 @@ for (const path of Object.keys(read('package-lock.json').packages)) {
     /node_modules\/(?:electron(?:-builder)?|@electron\/[^/]+|app-builder-lib|nsis)$/,
   )
 }
+const license = readFileSync(resolve(pkg, 'LICENSE'), 'utf8')
+assert.match(license, /Apache License\s+Version 2\.0, January 2004/)
+assert.match(license, /END OF TERMS AND CONDITIONS/)
+const notices = readFileSync(resolve(pkg, 'apps/dashboard/dist/THIRD-PARTY.md'), 'utf8')
+for (const name of [
+  'react',
+  'lucide-react',
+  'd3-scale',
+  'tailwindcss',
+  '@fontsource-variable/inter',
+  '@fontsource-variable/jetbrains-mono',
+]) {
+  const section = notices.split('\n## ').find((entry) => entry.startsWith(name + ' - '))
+  assert.ok(section, 'Missing bundled notice for ' + name)
+  assert.match(section, /Copyright/i)
+  assert.match(
+    section,
+    name.startsWith('@fontsource-variable/')
+      ? /SIL OPEN FONT LICENSE Version 1\.1/i
+      : /Permission (?:is hereby granted|to use)/i,
+  )
+}
 const readme = readFileSync(resolve(pkg, 'README.md'), 'utf8')
 assert.match(readme, /npm install --save-exact chaos-lens\s/)
 assert.match(

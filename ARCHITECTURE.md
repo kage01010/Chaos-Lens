@@ -1,148 +1,171 @@
-# Architecture
+# Chaos Lens architecture
 
-The playground uses a fixture-specific workflow. Registered suites use Playwright Test to execute developer-owned actions and assertions. Both share browser controls and timeline data.
+Chaos Lens runs experiments on one machine. A Node.js process owns the browser lifecycle, collects observations, and writes terminal results to SQLite. The React dashboard talks to that process over loopback. The CLI calls the same engine functions directly.
 
-## Registered project execution
+There are two execution paths. **Registered projects** run a reviewed Playwright spec against an application you control. **Playground scenarios** run a constrained YAML workflow against a built-in fixture. The distinction determines who owns the application, which code can execute, and what the results can contain.
+
+[Registered projects](#registered-projects) · [Comparison rules](#comparison-rules) · [Playground](#playground) · [Storage and reports](#storage-and-reports) · [Changing the system](#changing-the-system)
+
+## System map
 
 ```mermaid
-flowchart LR
-  UI[Projects and wizard] --> API[Loopback Fastify]
-  API --> M[Project service]
-  CLI[CLI] --> M
-  M --> DB[(SQLite)]
-  API --> E[Project orchestrator]
-  CLI --> E
-  E --> M
-  E --> B[Version-matched browser server]
-  E --> W[Temporary Playwright config and wrapper]
-  W --> S[Reviewed spec in project runner]
-  S --> P[Instrumented page]
-  P --> B
-  B --> A[Approved application origin]
-  S --> R[Sanitized reporter]
-  P --> R
-  R --> E
-  E --> DB
-  DB --> H[History, comparison and reports]
+flowchart TD
+    UI["React dashboard"] -->|Loopback HTTP| API["Fastify API"]
+    CLI["Local CLI"] --> Project["Project runner"]
+    CI["CI command"] --> Project
+    API --> Project
+    API --> Fixture["Playground engine"]
+    CLI --> Fixture
+    Project --> Suite["Playwright Test child"]
+    Suite --> App["Browser and approved app"]
+    Fixture --> Local["Chromium and local fixture"]
+    Project --> DB[("SQLite")]
+    Fixture --> DB
+    DB --> Views["History, trends and reports"]
+    Project -->|CI results| Summary["JSON and Markdown summaries"]
 ```
 
-[Project schemas](packages/shared/projects.ts) separate the public registration input, normalized record, execution request and terminal result. [The shared service](packages/engine/projects.ts) resolves local paths, validates the exact origin, selects an approved spec and checks dependency compatibility. Registration and diagnosis never import the suite. The staging diagnostic skips the network probe. The [project store](packages/storage/projects.ts) migrates in a transaction, uses a unique active index and checks revisions on writes. Playground rows and screenshots stay in the original table.
+The arrows show logical dependencies. The CLI and dashboard can open the same local database. CI uses a temporary store. Generated playground tests can run without a database or dashboard.
 
-[The orchestrator](packages/engine/registered.ts) owns the browser server, per-run deadline and cancellation. One dashboard batch can run at a time across both environments. Separate CLI processes are independent. Project pairs run sequentially with fresh browsers. [The runner](packages/engine/adapter/runner.ts) starts the selected local Playwright CLI with static wrapper text and data parameters. Each test gets [page hooks](packages/engine/adapter/hooks.ts) and uses the same [browser controls](packages/browser/controls.ts) as the playground. A temporary outage begins after the first load and schedules restoration. The parent terminates the runner process tree on cancellation, awaits shutdown, removes temporary output and closes the browser. Application cleanup belongs to the spec.
+| Entry point                                                              | What it owns                                                                                                                        |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [Dashboard](apps/dashboard/src/main.tsx) and [API](apps/server/index.ts) | Project selection, experiment review, progress, cancellation, and history. One active batch per dashboard server across both paths. |
+| [CLI](packages/cli/main.ts)                                              | Local settings, registration, execution, exit status, and exports. Separate processes have independent run lifecycles.              |
+| [CI](packages/cli/ci.ts)                                                 | A temporary local registration, one comparison, and summary artifacts. `--sample` also owns the Field Notes server.                 |
 
-[The reporter](packages/engine/adapter/reporter.ts) and hooks append sanitized records to a private per-run event file. The parent reads complete lines, sorts timestamps and breaks ties by delivery order. Child events use wall-clock offsets bounded by the parent's monotonic duration. Host clock changes or transport delays can affect ordering. Page load and online are observations. Application recovery requires developer-authored expectations. The [comparison](packages/shared/project-comparison.ts) checks registration, suite, fingerprint, runtime and timeout before aligning checks. [Reports](packages/reporter/projects.ts) use stored snapshots and omit registration paths and origin. [Outcome table](docs/guides/project-results.md) · [Security boundaries](SECURITY.md)
+The dashboard binds to `127.0.0.1`. It checks the host, checks the origin when supplied, and requires `X-Chaos-Lens: local` on non-GET requests. These checks do not authenticate local processes. Keep the service private to one trusted user. [Security policy](SECURITY.md)
 
-## Playground execution
+## Registered projects
 
-The CLI, local dashboard and generated Playwright tests all call [`experiment()`](packages/engine/index.ts). Each invocation owns one synthetic HTTP service, a Chromium process and a private context. The dashboard's interactive preview is a separate service. Manually editing it cannot change the next experiment.
+### From inspection to execution
 
-## Follow one save
-
-Start with [the Interrupted Save YAML](examples/interrupted-save.yaml). The dashed arrows below represent observations crossing back into the runner. The engine can also return a result without opening a store, as it does in generated tests.
+1. **Inspect.** [Inspection](packages/engine/inspect.ts) reads package metadata, the installed runner version, and candidate paths. It does not import the test. The dashboard accepts roots under its working directory, the bundled sample, and exact non-archived roots already registered through the CLI.
+2. **Register.** The [project service](packages/engine/projects.ts) resolves the real directory and checks that the config and named specs stay [inside it](packages/engine/paths.ts). Local origins must be loopback. Staging requires authorization at registration and again at execution. Diagnostics defer staging requests until an authorized run.
+3. **Plan.** [`executeProject`](packages/engine/registered.ts) resolves the suite and profile, checks the registration revision before each run, and assigns a shared batch ID. In compare mode it starts the baseline first. Each mode gets a fresh browser, its own run ID, and a separate deadline (45 seconds by default).
+4. **Execute.** The engine resolves the project's installed Playwright Test CLI and probes the approved root. It expects HTTP 2xx within 3.5 seconds and follows no redirects. A failed probe ends the run before browser launch. The suite owner is responsible for starting the app and isolating server state between runs.
 
 ```mermaid
 sequenceDiagram
-  participant C as CLI or dashboard API
-  participant E as Engine
-  participant B as Chromium
-  participant F as Fixture service
-  participant S as SQLite
-  C->>E: Validated scenario, mode and options
-  E->>F: Start on an ephemeral loopback port
-  E->>B: Launch, attach observers and open editor
-  B->>F: Load page and script
-  E->>B: Enter draft and apply offline rule
-  E->>B: Click Save
-  B-->>E: Request fails inside the browser
-  E->>B: Restore transport and signal online
-  opt Corrected editor with pending work
-    B->>F: Retry save
-    F-->>B: HTTP 200
-  end
-  E->>B: Inspect text and status
-  B-->>E: Observations and optional screenshot
-  E->>B: Close browser
-  E->>F: Stop delays and close listener
-  opt Store supplied
-    E->>S: Insert terminal snapshot
-  end
-  E-->>C: Run and checks
+    participant E as Project runner
+    participant B as Browser server
+    participant T as Playwright Test
+    participant L as Event file
+    participant S as SQLite
+    loop Each requested mode
+        E->>E: Recheck revision, files, runner and origin
+        E->>B: Launch a matching browser server
+        E->>T: Start local CLI with temporary config
+        T->>B: Connect and instrument the page
+        T->>B: Run the selected spec
+        T->>L: Append hook and reporter events
+        E->>L: Read complete lines during execution
+        T-->>E: Exit status
+        E->>L: Read remaining events
+        E->>E: Remove temporary output
+        E->>B: Close browser
+        E->>S: Save terminal result and summary
+    end
 ```
 
-The offline request may never reach the service. The [buggy editor](apps/playground/fixture.ts) clears the text in its rejection handler. The corrected editor keeps the draft in tab storage and retries. A successful POST says the local service acknowledged the operation. Only the text check establishes what was visible in the editor. [See the recording](docs/guides/demo.md).
+The sequence shows a successful run. A run in state `FAILED` or `CANCELLED` stops the batch. A completed baseline can contain failed assertions or inconclusive evidence, so the second run can still execute. Each result is saved separately. A stopped pair can leave one valid record.
 
-## Ownership and extension points
+### Process and trust boundaries
 
-| Component                                                                             | Owns                                                                     | What to verify                                                                                                                           |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| [Scenarios](packages/scenarios/index.ts)                                              | Strict YAML parsing, preset IDs, targets and triggers                    | Invalid input fails before browser launch. [JSON Schema](schema.json) covers structural constraints, while Zod checks cross-field rules. |
-| [CLI](packages/cli/main.ts) and [API](apps/server/index.ts)                           | Config defaults, cancellation, retention and user-facing output          | Both adapters apply the same run options. The API permits one active dashboard batch.                                                    |
-| [Engine](packages/engine/index.ts)                                                    | Validated snapshot, deadline, browser lifecycle and terminal state       | Every exit awaits cleanup. A storage error propagates to the caller.                                                                     |
-| [Workflow](packages/browser/index.ts) and [controls](packages/browser/controls.ts)    | Playwright actions, request lifecycle, CDP probes and serialized changes | A trigger applies once. Expiring a condition recomputes the remaining effective state.                                                   |
-| [Playground](apps/playground/index.ts)                                                | Synthetic service, jitter and fixture script                             | Server delay is chosen on request arrival. The fixture never receives a user-supplied destination.                                       |
-| [Recorder](packages/recorder/index.ts) and [assertions](packages/assertions/index.ts) | Ordered observations and independent check windows                       | A missing observation is distinguishable from a measured mismatch.                                                                       |
-| [Contracts](packages/shared/model.ts) and [metrics](packages/shared/metrics.ts)       | Run schema, outcomes, recovery and comparison                            | Browser-safe metrics use stored evidence and have no dependency on the server runtime.                                                   |
-| [Storage](packages/storage/index.ts) and [reporter](packages/reporter/index.ts)       | Terminal validation, SQLite history, reports and test generation         | A generated spec runs from this checkout without a live control server or database.                                                      |
-| [Dashboard](apps/dashboard/src/main.tsx)                                              | Session state, controls and trace inspection                             | Filtering and zoom change the presentation while preserving recorded values.                                                             |
-| [Reducer](packages/engine/minimize.ts)                                                | Candidate search and [duration changes](packages/engine/timing.ts)       | Keep the same failing assertion indices and passing baseline and corrected controls.                                                     |
+The [runner adapter](packages/engine/adapter/runner.ts) writes a fixed wrapper and temporary configuration. It passes job settings as data and starts the project's CLI with Node. The wrapper imports the reviewed spec after installing page hooks. The config sets one worker, zero retries, the approved base URL, a managed viewport, and blocked service workers. It disables Playwright screenshots, trace, and video. Configurations with `projects`, `webServer`, or global setup and teardown are outside the [supported contract](docs/guides/compatibility.md).
 
-## Playground run states and errors
+**Trust follows the directory.** Configs, fixtures, and tests run with the caller’s permissions and inherited environment. The adapter limits the instrumented page to one origin and rejects detected extra pages and WebSockets. Browser controls cannot isolate Node code or reset a backend. Review changes and use synthetic data. [Staging rules](docs/guides/staging.md)
 
-Configuration errors before the engine accepts a scenario produce no run. After acceptance the normal sequence is `CREATED → PREPARING → RUNNING → COMPLETED`. Preparation or execution can end in `FAILED`. An external abort can end in `CANCELLED`. The displayed [outcome](packages/shared/metrics.ts) is derived separately.
+Playwright Test 1.66.0 uses the Chaos Lens browser server. [Versions 1.64.1 and 1.65.2](packages/shared/compatibility.ts) use a [helper process](packages/engine/adapter/legacy.ts) to launch matching Chromium. WebKit and experimental Firefox require 1.66.0 and support offline and viewport profiles. Chromium also supports network throttling and CPU slowdown through the Chrome DevTools Protocol (CDP).
 
-| Terminal state | Evidence                                                     | Outcome   | CLI exit |
-| -------------- | ------------------------------------------------------------ | --------- | -------- |
-| `COMPLETED`    | Every check matched                                          | PASS      | 0        |
-| `COMPLETED`    | One or more recorded mismatches                              | FAIL      | 1        |
-| `FAILED`       | Browser, capability, timeout, configuration or cleanup error | ERROR     | 2        |
-| `CANCELLED`    | Execution interrupted                                        | CANCELLED | 130      |
+### What the timeline measures
 
-The run UUID identifies a snapshot of the validated scenario, mode, baseline flag, environment, timings, trace and checks. A baseline retains the original scenario and runs with the conditions disabled. Replay creates a new UUID, restoring the original seed, timeout, initial dimensions and baseline flag. Browser version and screenshot preferences come from the current installation.
+- [Page hooks](packages/engine/adapter/hooks.ts) apply the offline profile after the first approved load. A timer restores connectivity after the configured interval (1.5 seconds by default). Other profiles activate before the test navigates. Teardown restores any outstanding condition.
+- [Browser controls](packages/browser/controls.ts) change Chromium transport rules before updating the network state visible to JavaScript. An `online` handler can immediately retry a queued write. Reversing the order could send that retry into the old outage.
+- The [reporter](packages/engine/adapter/reporter.ts) records selected actions, test ordinals, assertion keys, and outcomes. Hooks optionally capture metadata for the first 300 requests per test. A 204 response is recorded on headers because teardown can precede `requestfinished`.
+- Both producers append [JSON lines](packages/engine/adapter/events.ts). The parent polls complete lines, drains the file after the child exits, and bounds wall-clock offsets by the run’s monotonic duration. Delivery order breaks equal timestamps. Adjacent events alone cannot establish cause.
 
-## Playground clocks and concurrency
+Cancellation signals the child process tree and waits for shutdown. The runner removes its temporary directory, and the engine closes the browser before saving. Cleanup can extend elapsed time beyond the deadline. Hard crashes can leave files behind. Test-created resources remain the suite’s responsibility.
 
-- **Trace time** starts at experiment creation. Each event gets `seq` and a monotonic `ms` offset. The recorder opens API events at request start and fills in their duration and result at completion. A request open at page close is marked incomplete. Completion time is the offset plus duration. Sequence numbers break ties in start order.
-- **Condition time** starts after opening the page and probing the requested capabilities. `at` is relative to that point. `before` waits for the change before performing the first matching action. The workflow rejects a scheduled start that has not fired by the end of its steps.
-- **Observation time** starts after workflow actions. Checks begin together. Immediate checks read once. A check with `within` keeps its first matching value or the last timely nonmatch. No timely sample produces an operational timeout. Conditions may expire during observation.
-- **Run deadline** includes setup, execution, checks and capture. Cleanup is awaited even after the deadline, so recorded duration can exceed the configured timeout.
+### Follow one save
 
-A single promise queue serializes condition mutations. Browser interactions and HTTP traffic can proceed concurrently with timers. Overlap is resolved from the active set. For example, expiring one outage leaves the browser offline if another is active. Transport rules change before the renderer receives the online event. See [condition composition](docs/guides/scenarios.md#scheduling).
+The [Field Notes spec](samples/field-notes/tests/save.spec.ts) illustrates three different kinds of evidence.
 
-A browser fault, deadline or caller cancellation interrupts waits. The runner clears timers, closes the browser, cancels synthetic delays and closes the fixture listener before saving. Setup hooks receive an abort signal and own any resources they open. [Engine regression tests](tests/engine-integrity.test.ts)
+| Observation                                               | What it establishes                                                                                                                                           |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Condition restored**                                    | The adapter removed the control. This can happen during teardown.                                                                                             |
+| **Online**                                                | The page observed the browser’s connectivity event.                                                                                                           |
+| Expected body sent to `POST /notes` and HTTP 204 received | The sample acknowledged the intended write. Its [server](samples/field-notes/server.mjs) discards the body. A reload can restore fields from session storage. |
 
-## Interpreting a trace
+For a single-test run with request details, [`observedRecovery`](packages/shared/projects.ts) measures from the first **Online** event to the earliest completion of a successful POST, PUT, or PATCH that started at or after that event. It leaves the metric absent without qualifying evidence. An unrelated write can qualify. Put the business requirement in the spec. [Missing-write regression](docs/guides/missing-write.md)
 
-Console and network callbacks arrive through different channels. Timestamp proximity alone cannot prove causation. The [recovery metric](research/recovery.md) looks only at the first reconnection episode and requires a matching HTTP success and fixture completion. An unobserved interval has no numeric value.
+## Comparison rules
 
-[Timeline.tsx](apps/dashboard/src/Timeline.tsx) manages playback, zoom, filters and selection. [TraceLanes.tsx](apps/dashboard/src/TraceLanes.tsx) positions events by recorded time. [Layout functions](apps/dashboard/src/traceLayout.ts) group nearby points and allocate rows for overlapping spans. Comparison uses the longer run's time scale and matching row heights. Each original event remains accessible in the log.
+**Lifecycle and outcome answer different questions.** `COMPLETED` means the runner reached a result. It can describe a passing test, a baseline mismatch, a disrupted mismatch, or an inconclusive observation. Browser, configuration, availability, timeout, and unsupported-feature errors produce `FAILED`. Cancellation has its own state.
 
-## Persistence and process boundaries
+The [comparator](packages/shared/project-comparison.ts) requires opposite modes and equal project ID, registration revision, environment, suite, fingerprint, timeout, browser version, Playwright version, and platform. The fingerprint covers the config and selected spec bytes. Imported helpers, application revisions, and backend state can change independently.
 
-The dashboard polls `GET /api/runs` for summaries, progress and the active batch ID. Cancellation requires that batch ID. The [client session](apps/dashboard/src/session.ts) discards stale snapshots. A separate CLI process can use the same local store. SQLite uses WAL and a busy timeout. Each history read validates all stored result bodies, omits PNG data and lists unreadable IDs separately. Large histories increase polling cost. Use bounded retention.
+| Compatible baseline                           | Disrupted outcome  | Pair verdict       |
+| --------------------------------------------- | ------------------ | ------------------ |
+| `PASSED`                                      | `PASSED`           | `PASSED`           |
+| `PASSED`                                      | `ASSERTION_FAILED` | `ASSERTION_FAILED` |
+| Any other combination, or incompatible inputs | Any                | `INCONCLUSIVE`     |
 
-Playground snapshots include synthetic field values. The final PNG occupies a separate column. Automatic retention runs after a result or retention change. It leaves report files, exported tests and reduction traces on disk. The dashboard binds to loopback for a single trusted user. [Security and data handling](SECURITY.md) · [Design decisions](docs/engineering/DECISIONS.md) · [Contribution guide](CONTRIBUTING.md)
+Assertions align by test ordinal, line and column (or assertion ordinal), and occurrence. An unmatched check stays absent on that side. Field Notes runs two extra assertions while offline, so five baseline checks and seven disrupted checks can form a passing pair.
 
-## 0.3.0 boundaries
+[CI](packages/cli/ci.ts) handles infrastructure errors and cancellation separately, then maps the evidence to a status and exit policy. With `strict`, a failed baseline yields exit 3. An ordinary `run --project` uses a different [exit mapping](packages/shared/project-comparison.ts) and returns 1 for an otherwise valid pair with a baseline assertion failure. [Policy matrix](docs/guides/ci.md) · [Project outcomes](docs/guides/project-results.md)
 
-```mermaid
-flowchart LR
-  Desktop[Electron main] -->|IPC start and stop| Service[Node-compatible service]
-  Desktop -->|isolated window| UI[Built React dashboard]
-  UI -->|loopback only| Service
-  Service --> Adapter[Project adapter]
-  CLI[CLI and CI] --> Adapter
-  Adapter --> Parent[Matching browser server]
-  Adapter --> Spec[Reviewed runner and instrumented page]
-  Spec --> Parent
-  Adapter --> DB[(SQLite schema 4)]
-  DB --> Projections[History and Trends]
-  DB --> Evidence[Traces and offline reports]
-```
+## Playground
 
-[Desktop main](desktop/main.cjs) opens one sandboxed window. A separate [service](desktop/service.mjs) runs the packaged Node modules with the user-data directory as its working directory. The port is allocated by the OS. Shutdown interrupts pending setup, active work and owned servers. The page receives a narrow folder-picker interface. The main process restricts navigation and handles native downloads. The CLI can run independently of Electron.
+The [scenario parser](packages/scenarios/index.ts) accepts up to 64 KiB of YAML. Zod checks fixture targets and trigger combinations beyond the structural [JSON Schema](schema.json). Invalid input fails before a run is created.
 
-The [inspection pass](packages/engine/inspect.ts) reads metadata and paths. A trusted execution imports the selected code later. For supported older runners a child process loads that project's matching browser server. WebKit and experimental Firefox use browser context APIs for the supported subset. See the [compatibility contract](docs/guides/compatibility.md).
+[`experiment()`](packages/engine/index.ts) accepts a validated scenario, a `buggy` or `corrected` implementation, and optional run settings. Each invocation starts a fresh [fixture service](apps/playground/index.ts) on a loopback port and launches Chromium. The dashboard preview has a separate listener and state. A baseline keeps the scenario snapshot and disables its conditions for execution.
 
-The [profile store](packages/storage/profiles.ts) accepts versioned, strictly bounded data. A reviewed snapshot travels with the request. Archive and edit conflicts are checked before mutation. Terminal records omit free-form descriptions. The [history projection](packages/storage/projects.ts) is created transactionally with the full result. Updating a body invalidates its projection. Malformed records are preserved and flagged. [Trends](packages/shared/trends.ts) groups compact records in memory. It loads all summaries and bounds the initial rendered rows. Large histories still have linear read and transfer costs.
+In [Interrupted Save](examples/interrupted-save.yaml), the engine types a draft, applies a 500 ms outage just before the save click, waits one second, and checks both text and status. The [buggy editor](apps/playground/fixture.ts) can display **Saved** with an empty draft. The corrected editor preserves the text and retries. This fixture uses `/api/save`, distinct from the Field Notes endpoint.
 
-The [CI command](packages/cli/ci.ts) creates a temporary workspace, reuses the runner and outputs a deliberately narrow summary. The browser report renderer escapes values, embeds styles and avoids a running service requirement.
+### Scheduling and observation
+
+| Clock                                      | Starting point                                                              | Consequence                                                                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Trace](packages/recorder/index.ts)        | Experiment creation                                                         | Monotonic offsets include preparation. A request’s completion is its start plus duration.                                                    |
+| [Conditions](packages/browser/index.ts)    | After navigation, capability checks, and frame settling for click workflows | `at` is relative to this point. `before` waits for activation before the first matching action. A pending start at workflow end is an error. |
+| [Assertions](packages/assertions/index.ts) | End of workflow actions                                                     | Checks start together. A timed check keeps its first match or last timely mismatch. No timely sample is a timeout.                           |
+
+A promise queue serializes condition changes while actions and requests continue. The active set determines effective limits. Overlapping outages keep the page offline until the last one expires. Latency uses the maximum, throughput the tightest cap, and viewport the most recently activated remaining size. The experiment deadline includes setup, workflow execution, checks, and optional screenshot capture. The engine closes the browser before the service so listener shutdown cannot introduce a spurious request failure.
+
+A playground run normally moves from `CREATED` through `PREPARING` and `RUNNING` to `COMPLETED`. A completed run yields `PASS` (exit 0) or `FAIL` (exit 1) from its checks. An operational failure yields `ERROR` (exit 2) and cancellation yields `CANCELLED` (exit 130).
+
+The [playground recovery metric](packages/shared/metrics.ts) looks within the first reconnect episode for a matching successful fixture request and completion signal. It uses a different definition from registered-project recovery.
+
+### Reproducing a failure
+
+- **Replay** creates a new run with the stored scenario, seed, viewport, and baseline flag. A seed repeats fixture jitter. Browser scheduling and host load can still change timing.
+- **Reduce** uses [candidate removal](packages/engine/minimize.ts) and [duration shrinking](packages/engine/timing.ts). It keeps the same failing check positions in the disrupted buggy run and requires passing buggy-baseline and corrected-disrupted controls.
+- **Export** generates a [Playwright spec](packages/reporter/index.ts) for a completed scenario. It calls the engine directly, defaults to corrected mode, and needs no running dashboard.
+
+## Storage and reports
+
+[Settings](packages/engine/settings.ts) default to `.chaos-lens/runs.sqlite` under the working directory. [Storage](packages/storage/index.ts) uses `node:sqlite` in WAL mode. [Migrations](packages/storage/projects.ts) run in a transaction and reject schema versions newer than 4.
+
+| Table          | Contents and boundaries                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `projects`     | Trusted local paths, origin, suite aliases, and revision. A unique partial index permits at most one active registration.                                    |
+| `profiles`     | [Validated profile definitions](packages/storage/profiles.ts) and archive flags. Runs retain the selected settings without the free-form description.        |
+| `project_runs` | Terminal result, trace, and compact summary. Updating the body invalidates the summary. History validates the body and checks any stored summary against it. |
+| `runs`         | Playground scenario, inputs, checks, events, and optional PNG. Use synthetic values.                                                                         |
+
+[Trends](packages/shared/trends.ts) groups summaries in memory. History still reads full records and reports unreadable IDs. Large histories increase read cost. Automatic retention defaults to 30 days and is configured separately for playground and project runs. Exported files and backups have their own lifetime.
+
+[Project reports](packages/reporter/projects.ts) omit paths, origins, raw logs, and assertion values. They retain public labels, IDs, timings, fingerprints, and source positions. `--summary-only` suppresses request events on project runs. [Playground reports](packages/reporter/index.ts) can include user-entered values. CI disables request detail, writes `results.json` and `summary.md`, and removes its temporary store. Keep the unencrypted database private and review exports before sharing.
+
+## Changing the system
+
+| Change                              | Start here                                                                                                                                                                       | Check the behavior                                                                                                           |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Add a profile or browser capability | [Profiles](packages/shared/profiles.ts), [custom values](packages/shared/custom.ts), [capabilities](packages/shared/compatibility.ts), [hooks](packages/engine/adapter/hooks.ts) | [Registered runs](tests/registered.test.ts) and [browser verification](scripts/verify-browser.ts)                            |
+| Add a playground condition          | [Scenario schema](packages/scenarios/index.ts), [scheduler](packages/browser/index.ts), [controls](packages/browser/controls.ts)                                                 | Regenerate `schema.json` with `pnpm schema` and run [condition tests](tests/conditions.test.ts)                              |
+| Change evidence or outcomes         | [Reporter](packages/engine/adapter/reporter.ts), [comparison](packages/shared/project-comparison.ts), [storage validation](packages/storage/projects.ts)                         | [Acknowledgement](tests/acknowledgement.test.ts), [persistence](tests/persistence.test.ts), [reports](tests/reports.test.ts) |
+| Change the distribution             | [Dashboard build](apps/dashboard/vite.config.ts), [package assembly](scripts/package.mjs)                                                                                        | [Packaging tests](scripts/package-assets.test.mjs) and [clean-install checks](scripts/verify-installed.mjs)                  |
+
+The [npm build](scripts/package.mjs) transpiles server and CLI sources to ESM, copies the sample and built dashboard, and keeps the root README identical across GitHub and npm. The [Electron application](desktop/main.cjs) is a separate, deferred target with its own runtime lock and [packaging guard](desktop/build.mjs). The npm package excludes Electron.
+
+[License review](docs/audits/LICENSES.md) · [Engineering decisions](docs/engineering/DECISIONS.md) · [Verification workflow](.github/workflows/ci.yml) · [Contribution guide](CONTRIBUTING.md)

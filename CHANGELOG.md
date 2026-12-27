@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Walk through the Field Notes offline recovery demo in the README and document the architecture and release checks.
+- Include the full Tailwind CSS and font license texts in the dashboard notices and verify them after installation.
+
 ## 0.3.2
 
 - Ship the same npm-first README on GitHub and npm, including the dashboard screenshot and links to the guides.
