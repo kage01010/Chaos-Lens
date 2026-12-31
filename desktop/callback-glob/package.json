@@ -5,6 +5,6 @@
   "license": "Apache-2.0",
   "main": "index.cjs",
   "dependencies": {
-    "modern-glob": "npm:glob@14.0.9"
+    "modern-glob": "npm:glob@15.0.20"
   }
 }

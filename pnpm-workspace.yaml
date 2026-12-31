@@ -4,3 +4,5 @@ packages:
   - apps/*
   - packages/*
   - samples/*
+overrides:
+  '@fastify/static>glob': 15.0.20
