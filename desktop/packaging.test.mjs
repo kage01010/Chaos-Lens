@@ -69,7 +69,7 @@ test('both legacy consumers use the reviewed glob and preserve Windows path matc
   for (const consumer of [asar, rimraf]) {
     const adapter = createRequire(consumer.resolve('glob'))
     assert.equal(consumer('glob/package.json').name, '@chaos-lens/callback-glob')
-    assert.equal(adapter('modern-glob/package.json').version, '14.0.9')
+    assert.equal(adapter('modern-glob/package.json').version, '15.0.20')
   }
 
   const root = join(tmp, 'source')
@@ -98,7 +98,7 @@ test('desktop tools resolve patched tar and preserve archive and header extracti
   const rebuild = createRequire(builder.resolve('@electron/rebuild'))
   const gyp = createRequire(rebuild.resolve('node-gyp'))
   for (const consumer of [builder, gyp]) {
-    assert.equal(consumer('tar/package.json').version, '8.1.10')
+    assert.equal(consumer('tar/package.json').version, '8.2.3')
   }
   const root = mkdtempSync(join(tmpdir(), 'Lens tar Ω '))
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }))
